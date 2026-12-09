@@ -1,5 +1,10 @@
 package br.com.academia.backend.service.permission;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import br.com.academia.backend.dto.resources.PermissionResponse;
 import br.com.academia.backend.entity.Permission;
 import br.com.academia.backend.exception.NotFoundException;
@@ -25,5 +30,20 @@ public class ShowPermissionService {
 	public Permission find(Long id) {
 		return permissionRepository.findById(id)
 				.orElseThrow(() -> new NotFoundException("Permission", id));
+	}
+
+	public Set<Permission> findAll(Collection<Long> ids) {
+		List<Permission> found = permissionRepository.findAllById(ids);
+		Set<Long> foundIds = new HashSet<>();
+		found.forEach(permission -> foundIds.add(permission.getId()));
+
+		ids.stream()
+				.filter(id -> !foundIds.contains(id))
+				.findFirst()
+				.ifPresent(id -> {
+					throw new NotFoundException("Permission", id);
+				});
+
+		return new HashSet<>(found);
 	}
 }

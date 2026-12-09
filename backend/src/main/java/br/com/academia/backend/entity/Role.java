@@ -1,6 +1,8 @@
 package br.com.academia.backend.entity;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +12,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -48,6 +52,14 @@ public class Role {
 	@JoinColumn(name = "company_id", nullable = true)
 	@OnDelete(action = OnDeleteAction.CASCADE)
 	private Company company;
+
+	@ManyToMany
+	@JoinTable(
+		name = "permission_role",
+		joinColumns = @JoinColumn(name = "role_id"),
+		inverseJoinColumns = @JoinColumn(name = "permission_id")
+	)
+	private Set<Permission> permissions = new HashSet<>();
 
 	@CreationTimestamp
 	@Column(nullable = true, updatable = false)

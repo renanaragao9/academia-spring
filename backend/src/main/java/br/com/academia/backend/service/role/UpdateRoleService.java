@@ -6,6 +6,7 @@ import br.com.academia.backend.entity.Company;
 import br.com.academia.backend.entity.Role;
 import br.com.academia.backend.repository.RoleRepository;
 import br.com.academia.backend.service.company.ShowCompanyService;
+import br.com.academia.backend.service.permission.ShowPermissionService;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,14 +20,18 @@ public class UpdateRoleService {
 
 	private final ShowCompanyService showCompanyService;
 
+	private final ShowPermissionService showPermissionService;
+
 	public UpdateRoleService(
 			RoleRepository roleRepository,
 			ShowRoleService showRoleService,
-			ShowCompanyService showCompanyService
+			ShowCompanyService showCompanyService,
+			ShowPermissionService showPermissionService
 		) {
 			this.roleRepository = roleRepository;
 			this.showRoleService = showRoleService;
 			this.showCompanyService = showCompanyService;
+			this.showPermissionService = showPermissionService;
 		}
 
 	@Transactional
@@ -35,6 +40,10 @@ public class UpdateRoleService {
 		Company company = roleRequest.companyId() == null ? null : showCompanyService.find(roleRequest.companyId());
 
 		fill(role, roleRequest, company);
+
+		if (roleRequest.permissionIds() != null) {
+			role.setPermissions(showPermissionService.findAll(roleRequest.permissionIds()));
+		}
 
 		return RoleResponse.from(roleRepository.saveAndFlush(role));
 	}
