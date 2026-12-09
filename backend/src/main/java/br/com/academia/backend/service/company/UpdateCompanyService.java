@@ -26,27 +26,27 @@ public class UpdateCompanyService {
 	@Transactional
 	public CompanyResponse run(
 		Long id,
-		CompanyRequest request
+		CompanyRequest companyRequest
 	) {
 		Company company = showCompanyService.find(id);
-		fill(company, request);
+		fill(company, companyRequest);
 		return CompanyResponse.from(companyRepository.saveAndFlush(company));
 	}
 
 	static void fill(
-		Company c,
-		CompanyRequest r
+		Company company,
+		CompanyRequest companyRequest
 	) {
-		c.setName(r.name());
-		c.setSlug(r.slug());
-		c.setDomain((r.domain() == null || r.domain().isBlank()) ? null : r.domain());
-		c.setLogoPath(r.logoPath());
-		c.setLandingView(r.landingView());
-		c.setEmail(r.email());
-		c.setPhone(r.phone());
-		c.setDocument(r.document());
-		if (r.status() != null) {
-			c.setStatus(r.status());
+		company.setName(companyRequest.name());
+		company.setSlug(companyRequest.slug());
+		company.setDomain((companyRequest.domain() == null || companyRequest.domain().isBlank()) ? null : companyRequest.domain());
+		company.setLogoPath(companyRequest.logoPath());
+		company.setLandingView(companyRequest.landingView());
+		company.setEmail(companyRequest.email());
+		company.setPhone(companyRequest.phone());
+		company.setDocument(companyRequest.document());
+		if (companyRequest.status() != null) {
+			company.setStatus(companyRequest.status());
 		}
 	}
 }

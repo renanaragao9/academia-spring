@@ -2,7 +2,7 @@ package br.com.academia.backend.service.company;
 
 import br.com.academia.backend.dto.resources.CompanyResponse;
 import br.com.academia.backend.entity.Company;
-import br.com.academia.backend.exception.CompanyNotFoundException;
+import br.com.academia.backend.exception.NotFoundException;
 import br.com.academia.backend.repository.CompanyRepository;
 
 import org.springframework.stereotype.Service;
@@ -22,8 +22,8 @@ public class ShowCompanyService {
 		return CompanyResponse.from(find(id));
 	}
 
-	Company find(Long id) {
+	public Company find(Long id) {
 		return companyRepository.findById(id)
-				.orElseThrow(() -> new CompanyNotFoundException(id));
+				.orElseThrow(() -> new NotFoundException("Company", id));
 	}
 }

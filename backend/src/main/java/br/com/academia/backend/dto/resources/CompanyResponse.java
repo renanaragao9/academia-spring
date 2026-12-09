@@ -19,20 +19,20 @@ public record CompanyResponse(
 	LocalDateTime updatedAt
 ) {
 
-	public static CompanyResponse from(Company c) {
+	public static CompanyResponse from(Company company) {
 		return new CompanyResponse(
-			c.getId(),
-			c.getName(),
-			c.getSlug(),
-			c.getDomain(),
-			c.getLogoPath(),
-			c.getLandingView(),
-			c.getEmail(),
-			c.getPhone(),
-			c.getDocument(),
-			c.getStatus(),
-			c.getCreatedAt(),
-			c.getUpdatedAt()
+			company.getId(),
+			company.getName(),
+			company.getSlug(),
+			company.getDomain(),
+			company.getLogoPath(),
+			company.getLandingView(),
+			company.getEmail(),
+			company.getPhone(),
+			company.getDocument(),
+			company.getStatus(),
+			company.getCreatedAt(),
+			company.getUpdatedAt()
 		);
 	}
 }

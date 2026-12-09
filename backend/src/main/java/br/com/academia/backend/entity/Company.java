@@ -12,13 +12,20 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+
 @Entity
 @Table(name = "companies")
 @SQLRestriction("deleted_at is null")
+@Getter
+@Setter
 public class Company {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Setter(AccessLevel.NONE)
 	private Long id;
 
 	@Column(nullable = false)
@@ -50,104 +57,14 @@ public class Company {
 
 	@CreationTimestamp
 	@Column(nullable = true, updatable = false)
+	@Setter(AccessLevel.NONE)
 	private LocalDateTime createdAt;
 
 	@UpdateTimestamp
 	@Column(nullable = true)
+	@Setter(AccessLevel.NONE)
 	private LocalDateTime updatedAt;
 
 	@Column(nullable = true)
 	private LocalDateTime deletedAt;
-
-	public Long getId() {
-		return id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public String getSlug() {
-		return slug;
-	}
-
-	public String getDomain() {
-		return domain;
-	}
-
-	public String getLogoPath() {
-		return logoPath;
-	}
-
-	public String getLandingView() {
-		return landingView;
-	}
-
-	public String getEmail() {
-		return email;
-	}
-
-	public String getPhone() {
-		return phone;
-	}
-
-	public String getDocument() {
-		return document;
-	}
-
-	public String getStatus() {
-		return status;
-	}
-
-	public LocalDateTime getCreatedAt() {
-		return createdAt;
-	}
-
-	public LocalDateTime getUpdatedAt() {
-		return updatedAt;
-	}
-
-	public LocalDateTime getDeletedAt() {
-		return deletedAt;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public void setSlug(String slug) {
-		this.slug = slug;
-	}
-
-	public void setDomain(String domain) {
-		this.domain = domain;
-	}
-
-	public void setLogoPath(String logoPath) {
-		this.logoPath = logoPath;
-	}
-
-	public void setLandingView(String landingView) {
-		this.landingView = landingView;
-	}
-
-	public void setEmail(String email) {
-		this.email = email;
-	}
-
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
-
-	public void setDocument(String document) {
-		this.document = document;
-	}
-
-	public void setStatus(String status) {
-		this.status = status;
-	}
-
-	public void setDeletedAt(LocalDateTime deletedAt) {
-		this.deletedAt = deletedAt;
-	}
 }

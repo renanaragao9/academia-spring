@@ -16,9 +16,9 @@ public class StoreCompanyService {
 		this.companyRepository = companyRepository;
 	}
 
-	public CompanyResponse run(CompanyRequest request) {
+	public CompanyResponse run(CompanyRequest companyRequest) {
 		Company company = new Company();
-		UpdateCompanyService.fill(company, request);
+		UpdateCompanyService.fill(company, companyRequest);
 		return CompanyResponse.from(companyRepository.saveAndFlush(company));
 	}
 }

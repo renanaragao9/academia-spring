@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
-	@ExceptionHandler(CompanyNotFoundException.class)
-	public ProblemDetail notFound(CompanyNotFoundException e) {
+	@ExceptionHandler(NotFoundException.class)
+	public ProblemDetail notFound(NotFoundException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
 	}
 
