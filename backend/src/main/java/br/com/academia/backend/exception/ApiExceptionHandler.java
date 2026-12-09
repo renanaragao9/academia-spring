@@ -1,5 +1,6 @@
 package br.com.academia.backend.exception;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -15,7 +16,11 @@ public class ApiExceptionHandler {
 	}
 
 	@ExceptionHandler(DataIntegrityViolationException.class)
-	public ProblemDetail conflict(DataIntegrityViolationException e) {
-		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "O seu registro não pode ser removido, pois está sendo utilizado em outro local.");
+	public ProblemDetail conflict(DataIntegrityViolationException e, HttpServletRequest request) {
+		String detail = "DELETE".equals(request.getMethod())
+				? "O seu registro não pode ser removido, pois está sendo utilizado em outro local."
+				: "Já existe um registro com esses dados.";
+
+		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail);
 	}
 }
