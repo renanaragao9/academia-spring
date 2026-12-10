@@ -1,0 +1,89 @@
+package br.com.academia.backend.service.auth;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.HexFormat;
+
+import br.com.academia.backend.entity.AuthToken;
+import br.com.academia.backend.entity.User;
+import br.com.academia.backend.repository.AuthTokenRepository;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class AuthTokenService {
+
+	private static final long VALIDITY_DAYS = 7;
+
+	private static final String BEARER = "Bearer ";
+
+	private static final SecureRandom RANDOM = new SecureRandom();
+
+	private final AuthTokenRepository authTokenRepository;
+
+	public AuthTokenService(AuthTokenRepository authTokenRepository) {
+		this.authTokenRepository = authTokenRepository;
+	}
+
+	@Transactional
+	public String issue(User user) {
+		byte[] bytes = new byte[32];
+		RANDOM.nextBytes(bytes);
+		String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+
+		AuthToken authToken = new AuthToken();
+		authToken.setTokenHash(hash(token));
+		authToken.setUser(user);
+		authToken.setExpiresAt(LocalDateTime.now().plusDays(VALIDITY_DAYS));
+		authTokenRepository.save(authToken);
+
+		return token;
+	}
+
+	@Transactional
+	public User authenticate(String authorization) {
+		String tokenHash = hash(extract(authorization));
+		AuthToken authToken = authTokenRepository.findByTokenHash(tokenHash).orElseThrow(AuthTokenService::unauthenticated);
+
+		if (authToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+			authTokenRepository.delete(authToken);
+			throw unauthenticated();
+		}
+
+		return authToken.getUser();
+	}
+
+	@Transactional
+	public void revoke(String authorization) {
+		authTokenRepository.deleteByTokenHash(hash(extract(authorization)));
+	}
+
+	private static String extract(String authorization) {
+		if (authorization == null || !authorization.startsWith(BEARER) || authorization.length() == BEARER.length()) {
+			throw unauthenticated();
+		}
+
+		return authorization.substring(BEARER.length()).trim();
+	}
+
+	private static String hash(String token) {
+		try {
+			byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
+
+			return HexFormat.of().formatHex(digest);
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static ResponseStatusException unauthenticated() {
+		return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Não autenticado.");
+	}
+}
