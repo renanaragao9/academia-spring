@@ -1,29 +1,24 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { LogoutButton } from "@/components/auth/LogoutButton";
-import { requireUser } from "@/lib/auth/requireUser";
+import { MonthlyFeesCard, StatCardSkeleton, StudentsCard, TrainingSheetsCard, UsersCard } from "@/features/panel/components/OverviewCards";
 
-export const metadata: Metadata = { title: "Painel" };
+export const metadata = { title: "Visão geral" };
 
-async function Welcome() {
-  const { user, company } = await requireUser();
-
+export default function OverviewPage() {
   return (
     <>
-      <h1 className="text-3xl font-bold">Olá, {user.name}</h1>
-      <p className="text-muted-foreground">{company ? company.name : user.email}</p>
-      <LogoutButton />
-    </>
-  );
-}
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-bold tracking-tight">Visão geral</h1>
+        <p className="text-muted-foreground">Acompanhe sua academia em um só lugar.</p>
+      </div>
 
-export default function Page() {
-  return (
-    <main className="m-auto flex flex-col items-center gap-4 p-6 text-center">
-      <Suspense fallback={<p className="text-muted-foreground">Carregando...</p>}>
-        <Welcome />
-      </Suspense>
-    </main>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[StudentsCard, TrainingSheetsCard, MonthlyFeesCard, UsersCard].map((Card, index) => (
+          <Suspense key={index} fallback={<StatCardSkeleton />}>
+            <Card />
+          </Suspense>
+        ))}
+      </section>
+    </>
   );
 }

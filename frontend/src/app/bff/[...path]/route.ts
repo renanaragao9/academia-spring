@@ -13,8 +13,11 @@ async function proxy(request: Request, { params }: { params: Promise<{ path: str
   const url = new URL(request.url);
   const headers = new Headers({ Accept: "application/json" });
   const contentType = request.headers.get("content-type");
+
   if (contentType) headers.set("Content-Type", contentType);
+
   const token = await getToken();
+
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const hasBody = !["GET", "HEAD"].includes(request.method);

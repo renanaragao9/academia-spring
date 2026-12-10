@@ -19,12 +19,13 @@ interface RecordFormDialogProps {
   formError: string | null;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
+  wide?: boolean;
 }
 
-export function RecordFormDialog({ open, onOpenChange, title, description, submitLabel, savingLabel = "Salvando...", isSaving, formError, onSubmit, children }: RecordFormDialogProps) {
+export function RecordFormDialog({ open, onOpenChange, title, description, submitLabel, savingLabel = "Salvando...", isSaving, formError, onSubmit, children, wide = false }: RecordFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !isSaving && onOpenChange(next)}>
-      <DialogContent className="h-[var(--vvh,100dvh)] max-h-[var(--vvh,100dvh)] w-screen max-w-none rounded-none overflow-y-auto sm:h-auto sm:max-h-[92dvh] sm:w-full sm:max-w-xl sm:rounded-sm">
+      <DialogContent className={`h-[var(--vvh,100dvh)] max-h-[var(--vvh,100dvh)] w-screen max-w-none rounded-none overflow-y-auto sm:h-auto sm:max-h-[92dvh] sm:w-full sm:rounded-sm ${wide ? "sm:max-w-4xl" : "sm:max-w-xl"}`}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

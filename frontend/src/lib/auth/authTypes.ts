@@ -13,6 +13,8 @@ export interface Company {
 export interface Session {
   user: AuthUser;
   company: Company | null;
+  superAdmin: boolean;
+  permissions: string[];
 }
 
 export interface LoginCredentials {

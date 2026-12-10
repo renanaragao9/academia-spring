@@ -1,0 +1,46 @@
+"use client";
+
+import { Dumbbell } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { NAVIGATION } from "@/features/panel/constants/navigation";
+import { filterNavigation, isActiveRoute } from "@/features/panel/utils/navigation";
+
+export function AppSidebar({ permissions }: { permissions: string[] }) {
+  const pathname = usePathname();
+  const items = filterNavigation(NAVIGATION, permissions);
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <Link href="/app" className="flex items-center gap-2 px-2 py-1.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
+            <Dumbbell className="size-5" aria-hidden="true" />
+          </span>
+          <span className="truncate text-lg font-extrabold tracking-tight group-data-[collapsible=icon]:hidden">Academia</span>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {items.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton asChild isActive={isActiveRoute(pathname, item.href)} tooltip={item.label}>
+                    <Link href={item.href}>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
