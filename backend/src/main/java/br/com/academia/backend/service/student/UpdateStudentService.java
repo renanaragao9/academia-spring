@@ -1,0 +1,83 @@
+package br.com.academia.backend.service.student;
+
+import br.com.academia.backend.dto.requests.StudentRequest;
+import br.com.academia.backend.dto.resources.StudentResponse;
+import br.com.academia.backend.entity.Company;
+import br.com.academia.backend.entity.Student;
+import br.com.academia.backend.entity.User;
+import br.com.academia.backend.repository.StudentRepository;
+import br.com.academia.backend.service.company.ShowCompanyService;
+import br.com.academia.backend.service.user.ShowUserService;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class UpdateStudentService {
+
+	private final StudentRepository studentRepository;
+
+	private final ShowStudentService showStudentService;
+
+	private final ShowCompanyService showCompanyService;
+
+	private final ShowUserService showUserService;
+
+	private final PasswordEncoder passwordEncoder;
+
+	public UpdateStudentService(
+			StudentRepository studentRepository,
+			ShowStudentService showStudentService,
+			ShowCompanyService showCompanyService,
+			ShowUserService showUserService,
+			PasswordEncoder passwordEncoder
+		) {
+			this.studentRepository = studentRepository;
+			this.showStudentService = showStudentService;
+			this.showCompanyService = showCompanyService;
+			this.showUserService = showUserService;
+			this.passwordEncoder = passwordEncoder;
+		}
+
+	@Transactional
+	public StudentResponse run(Long id, StudentRequest studentRequest) {
+		Student student = showStudentService.find(id);
+		Company company = studentRequest.companyId() == null ? null : showCompanyService.find(studentRequest.companyId());
+		User responsible = studentRequest.responsibleId() == null ? null : showUserService.find(studentRequest.responsibleId());
+
+		fill(student, studentRequest, company, responsible);
+
+		if (studentRequest.password() != null && !studentRequest.password().isBlank()) {
+			student.setPassword(passwordEncoder.encode(studentRequest.password()));
+		}
+
+		return StudentResponse.from(studentRepository.saveAndFlush(student));
+	}
+
+	static void fill(Student student, StudentRequest studentRequest, Company company, User responsible) {
+		student.setName(studentRequest.name());
+		student.setCode(studentRequest.code());
+		student.setEmail(studentRequest.email());
+		student.setPhone(studentRequest.phone());
+		student.setImagePath(studentRequest.imagePath());
+		student.setGender(studentRequest.gender());
+		student.setColor(studentRequest.color());
+
+		if (studentRequest.status() != null) {
+			student.setStatus(studentRequest.status());
+		}
+
+		student.setBirthDate(studentRequest.birthDate());
+		student.setEntryDate(studentRequest.entryDate());
+		student.setWeight(studentRequest.weight());
+		student.setHeight(studentRequest.height());
+
+		if (studentRequest.isActive() != null) {
+			student.setActive(studentRequest.isActive());
+		}
+		
+		student.setResponsible(responsible);
+		student.setCompany(company);
+	}
+}
