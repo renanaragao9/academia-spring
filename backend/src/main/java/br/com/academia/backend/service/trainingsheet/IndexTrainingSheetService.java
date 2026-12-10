@@ -3,6 +3,7 @@ package br.com.academia.backend.service.trainingsheet;
 import java.util.List;
 
 import br.com.academia.backend.dto.resources.TrainingSheetResponse;
+import br.com.academia.backend.entity.TrainingSheet;
 import br.com.academia.backend.repository.TrainingSheetRepository;
 
 import org.springframework.stereotype.Service;
@@ -18,7 +19,11 @@ public class IndexTrainingSheetService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<TrainingSheetResponse> run() {
-		return trainingSheetRepository.findAll().stream().map(TrainingSheetResponse::from).toList();
+	public List<TrainingSheetResponse> run(Long studentId) {
+		List<TrainingSheet> trainingSheets = studentId == null
+				? trainingSheetRepository.findAll()
+				: trainingSheetRepository.findByStudentId(studentId);
+
+		return trainingSheets.stream().map(TrainingSheetResponse::from).toList();
 	}
 }

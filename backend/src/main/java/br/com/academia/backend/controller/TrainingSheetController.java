@@ -3,11 +3,15 @@ package br.com.academia.backend.controller;
 import java.net.URI;
 import java.util.List;
 
+import br.com.academia.backend.dto.requests.FullTrainingSheetRequest;
 import br.com.academia.backend.dto.requests.TrainingSheetRequest;
+import br.com.academia.backend.dto.resources.FullTrainingSheetResponse;
 import br.com.academia.backend.dto.resources.TrainingSheetResponse;
 import br.com.academia.backend.service.trainingsheet.DeleteTrainingSheetService;
 import br.com.academia.backend.service.trainingsheet.IndexTrainingSheetService;
+import br.com.academia.backend.service.trainingsheet.ShowFullTrainingSheetService;
 import br.com.academia.backend.service.trainingsheet.ShowTrainingSheetService;
+import br.com.academia.backend.service.trainingsheet.StoreFullTrainingSheetService;
 import br.com.academia.backend.service.trainingsheet.StoreTrainingSheetService;
 import br.com.academia.backend.service.trainingsheet.UpdateTrainingSheetService;
 import jakarta.validation.Valid;
@@ -21,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -39,28 +44,57 @@ public class TrainingSheetController {
 
 	private final DeleteTrainingSheetService deleteTrainingSheetService;
 
+	private final ShowFullTrainingSheetService showFullTrainingSheetService;
+
+	private final StoreFullTrainingSheetService storeFullTrainingSheetService;
+
 	public TrainingSheetController(
 			IndexTrainingSheetService indexTrainingSheetService,
 			ShowTrainingSheetService showTrainingSheetService,
 			StoreTrainingSheetService storeTrainingSheetService,
 			UpdateTrainingSheetService updateTrainingSheetService,
-			DeleteTrainingSheetService deleteTrainingSheetService
+			DeleteTrainingSheetService deleteTrainingSheetService,
+			ShowFullTrainingSheetService showFullTrainingSheetService,
+			StoreFullTrainingSheetService storeFullTrainingSheetService
 		) {
 			this.indexTrainingSheetService = indexTrainingSheetService;
 			this.showTrainingSheetService = showTrainingSheetService;
 			this.storeTrainingSheetService = storeTrainingSheetService;
 			this.updateTrainingSheetService = updateTrainingSheetService;
 			this.deleteTrainingSheetService = deleteTrainingSheetService;
+			this.showFullTrainingSheetService = showFullTrainingSheetService;
+			this.storeFullTrainingSheetService = storeFullTrainingSheetService;
 		}
 
 	@GetMapping
-	public List<TrainingSheetResponse> index() {
-		return indexTrainingSheetService.run();
+	public List<TrainingSheetResponse> index(@RequestParam(required = false) Long studentId) {
+		return indexTrainingSheetService.run(studentId);
 	}
 
 	@GetMapping("/{id}")
 	public TrainingSheetResponse show(@PathVariable Long id) {
 		return showTrainingSheetService.run(id);
+	}
+
+	@GetMapping("/{id}/full")
+	public FullTrainingSheetResponse showFull(@PathVariable Long id) {
+		return showFullTrainingSheetService.run(id);
+	}
+
+	@PostMapping("/full")
+	public ResponseEntity<FullTrainingSheetResponse> storeFull(
+		@Valid
+		@RequestBody
+		FullTrainingSheetRequest fullTrainingSheetRequest
+	) {
+		FullTrainingSheetResponse created = storeFullTrainingSheetService.run(fullTrainingSheetRequest);
+
+		URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+				.path("/api/training-sheets/{id}/full")
+				.buildAndExpand(created.sheet().id())
+				.toUri();
+
+		return ResponseEntity.created(location).body(created);
 	}
 
 	@PostMapping
