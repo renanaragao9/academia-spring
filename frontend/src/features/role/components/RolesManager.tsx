@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { RoleFormDialog } from "@/features/role/components/RoleFormDialog";
 import { roleService } from "@/features/role/services/roleService";
 import type { Permission, Role } from "@/features/role/types/roleTypes";
@@ -28,6 +29,7 @@ type DialogState = { kind: "create" } | { kind: "edit"; role: Role };
 
 export function RolesManager({ roles, permissions, canCreate, canUpdate, canDelete, search }: RolesManagerProps) {
   const router = useRouter();
+  const { visible, sentinelRef } = useInfiniteSlice(roles);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [dialogKey, setDialogKey] = useState(0);
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
@@ -73,7 +75,7 @@ export function RolesManager({ roles, permissions, canCreate, canUpdate, canDele
             </TableRow>
           </TableHeader>
           <TableBody>
-            {roles.map((role) => (
+            {visible.map((role) => (
               <TableRow key={role.id}>
                 <TableCell className="font-medium">{role.name}</TableCell>
                 <TableCell className="max-w-xs truncate text-muted-foreground">{role.description ?? "-"}</TableCell>
@@ -101,7 +103,7 @@ export function RolesManager({ roles, permissions, canCreate, canUpdate, canDele
       {roles.length > 0 && (
         <div className="md:hidden">
           <div className="flex flex-col gap-3">
-            {roles.map((role) => (
+            {visible.map((role) => (
               <Card key={role.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
@@ -122,6 +124,8 @@ export function RolesManager({ roles, permissions, canCreate, canUpdate, canDele
           </div>
         </div>
       )}
+
+      <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsRole?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsRole(null)} />
 

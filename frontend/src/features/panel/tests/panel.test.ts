@@ -4,7 +4,7 @@ import { LayoutDashboard } from "lucide-react";
 
 import type { NavItem } from "@/features/panel/constants/navigation";
 import { initials } from "@/features/panel/utils/format";
-import { filterNavigation, isActiveRoute } from "@/features/panel/utils/navigation";
+import { filterGroups, filterNavigation, isActiveRoute } from "@/features/panel/utils/navigation";
 import { can } from "@/lib/auth/permissions";
 
 const items: NavItem[] = [
@@ -47,5 +47,16 @@ describe("initials", () => {
   it("gera iniciais", () => {
     expect(initials("Ana Maria Souza")).toBe("AM");
     expect(initials("ana")).toBe("A");
+  });
+});
+
+describe("filterGroups", () => {
+  it("remove módulos sem itens visíveis", () => {
+    const groups = [
+      { label: "Geral", items: [items[0]] },
+      { label: "Pessoas", items: [items[1]] },
+    ];
+    expect(filterGroups(groups, []).map((group) => group.label)).toEqual(["Geral"]);
+    expect(filterGroups(groups, ["students.view"]).map((group) => group.label)).toEqual(["Geral", "Pessoas"]);
   });
 });

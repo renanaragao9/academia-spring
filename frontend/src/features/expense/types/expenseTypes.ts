@@ -1,0 +1,45 @@
+export interface Expense {
+  id: number;
+  type: string;
+  status: string;
+  description: string | null;
+  dateMaturity: string;
+  totalAmount: number;
+  expenseTypeId: number;
+}
+
+export interface Option {
+  id: number;
+  name: string;
+}
+
+export interface ExpenseFormValues {
+  type: string;
+  status: string;
+  description: string;
+  dateMaturity: string;
+  totalAmount: string;
+  expenseTypeId: string;
+}
+
+export const EMPTY_EXPENSE_FORM: ExpenseFormValues = { type: "fixed", status: "pending", description: "", dateMaturity: "", totalAmount: "", expenseTypeId: "" };
+
+export interface ExpensePayload {
+  type: string;
+  status: string;
+  description: string | null;
+  dateMaturity: string;
+  totalAmount: number;
+  expenseTypeId: number;
+}
+
+export const EXPENSE_KINDS = [
+  { value: "fixed", label: "Fixa" },
+  { value: "variable", label: "Variável" },
+] as const;
+
+export const EXPENSE_STATUSES = [
+  { value: "pending", label: "Pendente" },
+  { value: "paid", label: "Paga" },
+  { value: "canceled", label: "Cancelada" },
+] as const;

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { UserFormDialog } from "@/features/user/components/UserFormDialog";
 import { userService } from "@/features/user/services/userService";
 import type { RoleOption, UserRecord } from "@/features/user/types/userTypes";
@@ -31,6 +32,7 @@ type DialogState = { kind: "create" } | { kind: "edit"; user: UserRecord };
 
 export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate, canDelete, search }: UsersManagerProps) {
   const router = useRouter();
+  const { visible, sentinelRef } = useInfiniteSlice(users);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [dialogKey, setDialogKey] = useState(0);
   const [userToDelete, setUserToDelete] = useState<UserRecord | null>(null);
@@ -78,7 +80,7 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
             </TableRow>
           </TableHeader>
           <TableBody>
-            {users.map((user) => (
+            {visible.map((user) => (
               <TableRow key={user.id}>
                 <TableCell className="font-medium">{user.name}</TableCell>
                 <TableCell className="text-muted-foreground">{user.email}</TableCell>
@@ -110,7 +112,7 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
       {users.length > 0 && (
         <div className="md:hidden">
           <div className="flex flex-col gap-3">
-            {users.map((user) => (
+            {visible.map((user) => (
               <Card key={user.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
@@ -133,6 +135,8 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
           </div>
         </div>
       )}
+
+      <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsUser?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsUser(null)} />
 

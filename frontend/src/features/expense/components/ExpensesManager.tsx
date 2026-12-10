@@ -1,0 +1,162 @@
+"use client";
+
+import { EllipsisVertical, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+
+import { ActionsDrawer } from "@/components/ActionsDrawer";
+import { CardStat, CardStatGrid } from "@/components/CardStat";
+import { DeleteDialog } from "@/components/DeleteDialog";
+import { EmptyState } from "@/components/EmptyState";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
+import { ExpenseFormDialog } from "@/features/expense/components/ExpenseFormDialog";
+import { expenseService } from "@/features/expense/services/expenseService";
+import type { Expense, Option } from "@/features/expense/types/expenseTypes";
+import { formatIsoDate, kindLabel, optionName, statusLabel } from "@/features/expense/utils/expenseDisplay";
+import { formatBrl } from "@/lib/numbers";
+
+interface ExpensesManagerProps {
+  expenses: Expense[];
+  expenseTypes: Option[];
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+  search?: ReactNode;
+}
+
+type DialogState = { kind: "create" } | { kind: "edit"; expense: Expense };
+
+export function ExpensesManager({ expenses, expenseTypes, canCreate, canUpdate, canDelete, search }: ExpensesManagerProps) {
+  const router = useRouter();
+  const { visible, sentinelRef } = useInfiniteSlice(expenses);
+  const [dialog, setDialog] = useState<DialogState | null>(null);
+  const [dialogKey, setDialogKey] = useState(0);
+  const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
+  const [actionsExpense, setActionsExpense] = useState<Expense | null>(null);
+
+  const drawerOptions = actionsExpense
+    ? [
+        ...(canUpdate ? [{ label: "Editar despesa", icon: Pencil, onSelect: () => open({ kind: "edit", expense: actionsExpense }) }] : []),
+        ...(canDelete ? [{ label: "Apagar despesa", icon: Trash2, destructive: true, onSelect: () => setExpenseToDelete(actionsExpense) }] : []),
+      ]
+    : [];
+
+  function open(state: DialogState): void {
+    setDialogKey((current) => current + 1);
+    setDialog(state);
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {search}
+        {canCreate && (
+          <Button className="ml-auto h-10 px-4 text-sm" onClick={() => open({ kind: "create" })}>
+            <Plus className="size-4" /> Incluir
+          </Button>
+        )}
+      </div>
+
+      {expenses.length === 0 && (
+        <div className="rounded-sm border bg-card">
+          <EmptyState icon={Receipt} title="Nenhuma despesa encontrada" />
+        </div>
+      )}
+
+      <div className="hidden overflow-hidden rounded-sm border bg-card md:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Descrição</TableHead>
+              <TableHead>Tipo</TableHead>
+              <TableHead>Vencimento</TableHead>
+              <TableHead>Valor</TableHead>
+              <TableHead>Situação</TableHead>
+              <TableHead className="w-24" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visible.map((expense) => (
+              <TableRow key={expense.id}>
+                <TableCell className="max-w-xs truncate font-medium">{expense.description ?? "-"}</TableCell>
+                <TableCell className="text-muted-foreground">{optionName(expenseTypes, expense.expenseTypeId)}</TableCell>
+                <TableCell className="text-muted-foreground">{formatIsoDate(expense.dateMaturity)}</TableCell>
+                <TableCell>{formatBrl(expense.totalAmount)}</TableCell>
+                <TableCell>
+                  <Badge variant={expense.status === "paid" ? "default" : "secondary"}>{statusLabel(expense.status)}</Badge>
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-1">
+                    {canUpdate && (
+                      <Button variant="ghost" size="icon-sm" aria-label={`Editar despesa ${expense.id}`} onClick={() => open({ kind: "edit", expense })}>
+                        <Pencil />
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar despesa ${expense.id}`} onClick={() => setExpenseToDelete(expense)}>
+                        <Trash2 />
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      {expenses.length > 0 && (
+        <div className="md:hidden">
+          <div className="flex flex-col gap-3">
+            {visible.map((expense) => (
+              <Card key={expense.id} className="rounded-sm">
+                <CardContent className="flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 truncate font-semibold">{expense.description ?? optionName(expenseTypes, expense.expenseTypeId)}</p>
+                    {(canUpdate || canDelete) && (
+                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da despesa ${expense.id}`} onClick={() => setActionsExpense(expense)}>
+                        <EllipsisVertical />
+                      </Button>
+                    )}
+                  </div>
+                  <CardStatGrid>
+                    <CardStat label="Tipo" value={optionName(expenseTypes, expense.expenseTypeId)} />
+                    <CardStat label="Natureza" value={kindLabel(expense.type)} />
+                    <CardStat label="Vencimento" value={formatIsoDate(expense.dateMaturity)} />
+                    <CardStat label="Valor" value={formatBrl(expense.totalAmount)} />
+                    <CardStat label="Situação" value={statusLabel(expense.status)} />
+                  </CardStatGrid>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div ref={sentinelRef} />
+
+      <ActionsDrawer title={actionsExpense ? `Despesa ${actionsExpense.id}` : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExpense(null)} />
+
+      {dialog && <ExpenseFormDialog key={dialogKey} expense={dialog.kind === "edit" ? dialog.expense : null} expenseTypes={expenseTypes} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
+
+      <DeleteDialog
+        name={expenseToDelete ? (expenseToDelete.description ?? formatBrl(expenseToDelete.totalAmount)) : null}
+        title="Apagar despesa"
+        description="Esta ação não pode ser desfeita."
+        warning="Para manter o histórico, prefira marcar a despesa como cancelada."
+        successMessage="Despesa apagada."
+        errorMessage="Não foi possível apagar a despesa."
+        confirmLabel="Apagar"
+        onConfirm={async () => {
+          if (expenseToDelete) await expenseService.remove(expenseToDelete.id);
+        }}
+        onDeleted={() => router.refresh()}
+        onOpenChange={(isOpen) => !isOpen && setExpenseToDelete(null)}
+      />
+    </div>
+  );
+}

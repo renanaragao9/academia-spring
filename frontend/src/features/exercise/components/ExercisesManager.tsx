@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { ExerciseFormDialog } from "@/features/exercise/components/ExerciseFormDialog";
 import { exerciseService } from "@/features/exercise/services/exerciseService";
 import type { Exercise, Option } from "@/features/exercise/types/exerciseTypes";
@@ -31,6 +32,7 @@ type DialogState = { kind: "create" } | { kind: "edit"; exercise: Exercise };
 
 export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canCreate, canUpdate, canDelete, search }: ExercisesManagerProps) {
   const router = useRouter();
+  const { visible, sentinelRef } = useInfiniteSlice(exercises);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [dialogKey, setDialogKey] = useState(0);
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise | null>(null);
@@ -77,7 +79,7 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
             </TableRow>
           </TableHeader>
           <TableBody>
-            {exercises.map((exercise) => (
+            {visible.map((exercise) => (
               <TableRow key={exercise.id}>
                 <TableCell className="font-medium">{exercise.name}</TableCell>
                 <TableCell className="text-muted-foreground">{optionName(muscleGroups, exercise.muscleGroupId)}</TableCell>
@@ -108,7 +110,7 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
       {exercises.length > 0 && (
         <div className="md:hidden">
           <div className="flex flex-col gap-3">
-            {exercises.map((exercise) => (
+            {visible.map((exercise) => (
               <Card key={exercise.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
@@ -130,6 +132,8 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
           </div>
         </div>
       )}
+
+      <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsExercise?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExercise(null)} />
 
