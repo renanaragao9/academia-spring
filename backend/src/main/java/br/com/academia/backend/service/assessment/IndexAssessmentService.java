@@ -3,6 +3,7 @@ package br.com.academia.backend.service.assessment;
 import java.util.List;
 
 import br.com.academia.backend.dto.resources.AssessmentResponse;
+import br.com.academia.backend.entity.Assessment;
 import br.com.academia.backend.repository.AssessmentRepository;
 
 import org.springframework.stereotype.Service;
@@ -18,7 +19,11 @@ public class IndexAssessmentService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<AssessmentResponse> run() {
-		return assessmentRepository.findAll().stream().map(AssessmentResponse::from).toList();
+	public List<AssessmentResponse> run(Long studentId) {
+		List<Assessment> assessments = studentId == null
+				? assessmentRepository.findAll()
+				: assessmentRepository.findByStudentId(studentId);
+
+		return assessments.stream().map(AssessmentResponse::from).toList();
 	}
 }

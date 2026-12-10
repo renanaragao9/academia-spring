@@ -1,5 +1,8 @@
 package br.com.academia.backend.service.monthlyfee;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 import br.com.academia.backend.dto.requests.MonthlyFeeRequest;
 import br.com.academia.backend.dto.resources.MonthlyFeeResponse;
 import br.com.academia.backend.entity.Company;
@@ -15,8 +18,10 @@ import br.com.academia.backend.service.plantype.ShowPlanTypeService;
 import br.com.academia.backend.service.student.ShowStudentService;
 import br.com.academia.backend.service.user.ShowUserService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UpdateMonthlyFeeService {
@@ -76,19 +81,51 @@ public class UpdateMonthlyFeeService {
 		PlanType planType,
 		User user
 	) {
+		LocalDate startDate = monthlyFeeRequest.startDate();
+		LocalDate endDate = monthlyFeeRequest.endDate() != null
+				? monthlyFeeRequest.endDate()
+				: (planType.getPeriodDays() == null ? null : startDate.plusDays(planType.getPeriodDays()));
+
+		BigDecimal fullPayment = monthlyFeeRequest.fullPayment() != null
+				? monthlyFeeRequest.fullPayment()
+				: planType.getAmountBase();
+
+		if (endDate == null || fullPayment == null) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST,
+					"Informe endDate e fullPayment, ou use um plano com periodDays e amountBase.");
+		}
+
+		if (endDate.isBefore(startDate)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "endDate não pode ser anterior a startDate.");
+		}
+
+		monthlyFee.setStartDate(startDate);
+		monthlyFee.setEndDate(endDate);
+		monthlyFee.setFullPayment(fullPayment);
+		monthlyFee.setDiscountPayment(monthlyFeeRequest.discountPayment());
+		monthlyFee.setDatePayment(monthlyFeeRequest.datePayment());
+
+		monthlyFee.setAmountPaid(monthlyFeeRequest.amountPaid() != null || monthlyFeeRequest.datePayment() == null
+				? monthlyFeeRequest.amountPaid()
+				: netAmount(monthlyFee));
+
 		if (monthlyFeeRequest.status() != null) {
 			monthlyFee.setStatus(monthlyFeeRequest.status());
+		} else if (monthlyFeeRequest.datePayment() != null) {
+			monthlyFee.setStatus("paid");
 		}
-		monthlyFee.setDatePayment(monthlyFeeRequest.datePayment());
-		monthlyFee.setStartDate(monthlyFeeRequest.startDate());
-		monthlyFee.setEndDate(monthlyFeeRequest.endDate());
-		monthlyFee.setFullPayment(monthlyFeeRequest.fullPayment());
-		monthlyFee.setDiscountPayment(monthlyFeeRequest.discountPayment());
-		monthlyFee.setAmountPaid(monthlyFeeRequest.amountPaid());
+
 		monthlyFee.setStudent(student);
 		monthlyFee.setPaymentType(paymentType);
 		monthlyFee.setPlanType(planType);
 		monthlyFee.setUser(user);
 		monthlyFee.setCompany(company);
+	}
+
+	static BigDecimal netAmount(MonthlyFee monthlyFee) {
+		BigDecimal discount = monthlyFee.getDiscountPayment() == null ? BigDecimal.ZERO : monthlyFee.getDiscountPayment();
+
+		return monthlyFee.getFullPayment().subtract(discount);
 	}
 }

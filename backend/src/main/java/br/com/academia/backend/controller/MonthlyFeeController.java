@@ -4,9 +4,11 @@ import java.net.URI;
 import java.util.List;
 
 import br.com.academia.backend.dto.requests.MonthlyFeeRequest;
+import br.com.academia.backend.dto.requests.PayMonthlyFeeRequest;
 import br.com.academia.backend.dto.resources.MonthlyFeeResponse;
 import br.com.academia.backend.service.monthlyfee.DeleteMonthlyFeeService;
 import br.com.academia.backend.service.monthlyfee.IndexMonthlyFeeService;
+import br.com.academia.backend.service.monthlyfee.PayMonthlyFeeService;
 import br.com.academia.backend.service.monthlyfee.ShowMonthlyFeeService;
 import br.com.academia.backend.service.monthlyfee.StoreMonthlyFeeService;
 import br.com.academia.backend.service.monthlyfee.UpdateMonthlyFeeService;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -39,23 +42,27 @@ public class MonthlyFeeController {
 
 	private final DeleteMonthlyFeeService deleteMonthlyFeeService;
 
+	private final PayMonthlyFeeService payMonthlyFeeService;
+
 	public MonthlyFeeController(
 			IndexMonthlyFeeService indexMonthlyFeeService,
 			ShowMonthlyFeeService showMonthlyFeeService,
 			StoreMonthlyFeeService storeMonthlyFeeService,
 			UpdateMonthlyFeeService updateMonthlyFeeService,
-			DeleteMonthlyFeeService deleteMonthlyFeeService
+			DeleteMonthlyFeeService deleteMonthlyFeeService,
+			PayMonthlyFeeService payMonthlyFeeService
 		) {
 			this.indexMonthlyFeeService = indexMonthlyFeeService;
 			this.showMonthlyFeeService = showMonthlyFeeService;
 			this.storeMonthlyFeeService = storeMonthlyFeeService;
 			this.updateMonthlyFeeService = updateMonthlyFeeService;
 			this.deleteMonthlyFeeService = deleteMonthlyFeeService;
+			this.payMonthlyFeeService = payMonthlyFeeService;
 		}
 
 	@GetMapping
-	public List<MonthlyFeeResponse> index() {
-		return indexMonthlyFeeService.run();
+	public List<MonthlyFeeResponse> index(@RequestParam(required = false) Long studentId) {
+		return indexMonthlyFeeService.run(studentId);
 	}
 
 	@GetMapping("/{id}")
@@ -86,6 +93,15 @@ public class MonthlyFeeController {
 		MonthlyFeeRequest monthlyFeeRequest
 	) {
 		return updateMonthlyFeeService.run(id, monthlyFeeRequest);
+	}
+
+	@PostMapping("/{id}/pay")
+	public MonthlyFeeResponse pay(
+		@PathVariable Long id,
+		@Valid @RequestBody(required = false)
+		PayMonthlyFeeRequest payMonthlyFeeRequest
+	) {
+		return payMonthlyFeeService.run(id, payMonthlyFeeRequest);
 	}
 
 	@DeleteMapping("/{id}")
