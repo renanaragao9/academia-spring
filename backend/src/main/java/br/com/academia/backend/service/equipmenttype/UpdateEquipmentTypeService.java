@@ -47,6 +47,8 @@ public class UpdateEquipmentTypeService {
 			equipmentType.setActive(equipmentTypeRequest.isActive());
 		}
 
-		equipmentType.setCompany(company);
+		if (company != null) {
+			equipmentType.setCompany(company);
+		}
 	}
 }

@@ -61,8 +61,14 @@ public class UpdateUserService {
 		user.setPhone(userRequest.phone());
 		user.setStatus(userRequest.status());
 		user.setImagePath(userRequest.imagePath());
-		user.setSuperAdmin(Boolean.TRUE.equals(userRequest.isSuperAdmin()));
+		if (br.com.academia.backend.security.CurrentUser.isSuperAdmin()) {
+			user.setSuperAdmin(Boolean.TRUE.equals(userRequest.isSuperAdmin()));
+		}
+
 		user.setRole(role);
-		user.setCompany(company);
+
+		if (company != null) {
+			user.setCompany(company);
+		}
 	}
 }

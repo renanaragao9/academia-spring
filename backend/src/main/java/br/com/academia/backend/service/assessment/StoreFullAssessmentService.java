@@ -49,7 +49,6 @@ public class StoreFullAssessmentService {
 			this.showMeasurementTypeService = showMeasurementTypeService;
 		}
 
-	// tudo numa transação: se qualquer id for inválido, nada é gravado
 	@Transactional
 	public FullAssessmentResponse run(FullAssessmentRequest request) {
 		Assessment assessment = new Assessment();
@@ -57,12 +56,11 @@ public class StoreFullAssessmentService {
 				assessment,
 				new AssessmentRequest(
 						request.name(), request.observations(), request.startDate(), request.endDate(),
-						request.isActive(), request.studentId(), request.createdById(), request.updatedById(),
-						request.companyId()),
+						request.isActive(), request.studentId(), request.companyId()),
 				request.companyId() == null ? null : showCompanyService.find(request.companyId()),
 				showStudentService.find(request.studentId()),
-				request.updatedById() == null ? null : showUserService.find(request.updatedById()));
-		assessment.setCreatedBy(request.createdById() == null ? null : showUserService.find(request.createdById()));
+				null);
+		assessment.setCreatedBy(showUserService.current());
 		assessmentRepository.saveAndFlush(assessment);
 
 		List<AssessmentItem> assessmentItems = new ArrayList<>();
@@ -76,7 +74,7 @@ public class StoreFullAssessmentService {
 			assessmentItem.setUnit(itemRequest.unit());
 			assessmentItem.setNotes(itemRequest.notes());
 			assessmentItem.setValue(itemRequest.value());
-			// sem "order", vale a posição na lista (1, 2, 3...)
+
 			assessmentItem.setOrder(itemRequest.order() != null ? itemRequest.order() : itemIndex + 1);
 			assessmentItems.add(assessmentItemRepository.saveAndFlush(assessmentItem));
 		}

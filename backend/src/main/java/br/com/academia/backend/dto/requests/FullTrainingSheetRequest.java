@@ -17,8 +17,6 @@ public record FullTrainingSheetRequest(
 	LocalDate endDate,
 	Boolean isActive,
 	@NotNull Long studentId,
-	Long createdById,
-	Long updatedById,
 	Long companyId,
 	@NotEmpty @Valid List<Division> divisions
 ) {

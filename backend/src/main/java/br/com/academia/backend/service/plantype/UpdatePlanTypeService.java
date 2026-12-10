@@ -49,6 +49,8 @@ public class UpdatePlanTypeService {
 			planType.setActive(planTypeRequest.isActive());
 		}
 
-		planType.setCompany(company);
+		if (company != null) {
+			planType.setCompany(company);
+		}
 	}
 }

@@ -46,7 +46,7 @@ public class UpdateTrainingSheetService {
 		TrainingSheet trainingSheet = showTrainingSheetService.find(id);
 		Company company = trainingSheetRequest.companyId() == null ? null : showCompanyService.find(trainingSheetRequest.companyId());
 		Student student = showStudentService.find(trainingSheetRequest.studentId());
-		User updatedBy = trainingSheetRequest.updatedById() == null ? null : showUserService.find(trainingSheetRequest.updatedById());
+		User updatedBy = showUserService.current();
 
 		fill(trainingSheet, trainingSheetRequest, company, student, updatedBy);
 
@@ -63,11 +63,16 @@ public class UpdateTrainingSheetService {
 		trainingSheet.setName(trainingSheetRequest.name());
 		trainingSheet.setStartDate(trainingSheetRequest.startDate());
 		trainingSheet.setEndDate(trainingSheetRequest.endDate());
+
 		if (trainingSheetRequest.isActive() != null) {
 			trainingSheet.setActive(trainingSheetRequest.isActive());
 		}
+
 		trainingSheet.setStudent(student);
 		trainingSheet.setUpdatedBy(updatedBy);
-		trainingSheet.setCompany(company);
+
+		if (company != null) {
+			trainingSheet.setCompany(company);
+		}
 	}
 }

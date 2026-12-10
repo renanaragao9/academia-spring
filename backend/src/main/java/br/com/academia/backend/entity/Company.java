@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -16,6 +18,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
+@FilterDef(name = "tenant", parameters = @ParamDef(name = "companyId", type = Long.class), defaultCondition = "(company_id = :companyId or company_id is null)")
 @Entity
 @Table(name = "companies")
 @SQLRestriction("deleted_at is null")

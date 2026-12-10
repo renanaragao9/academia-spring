@@ -4,9 +4,12 @@ import br.com.academia.backend.dto.resources.UserResponse;
 import br.com.academia.backend.entity.User;
 import br.com.academia.backend.exception.NotFoundException;
 import br.com.academia.backend.repository.UserRepository;
+import br.com.academia.backend.security.CurrentUser;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ShowUserService {
@@ -20,6 +23,10 @@ public class ShowUserService {
 	@Transactional(readOnly = true)
 	public UserResponse run(Long id) {
 		return UserResponse.from(find(id));
+	}
+
+	public User current() {
+		return find(CurrentUser.get().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Não autenticado.")).id());
 	}
 
 	public User find(Long id) {

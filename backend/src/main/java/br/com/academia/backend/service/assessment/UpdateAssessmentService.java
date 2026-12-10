@@ -46,7 +46,7 @@ public class UpdateAssessmentService {
 		Assessment assessment = showAssessmentService.find(id);
 		Company company = assessmentRequest.companyId() == null ? null : showCompanyService.find(assessmentRequest.companyId());
 		Student student = showStudentService.find(assessmentRequest.studentId());
-		User updatedBy = assessmentRequest.updatedById() == null ? null : showUserService.find(assessmentRequest.updatedById());
+		User updatedBy = showUserService.current();
 
 		fill(assessment, assessmentRequest, company, student, updatedBy);
 
@@ -71,6 +71,8 @@ public class UpdateAssessmentService {
 
 		assessment.setStudent(student);
 		assessment.setUpdatedBy(updatedBy);
-		assessment.setCompany(company);
+		if (company != null) {
+			assessment.setCompany(company);
+		}
 	}
 }

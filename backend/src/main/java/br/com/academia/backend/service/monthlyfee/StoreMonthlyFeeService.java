@@ -55,7 +55,7 @@ public class StoreMonthlyFeeService {
 		Student student = showStudentService.find(monthlyFeeRequest.studentId());
 		PaymentType paymentType = showPaymentTypeService.find(monthlyFeeRequest.paymentTypeId());
 		PlanType planType = showPlanTypeService.find(monthlyFeeRequest.planTypeId());
-		User user = monthlyFeeRequest.userId() == null ? null : showUserService.find(monthlyFeeRequest.userId());
+		User user = showUserService.current();
 
 		MonthlyFee monthlyFee = new MonthlyFee();
 		UpdateMonthlyFeeService.fill(monthlyFee, monthlyFeeRequest, company, student, paymentType, planType, user);

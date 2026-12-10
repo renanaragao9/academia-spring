@@ -70,6 +70,8 @@ public class UpdateExerciseService {
 		}
 		exercise.setEquipmentType(equipmentType);
 		exercise.setMuscleGroup(muscleGroup);
-		exercise.setCompany(company);
+		if (company != null) {
+			exercise.setCompany(company);
+		}
 	}
 }

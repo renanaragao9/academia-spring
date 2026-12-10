@@ -7,10 +7,12 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
 
 import br.com.academia.backend.entity.AuthToken;
 import br.com.academia.backend.entity.User;
 import br.com.academia.backend.repository.AuthTokenRepository;
+import br.com.academia.backend.security.AuthenticatedUser;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -48,29 +50,38 @@ public class AuthTokenService {
 	}
 
 	@Transactional
+	public Optional<AuthenticatedUser> resolve(String authorization) {
+		return validToken(authorization).map(authToken -> AuthenticatedUser.from(authToken.getUser()));
+	}
+
+	@Transactional
 	public User authenticate(String authorization) {
-		String tokenHash = hash(extract(authorization));
-		AuthToken authToken = authTokenRepository.findByTokenHash(tokenHash).orElseThrow(AuthTokenService::unauthenticated);
-
-		if (authToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-			authTokenRepository.delete(authToken);
-			throw unauthenticated();
-		}
-
-		return authToken.getUser();
+		return validToken(authorization).orElseThrow(AuthTokenService::unauthenticated).getUser();
 	}
 
 	@Transactional
 	public void revoke(String authorization) {
-		authTokenRepository.deleteByTokenHash(hash(extract(authorization)));
+		bearer(authorization).map(AuthTokenService::hash).ifPresent(authTokenRepository::deleteByTokenHash);
 	}
 
-	private static String extract(String authorization) {
-		if (authorization == null || !authorization.startsWith(BEARER) || authorization.length() == BEARER.length()) {
-			throw unauthenticated();
+	private Optional<AuthToken> validToken(String authorization) {
+		Optional<AuthToken> found = bearer(authorization).map(AuthTokenService::hash).flatMap(authTokenRepository::findByTokenHash);
+
+		if (found.isPresent() && found.get().getExpiresAt().isBefore(LocalDateTime.now())) {
+			authTokenRepository.delete(found.get());
+
+			return Optional.empty();
 		}
 
-		return authorization.substring(BEARER.length()).trim();
+		return found;
+	}
+
+	private static Optional<String> bearer(String authorization) {
+		if (authorization == null || !authorization.startsWith(BEARER) || authorization.length() == BEARER.length()) {
+			return Optional.empty();
+		}
+
+		return Optional.of(authorization.substring(BEARER.length()).trim());
 	}
 
 	private static String hash(String token) {

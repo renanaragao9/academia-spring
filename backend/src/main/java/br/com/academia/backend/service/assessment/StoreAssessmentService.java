@@ -41,11 +41,10 @@ public class StoreAssessmentService {
 	public AssessmentResponse run(AssessmentRequest assessmentRequest) {
 		Company company = assessmentRequest.companyId() == null ? null : showCompanyService.find(assessmentRequest.companyId());
 		Student student = showStudentService.find(assessmentRequest.studentId());
-		User createdBy = assessmentRequest.createdById() == null ? null : showUserService.find(assessmentRequest.createdById());
-		User updatedBy = assessmentRequest.updatedById() == null ? null : showUserService.find(assessmentRequest.updatedById());
+		User createdBy = showUserService.current();
 
 		Assessment assessment = new Assessment();
-		UpdateAssessmentService.fill(assessment, assessmentRequest, company, student, updatedBy);
+		UpdateAssessmentService.fill(assessment, assessmentRequest, company, student, null);
 		assessment.setCreatedBy(createdBy);
 
 		return AssessmentResponse.from(assessmentRepository.saveAndFlush(assessment));

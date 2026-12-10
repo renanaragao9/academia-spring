@@ -47,6 +47,8 @@ public class UpdatePaymentTypeService {
 			paymentType.setActive(paymentTypeRequest.isActive());
 		}
 
-		paymentType.setCompany(company);
+		if (company != null) {
+			paymentType.setCompany(company);
+		}
 	}
 }

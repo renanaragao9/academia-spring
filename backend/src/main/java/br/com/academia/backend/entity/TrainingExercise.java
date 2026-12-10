@@ -4,7 +4,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
+import br.com.academia.backend.tenant.TenantEntityListener;
+import br.com.academia.backend.tenant.TenantOwned;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import org.hibernate.annotations.Filter;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,6 +26,8 @@ import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
+@EntityListeners(TenantEntityListener.class)
+@Filter(name = "tenant", condition = "training_sheet_division_id in (select d.id from training_sheet_divisions d where d.training_sheet_id in (select t.id from training_sheets t where t.company_id = :companyId or t.company_id is null))")
 @Table(
 	name = "training_exercises",
 	indexes = {
@@ -32,7 +38,12 @@ import org.hibernate.annotations.UpdateTimestamp;
 )
 @Getter
 @Setter
-public class TrainingExercise {
+public class TrainingExercise implements TenantOwned {
+
+	@Override
+	public Long tenantCompanyId() {
+		return trainingSheetDivision.tenantCompanyId();
+	}
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

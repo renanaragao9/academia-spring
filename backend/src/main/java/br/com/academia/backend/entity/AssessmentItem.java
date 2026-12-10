@@ -3,8 +3,11 @@ package br.com.academia.backend.entity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import br.com.academia.backend.tenant.TenantEntityListener;
+import br.com.academia.backend.tenant.TenantOwned;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -19,10 +22,13 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
+@EntityListeners(TenantEntityListener.class)
+@Filter(name = "tenant", condition = "assessment_id in (select a.id from assessments a where a.company_id = :companyId or a.company_id is null)")
 @Table(
 	name = "assessment_items",
 	indexes = {
@@ -34,7 +40,12 @@ import org.hibernate.annotations.UpdateTimestamp;
 @SQLRestriction("deleted_at is null")
 @Getter
 @Setter
-public class AssessmentItem {
+public class AssessmentItem implements TenantOwned {
+
+	@Override
+	public Long tenantCompanyId() {
+		return assessment.tenantCompanyId();
+	}
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

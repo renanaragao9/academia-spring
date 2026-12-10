@@ -51,6 +51,8 @@ public class UpdateRoleService {
 	static void fill(Role role, RoleRequest roleRequest, Company company) {
 		role.setName(roleRequest.name());
 		role.setDescription(roleRequest.description());
-		role.setCompany(company);
+		if (company != null) {
+			role.setCompany(company);
+		}
 	}
 }

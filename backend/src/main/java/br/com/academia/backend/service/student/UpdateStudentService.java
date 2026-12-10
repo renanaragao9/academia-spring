@@ -76,8 +76,10 @@ public class UpdateStudentService {
 		if (studentRequest.isActive() != null) {
 			student.setActive(studentRequest.isActive());
 		}
-		
+
 		student.setResponsible(responsible);
-		student.setCompany(company);
+		if (company != null) {
+			student.setCompany(company);
+		}
 	}
 }

@@ -16,7 +16,6 @@ import br.com.academia.backend.service.company.ShowCompanyService;
 import br.com.academia.backend.service.paymenttype.ShowPaymentTypeService;
 import br.com.academia.backend.service.plantype.ShowPlanTypeService;
 import br.com.academia.backend.service.student.ShowStudentService;
-import br.com.academia.backend.service.user.ShowUserService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -38,16 +37,13 @@ public class UpdateMonthlyFeeService {
 
 	private final ShowPlanTypeService showPlanTypeService;
 
-	private final ShowUserService showUserService;
-
 	public UpdateMonthlyFeeService(
 			MonthlyFeeRepository monthlyFeeRepository,
 			ShowMonthlyFeeService showMonthlyFeeService,
 			ShowCompanyService showCompanyService,
 			ShowStudentService showStudentService,
 			ShowPaymentTypeService showPaymentTypeService,
-			ShowPlanTypeService showPlanTypeService,
-			ShowUserService showUserService
+			ShowPlanTypeService showPlanTypeService
 		) {
 			this.monthlyFeeRepository = monthlyFeeRepository;
 			this.showMonthlyFeeService = showMonthlyFeeService;
@@ -55,7 +51,6 @@ public class UpdateMonthlyFeeService {
 			this.showStudentService = showStudentService;
 			this.showPaymentTypeService = showPaymentTypeService;
 			this.showPlanTypeService = showPlanTypeService;
-			this.showUserService = showUserService;
 		}
 
 	@Transactional
@@ -65,9 +60,7 @@ public class UpdateMonthlyFeeService {
 		Student student = showStudentService.find(monthlyFeeRequest.studentId());
 		PaymentType paymentType = showPaymentTypeService.find(monthlyFeeRequest.paymentTypeId());
 		PlanType planType = showPlanTypeService.find(monthlyFeeRequest.planTypeId());
-		User user = monthlyFeeRequest.userId() == null ? null : showUserService.find(monthlyFeeRequest.userId());
-
-		fill(monthlyFee, monthlyFeeRequest, company, student, paymentType, planType, user);
+		fill(monthlyFee, monthlyFeeRequest, company, student, paymentType, planType, monthlyFee.getUser());
 
 		return MonthlyFeeResponse.from(monthlyFeeRepository.saveAndFlush(monthlyFee));
 	}
@@ -120,7 +113,9 @@ public class UpdateMonthlyFeeService {
 		monthlyFee.setPaymentType(paymentType);
 		monthlyFee.setPlanType(planType);
 		monthlyFee.setUser(user);
-		monthlyFee.setCompany(company);
+		if (company != null) {
+			monthlyFee.setCompany(company);
+		}
 	}
 
 	static BigDecimal netAmount(MonthlyFee monthlyFee) {

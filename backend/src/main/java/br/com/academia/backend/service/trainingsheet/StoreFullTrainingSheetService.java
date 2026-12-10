@@ -20,10 +20,8 @@ import br.com.academia.backend.service.student.ShowStudentService;
 import br.com.academia.backend.service.trainingdivision.ShowTrainingDivisionService;
 import br.com.academia.backend.service.user.ShowUserService;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class StoreFullTrainingSheetService {
@@ -66,22 +64,18 @@ public class StoreFullTrainingSheetService {
 
 	@Transactional
 	public FullTrainingSheetResponse run(FullTrainingSheetRequest request) {
-		if (request.createdById() == null) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O campo createdById é obrigatório.");
-		}
-
 		TrainingSheet trainingSheet = new TrainingSheet();
 
 		UpdateTrainingSheetService.fill(
 				trainingSheet,
 				new TrainingSheetRequest(
 						request.name(), request.startDate(), request.endDate(), request.isActive(),
-						request.studentId(), request.createdById(), request.updatedById(), request.companyId()),
+						request.studentId(), request.companyId()),
 				request.companyId() == null ? null : showCompanyService.find(request.companyId()),
 				showStudentService.find(request.studentId()),
-				request.updatedById() == null ? null : showUserService.find(request.updatedById()));
+				null);
 
-				trainingSheet.setCreatedBy(showUserService.find(request.createdById()));
+				trainingSheet.setCreatedBy(showUserService.current());
 		trainingSheetRepository.saveAndFlush(trainingSheet);
 
 		List<TrainingSheetDivision> divisions = new ArrayList<>();

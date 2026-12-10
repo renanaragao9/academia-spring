@@ -47,6 +47,8 @@ public class UpdateTrainingDivisionService {
 			trainingDivision.setActive(trainingDivisionRequest.isActive());
 		}
 
-		trainingDivision.setCompany(company);
+		if (company != null) {
+			trainingDivision.setCompany(company);
+		}
 	}
 }

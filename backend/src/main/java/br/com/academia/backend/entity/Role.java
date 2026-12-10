@@ -4,8 +4,11 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+import br.com.academia.backend.tenant.TenantEntityListener;
+import br.com.academia.backend.tenant.TenantRoot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,10 +26,13 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
+@EntityListeners(TenantEntityListener.class)
+@Filter(name = "tenant")
 @Table(
 	name = "roles",
 	uniqueConstraints = @UniqueConstraint(columnNames = { "company_id", "name" }),
@@ -35,7 +41,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @SQLRestriction("deleted_at is null")
 @Getter
 @Setter
-public class Role {
+public class Role implements TenantRoot {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

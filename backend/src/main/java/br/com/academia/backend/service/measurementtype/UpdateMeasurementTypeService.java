@@ -47,6 +47,8 @@ public class UpdateMeasurementTypeService {
 			measurementType.setActive(measurementTypeRequest.isActive());
 		}
 
-		measurementType.setCompany(company);
+		if (company != null) {
+			measurementType.setCompany(company);
+		}
 	}
 }

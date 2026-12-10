@@ -71,6 +71,8 @@ public class UpdateConfigurationService {
 		configuration.setNotes(configurationRequest.notes());
 		configuration.setOpeningHours(configurationRequest.openingHours());
 		configuration.setLandingConfig(configurationRequest.landingConfig());
-		configuration.setCompany(company);
+		if (company != null) {
+			configuration.setCompany(company);
+		}
 	}
 }

@@ -11,8 +11,6 @@ public record AssessmentRequest(
 	LocalDate endDate,
 	Boolean isActive,
 	@NotNull Long studentId,
-	Long createdById,
-	Long updatedById,
 	Long companyId
 ) {
 }

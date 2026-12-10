@@ -9,7 +9,6 @@ import br.com.academia.backend.entity.User;
 import br.com.academia.backend.repository.ExpenseRepository;
 import br.com.academia.backend.service.company.ShowCompanyService;
 import br.com.academia.backend.service.expensetype.ShowExpenseTypeService;
-import br.com.academia.backend.service.user.ShowUserService;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,20 +24,16 @@ public class UpdateExpenseService {
 
 	private final ShowExpenseTypeService showExpenseTypeService;
 
-	private final ShowUserService showUserService;
-
 	public UpdateExpenseService(
 			ExpenseRepository expenseRepository,
 			ShowExpenseService showExpenseService,
 			ShowCompanyService showCompanyService,
-			ShowExpenseTypeService showExpenseTypeService,
-			ShowUserService showUserService
+			ShowExpenseTypeService showExpenseTypeService
 		) {
 			this.expenseRepository = expenseRepository;
 			this.showExpenseService = showExpenseService;
 			this.showCompanyService = showCompanyService;
 			this.showExpenseTypeService = showExpenseTypeService;
-			this.showUserService = showUserService;
 		}
 
 	@Transactional
@@ -46,9 +41,7 @@ public class UpdateExpenseService {
 		Expense expense = showExpenseService.find(id);
 		Company company = expenseRequest.companyId() == null ? null : showCompanyService.find(expenseRequest.companyId());
 		ExpenseType expenseType = showExpenseTypeService.find(expenseRequest.expenseTypeId());
-		User user = showUserService.find(expenseRequest.userId());
-
-		fill(expense, expenseRequest, company, expenseType, user);
+		fill(expense, expenseRequest, company, expenseType, expense.getUser());
 
 		return ExpenseResponse.from(expenseRepository.saveAndFlush(expense));
 	}
@@ -67,6 +60,8 @@ public class UpdateExpenseService {
 		expense.setTotalAmount(expenseRequest.totalAmount());
 		expense.setExpenseType(expenseType);
 		expense.setUser(user);
-		expense.setCompany(company);
+		if (company != null) {
+			expense.setCompany(company);
+		}
 	}
 }

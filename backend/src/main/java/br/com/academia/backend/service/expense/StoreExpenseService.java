@@ -41,7 +41,7 @@ public class StoreExpenseService {
 	public ExpenseResponse run(ExpenseRequest expenseRequest) {
 		Company company = expenseRequest.companyId() == null ? null : showCompanyService.find(expenseRequest.companyId());
 		ExpenseType expenseType = showExpenseTypeService.find(expenseRequest.expenseTypeId());
-		User user = showUserService.find(expenseRequest.userId());
+		User user = showUserService.current();
 
 		Expense expense = new Expense();
 		UpdateExpenseService.fill(expense, expenseRequest, company, expenseType, user);

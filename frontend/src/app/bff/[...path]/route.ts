@@ -3,8 +3,6 @@ import { NextResponse } from "next/server";
 import { apiBaseUrl } from "@/lib/api/server";
 import { clearToken, getToken } from "@/lib/auth/session";
 
-// login e cadastro passam só pelas rotas dedicadas (/bff/auth/enter e /bff/auth/register):
-// por aqui o token do backend chegaria ao navegador.
 const BLOCKED = ["auth/login", "auth/register"];
 
 async function proxy(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -27,7 +25,6 @@ async function proxy(request: Request, { params }: { params: Promise<{ path: str
     cache: "no-store",
   });
 
-  // token expirado ou inválido: limpa o cookie para o próximo acesso cair no login
   if (response.status === 401) await clearToken();
 
   return new Response(response.status === 204 ? null : response.body, {

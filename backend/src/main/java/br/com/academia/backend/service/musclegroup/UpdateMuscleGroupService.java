@@ -47,6 +47,8 @@ public class UpdateMuscleGroupService {
 			muscleGroup.setActive(muscleGroupRequest.isActive());
 		}
 
-		muscleGroup.setCompany(company);
+		if (company != null) {
+			muscleGroup.setCompany(company);
+		}
 	}
 }

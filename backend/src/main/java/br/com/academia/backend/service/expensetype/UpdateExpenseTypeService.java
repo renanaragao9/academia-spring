@@ -47,6 +47,8 @@ public class UpdateExpenseTypeService {
 			expenseType.setActive(expenseTypeRequest.isActive());
 		}
 
-		expenseType.setCompany(company);
+		if (company != null) {
+			expenseType.setCompany(company);
+		}
 	}
 }
