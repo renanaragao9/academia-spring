@@ -1,0 +1,8 @@
+package br.com.academia.backend.repository;
+
+import br.com.academia.backend.entity.TrainingSheetDivision;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface TrainingSheetDivisionRepository extends JpaRepository<TrainingSheetDivision, Long> {
+}
