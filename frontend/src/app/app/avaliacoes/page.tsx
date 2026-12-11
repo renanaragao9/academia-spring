@@ -3,9 +3,11 @@ import { Suspense } from "react";
 
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AssessmentStatsCards } from "@/features/assessment/components/AssessmentStatsCards";
 import { AssessmentsManager } from "@/features/assessment/components/AssessmentsManager";
 import { getAssessmentOptions, getAssessments } from "@/features/assessment/server/assessmentServer";
 import { getPanelContext } from "@/features/panel/server/panelServer";
+import { assessmentStats, filterAssessments, isAssessmentStatFilter, matchesAssessmentStat } from "@/features/assessment/utils/assessmentDisplay";
 import { can } from "@/lib/auth/permissions";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
@@ -19,17 +21,22 @@ async function AssessmentsContent({ searchParams }: { searchParams: Promise<RawS
   if (!can(permissions, "assessments.view")) redirect("/app");
 
   const lookups = await getAssessmentOptions();
-  const assessments = await getAssessments({ search, students: lookups.students });
+  const allAssessments = await getAssessments({ search: "", students: lookups.students });
+  const today = new Date().toISOString().slice(0, 10);
+  const filterParam = readParam(params.filtro);
+  const active = isAssessmentStatFilter(filterParam) ? filterParam : null;
+  const assessments = filterAssessments(allAssessments, lookups.students, search).filter((assessment) => !active || matchesAssessmentStat(assessment, active, today));
 
   return (
     <>
+      <AssessmentStatsCards stats={assessmentStats(allAssessments, today)} active={active} search={search} />
       <AssessmentsManager
         assessments={assessments}
         lookups={lookups}
         canCreate={can(permissions, "assessments.create")}
         canUpdate={can(permissions, "assessments.update")}
         canDelete={can(permissions, "assessments.delete")}
-        search={<SearchForm action="/app/avaliacoes" defaultValue={search} placeholder="Buscar por aluno ou nome" />}
+        search={<SearchForm action="/app/avaliacoes" defaultValue={search} placeholder="Buscar por aluno ou nome" hidden={active ? { filtro: active } : undefined} />}
       />
     </>
   );

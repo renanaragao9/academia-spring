@@ -1,22 +1,21 @@
 "use client";
 
-import { Users, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, Users, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import { ActionsDrawer } from "@/components/ActionsDrawer";
-import { CardStat, CardStatGrid } from "@/components/CardStat";
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { StudentFormDialog } from "@/features/student/components/StudentFormDialog";
 import { studentService } from "@/features/student/services/studentService";
 import type { Student } from "@/features/student/types/studentTypes";
-import { formatStudentDate } from "@/features/student/utils/studentDisplay";
+import { formatStudentDate, initials } from "@/features/student/utils/studentDisplay";
 
 interface StudentsManagerProps {
   students: Student[];
@@ -65,72 +64,50 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
         </div>
       )}
 
-      <div className="hidden overflow-hidden rounded-sm border bg-card md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>Código</TableHead>
-              <TableHead>Contato</TableHead>
-              <TableHead>Entrada</TableHead>
-              <TableHead>Ativo</TableHead>
-              <TableHead className="w-24" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((student) => (
-              <TableRow key={student.id}>
-                <TableCell className="font-medium">{student.name}</TableCell>
-                <TableCell className="text-muted-foreground">{student.code}</TableCell>
-                <TableCell className="text-muted-foreground">{student.phone ?? student.email ?? "-"}</TableCell>
-                <TableCell className="text-muted-foreground">{formatStudentDate(student.entryDate)}</TableCell>
-                <TableCell>
-                  <Badge variant={student.isActive ? "default" : "secondary"}>{student.isActive ? "Sim" : "Não"}</Badge>
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-1">
+      {students.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {visible.map((student) => (
+            <Card key={student.id} className="group relative rounded-lg transition-colors hover:border-brand">
+              <CardContent className="flex flex-col items-center gap-3 text-center">
+                <span className="flex size-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-foreground ring-4 ring-brand/20">{initials(student.name)}</span>
+                <div className="flex w-full min-w-0 flex-col items-center gap-1">
+                  <Link href={`/app/alunos/${student.id}`} className="w-full truncate text-lg font-semibold after:absolute after:inset-0 after:content-['']">
+                    {student.name}
+                  </Link>
+                  <span className="text-xs text-muted-foreground">Código {student.code}</span>
+                  <Badge variant={student.isActive ? "default" : "secondary"}>{student.isActive ? "Ativo" : "Inativo"}</Badge>
+                </div>
+                <div className="flex w-full flex-col gap-1 border-t pt-3 text-sm text-muted-foreground">
+                  <span className="truncate">{student.phone ?? student.email ?? "-"}</span>
+                  <span>Desde {formatStudentDate(student.entryDate)}</span>
+                </div>
+                {(canUpdate || canDelete) && (
+                  <div className="relative z-10 hidden w-full gap-2 md:flex">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${student.name}`} onClick={() => open({ kind: "edit", student })}>
-                        <Pencil />
+                      <Button variant="outline" size="sm" className="flex-1" onClick={() => open({ kind: "edit", student })}>
+                        <Pencil /> Editar
                       </Button>
                     )}
                     {canDelete && (
-                      <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar ${student.name}`} onClick={() => setStudentToDelete(student)}>
-                        <Trash2 />
+                      <Button variant="outline" size="sm" className="flex-1 text-destructive hover:text-destructive" onClick={() => setStudentToDelete(student)}>
+                        <Trash2 /> Apagar
                       </Button>
                     )}
                   </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      {students.length > 0 && (
-        <div className="md:hidden">
-          <div className="flex flex-col gap-3">
-            {visible.map((student) => (
-              <Card key={student.id} className="rounded-sm">
-                <CardContent className="flex flex-col gap-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 truncate font-semibold">{student.name}</p>
-                    {(canUpdate || canDelete) && (
-                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações de ${student.name}`} onClick={() => setActionsStudent(student)}>
-                        <EllipsisVertical />
-                      </Button>
-                    )}
-                  </div>
-                  <CardStatGrid>
-                    <CardStat label="Ativo" value={<Badge variant={student.isActive ? "default" : "secondary"}>{student.isActive ? "Sim" : "Não"}</Badge>} />
-                    <CardStat label="Código" value={student.code} />
-                    <CardStat label="Contato" value={student.phone ?? student.email ?? "-"} />
-                    <CardStat label="Entrada" value={formatStudentDate(student.entryDate)} />
-                  </CardStatGrid>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                )}
+                <Button asChild className="relative z-10 h-11 w-full text-base">
+                  <Link href={`/app/alunos/${student.id}`}>
+                    <Eye /> Detalhes
+                  </Link>
+                </Button>
+              </CardContent>
+              {(canUpdate || canDelete) && (
+                <Button variant="ghost" size="icon" className="absolute right-2 top-2 z-10 md:hidden" aria-label={`Ações de ${student.name}`} onClick={() => setActionsStudent(student)}>
+                  <EllipsisVertical />
+                </Button>
+              )}
+            </Card>
+          ))}
         </div>
       )}
 

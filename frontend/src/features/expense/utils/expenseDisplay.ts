@@ -1,4 +1,5 @@
 import { EXPENSE_KINDS, EXPENSE_STATUSES, type Expense, type ExpenseFormValues, type Option } from "@/features/expense/types/expenseTypes";
+import { addDaysIso } from "@/lib/dates";
 import { toDecimalInput } from "@/lib/numbers";
 
 export function optionName(options: readonly Option[], id: number): string {
@@ -34,4 +35,49 @@ export function filterExpenses(expenses: readonly Expense[], expenseTypes: reado
   if (!term) return [...expenses];
 
   return expenses.filter((expense) => (expense.description ?? "").toLowerCase().includes(term) || optionName(expenseTypes, expense.expenseTypeId).toLowerCase().includes(term));
+}
+
+export type ExpenseStatFilter = "atrasadas" | "vencendo" | "pendentes" | "pagas-mes";
+
+export const isExpenseStatFilter = (value: string): value is ExpenseStatFilter => ["atrasadas", "vencendo", "pendentes", "pagas-mes"].includes(value);
+
+/** Same rules the stat cards count with. There is no payment date, so "paid this month" uses the due date. */
+export function matchesExpenseStat(expense: Expense, filter: ExpenseStatFilter, today: string): boolean {
+  const open = expense.status === "pending";
+
+  switch (filter) {
+    case "atrasadas":
+      return open && expense.dateMaturity < today;
+    case "vencendo":
+      return open && expense.dateMaturity >= today && expense.dateMaturity <= addDaysIso(today, 7);
+    case "pendentes":
+      return open;
+    case "pagas-mes":
+      return expense.status === "paid" && expense.dateMaturity.startsWith(today.slice(0, 7));
+  }
+}
+
+export interface ExpenseStats {
+  overdueCount: number;
+  overdueAmount: number;
+  dueSoonCount: number;
+  pendingCount: number;
+  toPayAmount: number;
+  paidMonthCount: number;
+  paidMonthAmount: number;
+}
+
+export function expenseStats(expenses: readonly Expense[], today: string): ExpenseStats {
+  const pick = (filter: ExpenseStatFilter) => expenses.filter((expense) => matchesExpenseStat(expense, filter, today));
+  const total = (list: Expense[]) => list.reduce((sum, expense) => sum + expense.totalAmount, 0);
+
+  return {
+    overdueCount: pick("atrasadas").length,
+    overdueAmount: total(pick("atrasadas")),
+    dueSoonCount: pick("vencendo").length,
+    pendingCount: pick("pendentes").length,
+    toPayAmount: total(pick("pendentes")),
+    paidMonthCount: pick("pagas-mes").length,
+    paidMonthAmount: total(pick("pagas-mes")),
+  };
 }

@@ -22,3 +22,11 @@ export function daysBetween(fromIso: string, toIso: string): number {
   const to = Date.parse(`${toIso}T00:00:00Z`);
   return Math.round((to - from) / 86_400_000);
 }
+
+/** ISO date (yyyy-mm-dd) `days` after `iso`. */
+export function addDaysIso(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+
+  return date.toISOString().slice(0, 10);
+}

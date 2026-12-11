@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Assessment, FullAssessment } from "@/features/assessment/types/assessmentTypes";
-import { assessmentToForm, emptyAssessmentForm, filterAssessments, formatIsoDate, newItem } from "@/features/assessment/utils/assessmentDisplay";
+import { assessmentStats, assessmentToForm, emptyAssessmentForm, filterAssessments, formatIsoDate, newItem } from "@/features/assessment/utils/assessmentDisplay";
 import { hasErrors, toAssessmentPayload, toItemPayloads, validateAssessment } from "@/features/assessment/validators/assessmentValidators";
 
 function filled() {
@@ -58,5 +58,19 @@ describe("assessmentDisplay", () => {
     expect(filterAssessments([assessment], [{ id: 1, name: "Maria" }], "mar")).toHaveLength(1);
     expect(filterAssessments([assessment], [{ id: 1, name: "Maria" }], "inic")).toHaveLength(1);
     expect(filterAssessments([assessment], [{ id: 1, name: "Maria" }], "xyz")).toHaveLength(0);
+  });
+});
+
+describe("assessmentStats", () => {
+  it("conta ativas, inativas, a reavaliar, atrasadas, novas e com observações", () => {
+    const base: Assessment = { id: 1, name: "A", observations: null, startDate: "2026-11-01", endDate: "2027-03-01", isActive: true, studentId: 1 };
+    const list: Assessment[] = [
+      { ...base, id: 1, endDate: "2026-12-01" },
+      { ...base, id: 2, endDate: "2026-12-15", observations: "ok" },
+      { ...base, id: 3, isActive: false, startDate: "2026-12-02" },
+      base,
+    ];
+
+    expect(assessmentStats(list, "2026-12-10")).toEqual({ total: 4, active: 3, inactive: 1, expiringSoon: 1, expired: 1, newThisMonth: 1, withNotes: 1 });
   });
 });

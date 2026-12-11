@@ -93,3 +93,12 @@ export interface DivisionPayload {
   order: number;
   exercises: ExercisePayload[];
 }
+
+export interface SheetDraft {
+  id: number;
+  name: string | null;
+  studentId: number | null;
+  /** JSON of TrainingSheetFormValues (rows may be incomplete). */
+  payload: string;
+  updatedAt: string;
+}

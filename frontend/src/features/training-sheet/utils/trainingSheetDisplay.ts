@@ -1,4 +1,5 @@
-import type { DivisionFormValues, ExerciseFormValues, FullTrainingSheet, Option, TrainingSheet, TrainingSheetFormValues } from "@/features/training-sheet/types/trainingSheetTypes";
+import type { DivisionFormValues, ExerciseFormValues, FullTrainingSheet, SheetDraft, Option, TrainingSheet, TrainingSheetFormValues } from "@/features/training-sheet/types/trainingSheetTypes";
+import { addDaysIso } from "@/lib/dates";
 import { toDecimalInput } from "@/lib/numbers";
 
 let counter = 0;
@@ -68,4 +69,50 @@ export function filterTrainingSheets(sheets: readonly TrainingSheet[], students:
   if (!term) return [...sheets];
 
   return sheets.filter((sheet) => sheet.name.toLowerCase().includes(term) || optionName(students, sheet.studentId).toLowerCase().includes(term));
+}
+
+export function draftToForm(draft: SheetDraft): TrainingSheetFormValues {
+  try {
+    return JSON.parse(draft.payload) as TrainingSheetFormValues;
+  } catch {
+    return emptyTrainingSheetForm();
+  }
+}
+
+export type SheetStatFilter = "ativas" | "inativas" | "vencendo" | "vencidas" | "novas-mes" | "sem-fim";
+
+export const isSheetStatFilter = (value: string): value is SheetStatFilter => ["ativas", "inativas", "vencendo", "vencidas", "novas-mes", "sem-fim"].includes(value);
+
+/** Same rules the stat cards count with. `today` is an ISO date (yyyy-mm-dd); only active sheets expire. */
+export function matchesSheetStat(sheet: TrainingSheet, filter: SheetStatFilter, today: string): boolean {
+  switch (filter) {
+    case "ativas":
+      return sheet.isActive;
+    case "inativas":
+      return !sheet.isActive;
+    case "vencendo":
+      return sheet.isActive && sheet.endDate !== null && sheet.endDate >= today && sheet.endDate <= addDaysIso(today, 7);
+    case "vencidas":
+      return sheet.isActive && sheet.endDate !== null && sheet.endDate < today;
+    case "novas-mes":
+      return Boolean(sheet.startDate?.startsWith(today.slice(0, 7)));
+    case "sem-fim":
+      return sheet.isActive && sheet.endDate === null;
+  }
+}
+
+export interface SheetStats {
+  total: number;
+  active: number;
+  inactive: number;
+  expiringSoon: number;
+  expired: number;
+  newThisMonth: number;
+  noEnd: number;
+}
+
+export function sheetStats(sheets: readonly TrainingSheet[], today: string): SheetStats {
+  const count = (filter: SheetStatFilter) => sheets.filter((sheet) => matchesSheetStat(sheet, filter, today)).length;
+
+  return { total: sheets.length, active: count("ativas"), inactive: count("inativas"), expiringSoon: count("vencendo"), expired: count("vencidas"), newThisMonth: count("novas-mes"), noEnd: count("sem-fim") };
 }

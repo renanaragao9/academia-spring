@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EMPTY_STUDENT_FORM, type Student } from "@/features/student/types/studentTypes";
-import { filterStudents, formatStudentDate } from "@/features/student/utils/studentDisplay";
+import { filterStudents, formatStudentDate, studentStats } from "@/features/student/utils/studentDisplay";
 import { toStudentPayload, validateStudent } from "@/features/student/validators/studentValidators";
 
 const student = (name: string, code: string, email: string | null = null): Student => ({
@@ -49,5 +49,18 @@ describe("studentDisplay", () => {
   it("formata a data", () => {
     expect(formatStudentDate("2026-03-05")).toBe("05/03/2026");
     expect(formatStudentDate(null)).toBe("-");
+  });
+});
+
+describe("studentStats", () => {
+  it("conta ativos, inativos, novos, aniversariantes, sem contato e sem medidas", () => {
+    const base: Student = { id: 1, name: "A", code: "1", email: "a@a.com", phone: null, gender: null, birthDate: "1990-12-20", entryDate: "2026-12-02", weight: 70, height: 1.7, isActive: true, createdAt: null };
+    const students: Student[] = [
+      base,
+      { ...base, id: 2, isActive: false, birthDate: "1990-05-20", entryDate: "2025-01-01", email: null },
+      { ...base, id: 3, weight: null, birthDate: null, entryDate: null },
+    ];
+
+    expect(studentStats(students, "2026-12-10")).toEqual({ total: 3, active: 2, inactive: 1, newThisMonth: 1, birthdays: 1, noContact: 1, noMeasures: 1 });
   });
 });

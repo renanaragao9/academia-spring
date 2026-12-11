@@ -22,6 +22,7 @@ import { formatBrl } from "@/lib/numbers";
 interface MonthlyFeesManagerProps {
   fees: MonthlyFee[];
   lookups: MonthlyFeeOptions;
+  defaultStudentId?: number;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
@@ -30,7 +31,7 @@ interface MonthlyFeesManagerProps {
 
 type DialogState = { kind: "create" } | { kind: "edit"; fee: MonthlyFee };
 
-export function MonthlyFeesManager({ fees, lookups, canCreate, canUpdate, canDelete, search }: MonthlyFeesManagerProps) {
+export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate, canUpdate, canDelete, search }: MonthlyFeesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(fees);
   const [dialog, setDialog] = useState<DialogState | null>(null);
@@ -144,7 +145,7 @@ export function MonthlyFeesManager({ fees, lookups, canCreate, canUpdate, canDel
 
       <ActionsDrawer title={actionsFee ? optionName(lookups.students, actionsFee.studentId) : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsFee(null)} />
 
-      {dialog && <MonthlyFeeFormDialog key={dialogKey} fee={dialog.kind === "edit" ? dialog.fee : null} options={lookups} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
+      {dialog && <MonthlyFeeFormDialog key={dialogKey} defaultStudentId={defaultStudentId} fee={dialog.kind === "edit" ? dialog.fee : null} options={lookups} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={feeToDelete ? optionName(lookups.students, feeToDelete.studentId) : null}

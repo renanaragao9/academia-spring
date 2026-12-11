@@ -14,6 +14,7 @@ import { toMonthlyFeePayload, validateMonthlyFee, type MonthlyFeeFormErrors } fr
 import { ApiError } from "@/lib/api/errors";
 
 interface MonthlyFeeFormDialogProps {
+  defaultStudentId?: number;
   fee: MonthlyFee | null;
   options: MonthlyFeeOptions;
   onOpenChange: (open: boolean) => void;
@@ -21,9 +22,9 @@ interface MonthlyFeeFormDialogProps {
 
 const toChoices = (options: Option[]) => options.map((option) => ({ value: String(option.id), label: option.name }));
 
-export function MonthlyFeeFormDialog({ fee, options, onOpenChange }: MonthlyFeeFormDialogProps) {
+export function MonthlyFeeFormDialog({ fee, options, defaultStudentId, onOpenChange }: MonthlyFeeFormDialogProps) {
   const router = useRouter();
-  const [values, setValues] = useState<MonthlyFeeFormValues>(fee ? monthlyFeeToForm(fee) : EMPTY_MONTHLY_FEE_FORM);
+  const [values, setValues] = useState<MonthlyFeeFormValues>(fee ? monthlyFeeToForm(fee) : { ...EMPTY_MONTHLY_FEE_FORM, studentId: defaultStudentId ? String(defaultStudentId) : "" });
   const [errors, setErrors] = useState<MonthlyFeeFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);

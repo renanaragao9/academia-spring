@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EMPTY_MONTHLY_FEE_FORM, type MonthlyFee } from "@/features/monthly-fee/types/monthlyFeeTypes";
-import { filterMonthlyFees, formatIsoDate, monthlyFeeToForm, statusLabel } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
+import { filterMonthlyFees, formatIsoDate, monthlyFeeStats, monthlyFeeToForm, statusLabel } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
 import { toMonthlyFeePayload, validateMonthlyFee } from "@/features/monthly-fee/validators/monthlyFeeValidators";
 
 const valid = { ...EMPTY_MONTHLY_FEE_FORM, studentId: "1", planTypeId: "2", paymentTypeId: "3", startDate: "2026-12-01" };
@@ -55,5 +55,20 @@ describe("monthlyFeeDisplay", () => {
     const students = [{ id: 1, name: "Maria" }];
     expect(filterMonthlyFees([fee], students, "mar")).toHaveLength(1);
     expect(filterMonthlyFees([fee], students, "joao")).toHaveLength(0);
+  });
+});
+
+describe("monthlyFeeStats", () => {
+  it("agrupa atrasadas, a vencer, pendentes e recebidas do mês", () => {
+    const fees: MonthlyFee[] = [
+      { ...fee, id: 1, overdue: true, endDate: "2026-12-01" },
+      { ...fee, id: 2, endDate: "2026-12-15" },
+      { ...fee, id: 3, endDate: "2027-02-01" },
+      { ...fee, id: 4, status: "paid", datePayment: "2026-12-05", amountPaid: 100 },
+      { ...fee, id: 5, status: "paid", datePayment: "2026-11-05", amountPaid: 100 },
+      { ...fee, id: 6, status: "canceled" },
+    ];
+
+    expect(monthlyFeeStats(fees, "2026-12-10")).toEqual({ overdueCount: 1, overdueAmount: 100, pendingCount: 3, dueSoonCount: 1, toReceiveAmount: 300, paidMonthCount: 1, receivedMonthAmount: 100 });
   });
 });

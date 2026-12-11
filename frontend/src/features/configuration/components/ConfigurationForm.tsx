@@ -15,7 +15,9 @@ import { ApiError } from "@/lib/api/errors";
 function SectionTitle({ icon: Icon, children }: { icon: LucideIcon; children: string }) {
   return (
     <h2 className="flex items-center gap-2 text-sm font-semibold">
-      <Icon className="size-4 text-brand" aria-hidden="true" />
+      <span className="flex size-8 items-center justify-center rounded-full bg-brand/15">
+        <Icon className="size-4 text-brand" aria-hidden="true" />
+      </span>
       {children}
     </h2>
   );
@@ -37,8 +39,8 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
     <TextField id={`config-${field}`} label={label} value={values[field]} onChange={(value) => setValues((current) => ({ ...current, [field]: value }))} error={field === "name" || field === "email" ? errors[field] : undefined} disabled={isSaving || !canSave} {...extra} />
   );
 
-  const area = (field: ConfigurationTextField, label: string) => (
-    <TextAreaField id={`config-${field}`} label={label} value={values[field]} onChange={(value) => setValues((current) => ({ ...current, [field]: value }))} disabled={isSaving || !canSave} />
+  const area = (field: ConfigurationTextField, label: string, placeholder?: string) => (
+    <TextAreaField id={`config-${field}`} label={label} value={values[field]} onChange={(value) => setValues((current) => ({ ...current, [field]: value }))} disabled={isSaving || !canSave} placeholder={placeholder} />
   );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -71,50 +73,50 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
       <section className={section}>
         <SectionTitle icon={Building2}>Academia</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-2">
-          {text("name", "Nome", { required: true })}
-          {text("cnpj", "CNPJ")}
-          {text("email", "E-mail")}
+          {text("name", "Nome", { placeholder: "Nome da academia", required: true })}
+          {text("cnpj", "CNPJ", { placeholder: "00.000.000/0000-00" })}
+          {text("email", "E-mail", { placeholder: "contato@academia.com" })}
           {text("openingHours", "Horário de funcionamento", { placeholder: "Seg a sex, 6h às 22h" })}
         </div>
-        {area("description", "Descrição")}
+        {area("description", "Descrição", "Conte um pouco sobre a academia")}
       </section>
 
       <section className={section}>
         <SectionTitle icon={Phone}>Contato</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-3">
-          {text("phone", "Telefone")}
-          {text("whatsapp", "WhatsApp")}
-          {text("emergencyPhone", "Telefone de emergência")}
+          {text("phone", "Telefone", { placeholder: "(00) 0000-0000" })}
+          {text("whatsapp", "WhatsApp", { placeholder: "(00) 00000-0000" })}
+          {text("emergencyPhone", "Telefone de emergência", { placeholder: "(00) 00000-0000" })}
         </div>
       </section>
 
       <section className={section}>
         <SectionTitle icon={MapPin}>Endereço</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-6">
-          <div className="sm:col-span-2">{text("zipCode", "CEP")}</div>
-          <div className="sm:col-span-3">{text("address", "Rua")}</div>
-          <div className="sm:col-span-1">{text("number", "Número")}</div>
-          <div className="sm:col-span-2">{text("complement", "Complemento")}</div>
-          <div className="sm:col-span-2">{text("neighborhood", "Bairro")}</div>
-          <div className="sm:col-span-1">{text("city", "Cidade")}</div>
-          <div className="sm:col-span-1">{text("state", "UF")}</div>
+          <div className="sm:col-span-2">{text("zipCode", "CEP", { placeholder: "00000-000" })}</div>
+          <div className="sm:col-span-3">{text("address", "Rua", { placeholder: "Nome da rua" })}</div>
+          <div className="sm:col-span-1">{text("number", "Número", { placeholder: "123" })}</div>
+          <div className="sm:col-span-2">{text("complement", "Complemento", { placeholder: "Sala, bloco..." })}</div>
+          <div className="sm:col-span-2">{text("neighborhood", "Bairro", { placeholder: "Bairro" })}</div>
+          <div className="sm:col-span-1">{text("city", "Cidade", { placeholder: "Cidade" })}</div>
+          <div className="sm:col-span-1">{text("state", "UF", { placeholder: "UF" })}</div>
         </div>
       </section>
 
       <section className={section}>
         <SectionTitle icon={Globe}>Presença online</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-2">
-          {text("website", "Site")}
-          {text("instagram", "Instagram")}
-          {text("facebook", "Facebook")}
-          {text("youtube", "YouTube")}
+          {text("website", "Site", { placeholder: "https://www.academia.com" })}
+          {text("instagram", "Instagram", { placeholder: "@academia" })}
+          {text("facebook", "Facebook", { placeholder: "facebook.com/academia" })}
+          {text("youtube", "YouTube", { placeholder: "youtube.com/@academia" })}
           {text("primaryColor", "Cor principal", { placeholder: "#0f172a" })}
         </div>
       </section>
 
       <section className={section}>
         <SectionTitle icon={StickyNote}>Observações internas</SectionTitle>
-        {area("notes", "Observações")}
+        {area("notes", "Observações", "Anotações internas")}
       </section>
 
       {formError && <p className="text-sm text-destructive" role="alert">{formError}</p>}

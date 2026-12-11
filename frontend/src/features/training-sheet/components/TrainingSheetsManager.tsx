@@ -1,6 +1,7 @@
 "use client";
 
-import { ClipboardList, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, EllipsisVertical, FilePen, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -14,53 +15,46 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { TrainingSheetFormDialog } from "@/features/training-sheet/components/TrainingSheetFormDialog";
 import { trainingSheetService } from "@/features/training-sheet/services/trainingSheetService";
-import type { TrainingSheet, TrainingSheetOptions, FullTrainingSheet } from "@/features/training-sheet/types/trainingSheetTypes";
+import type { SheetDraft, TrainingSheet, TrainingSheetOptions } from "@/features/training-sheet/types/trainingSheetTypes";
 import { formatIsoDate, optionName } from "@/features/training-sheet/utils/trainingSheetDisplay";
-import { ApiError } from "@/lib/api/errors";
 
 interface TrainingSheetsManagerProps {
   sheets: TrainingSheet[];
+  drafts: SheetDraft[];
   lookups: TrainingSheetOptions;
+  defaultStudentId?: number;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; full: FullTrainingSheet };
-
-export function TrainingSheetsManager({ sheets, lookups, canCreate, canUpdate, canDelete, search }: TrainingSheetsManagerProps) {
+export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defaultStudentId, canCreate, canUpdate, canDelete, search }: TrainingSheetsManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(sheets);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
   const [sheetToDelete, setSheetToDelete] = useState<TrainingSheet | null>(null);
   const [actionsSheet, setActionsSheet] = useState<TrainingSheet | null>(null);
+  const drafts = defaultStudentId ? allDrafts.filter((draft) => draft.studentId === defaultStudentId) : allDrafts;
 
-  const label = (sheet: TrainingSheet) => sheet.name;
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
-
-  async function openEdit(sheet: TrainingSheet): Promise<void> {
-    setIsLoading(true);
+  async function discard(draft: SheetDraft): Promise<void> {
     try {
-      open({ kind: "edit", full: await trainingSheetService.full(sheet.id) });
-    } catch (caught) {
-      toast.error(caught instanceof ApiError ? caught.message : "Não foi possível carregar a ficha.");
-    } finally {
-      setIsLoading(false);
+      await trainingSheetService.removeDraft(draft.id);
+      router.refresh();
+    } catch {
+      toast.error("Não foi possível descartar o rascunho.");
     }
   }
 
+  const label = (sheet: TrainingSheet) => sheet.name;
+  const backParam = defaultStudentId ? `?voltar=/app/alunos/${defaultStudentId}` : "";
+  const newHref = `/app/fichas/nova${defaultStudentId ? `?aluno=${defaultStudentId}` : ""}`;
+  const draftHref = (draft: SheetDraft) => `/app/fichas/nova?rascunho=${draft.id}${defaultStudentId ? `&aluno=${defaultStudentId}` : ""}`;
+  const editHref = (sheet: TrainingSheet) => `/app/fichas/${sheet.id}/editar${backParam}`;
+
   const drawerOptions = actionsSheet
     ? [
-        ...(canUpdate ? [{ label: "Editar ficha", icon: Pencil, onSelect: () => void openEdit(actionsSheet) }] : []),
+        ...(canUpdate ? [{ label: "Editar ficha", icon: Pencil, onSelect: () => router.push(editHref(actionsSheet)) }] : []),
         ...(canDelete ? [{ label: "Apagar ficha", icon: Trash2, destructive: true, onSelect: () => setSheetToDelete(actionsSheet) }] : []),
       ]
     : [];
@@ -70,13 +64,41 @@ export function TrainingSheetsManager({ sheets, lookups, canCreate, canUpdate, c
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 px-4 text-sm" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 px-4 text-sm">
+            <Link href={newHref}>
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
 
-      {sheets.length === 0 && (
+      {drafts.length > 0 && (
+        <section className="flex flex-col gap-2 rounded-sm border border-dashed p-4">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <FilePen className="size-4 text-brand" aria-hidden="true" /> Rascunhos ({drafts.length})
+          </h2>
+          {drafts.map((draft) => (
+            <div key={draft.id} className="flex flex-wrap items-center justify-between gap-2 rounded-sm bg-muted/30 px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{draft.name || "Sem nome"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {draft.studentId ? optionName(lookups.students, draft.studentId) : "Sem aluno"} · salvo em {new Date(draft.updatedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                </p>
+              </div>
+              <div className="flex gap-1">
+                <Button asChild size="sm">
+                  <Link href={draftHref(draft)}>Continuar</Link>
+                </Button>
+                <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Descartar rascunho ${draft.name ?? ""}`} onClick={() => void discard(draft)}>
+                  <Trash2 />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {sheets.length === 0 && drafts.length === 0 && (
         <div className="rounded-sm border bg-card">
           <EmptyState icon={ClipboardList} title="Nenhuma ficha encontrada" />
         </div>
@@ -107,8 +129,10 @@ export function TrainingSheetsManager({ sheets, lookups, canCreate, canUpdate, c
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ficha ${sheet.id}`} disabled={isLoading} onClick={() => void openEdit(sheet)}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(sheet)} aria-label={`Editar ficha ${sheet.id}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -154,8 +178,6 @@ export function TrainingSheetsManager({ sheets, lookups, canCreate, canUpdate, c
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsSheet ? label(actionsSheet) : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsSheet(null)} />
-
-      {dialog && <TrainingSheetFormDialog key={dialogKey} full={dialog.kind === "edit" ? dialog.full : null} options={lookups} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={sheetToDelete ? label(sheetToDelete) : null}

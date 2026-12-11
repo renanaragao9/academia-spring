@@ -3,8 +3,10 @@ import { Suspense } from "react";
 
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ExpenseStatsCards } from "@/features/expense/components/ExpenseStatsCards";
 import { ExpensesManager } from "@/features/expense/components/ExpensesManager";
 import { getExpenseTypeOptions, getExpenses } from "@/features/expense/server/expenseServer";
+import { expenseStats, filterExpenses, isExpenseStatFilter, matchesExpenseStat } from "@/features/expense/utils/expenseDisplay";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { can } from "@/lib/auth/permissions";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
@@ -19,17 +21,22 @@ async function ExpensesContent({ searchParams }: { searchParams: Promise<RawSear
   if (!can(permissions, "expenses.view")) redirect("/app");
 
   const expenseTypes = await getExpenseTypeOptions();
-  const expenses = await getExpenses({ search, expenseTypes });
+  const allExpenses = await getExpenses({ search: "", expenseTypes });
+  const today = new Date().toISOString().slice(0, 10);
+  const filterParam = readParam(params.filtro);
+  const active = isExpenseStatFilter(filterParam) ? filterParam : null;
+  const expenses = filterExpenses(allExpenses, expenseTypes, search).filter((expense) => !active || matchesExpenseStat(expense, active, today));
 
   return (
     <>
+      <ExpenseStatsCards stats={expenseStats(allExpenses, today)} active={active} search={search} />
       <ExpensesManager
         expenses={expenses}
         expenseTypes={expenseTypes}
         canCreate={can(permissions, "expenses.create")}
         canUpdate={can(permissions, "expenses.update")}
         canDelete={can(permissions, "expenses.delete")}
-        search={<SearchForm action="/app/despesas" defaultValue={search} placeholder="Buscar por descrição ou tipo" />}
+        search={<SearchForm action="/app/despesas" defaultValue={search} placeholder="Buscar por descrição ou tipo" hidden={active ? { filtro: active } : undefined} />}
       />
     </>
   );

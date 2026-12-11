@@ -18,6 +18,7 @@ import { hasErrors, toAssessmentPayload, toItemPayloads, validateAssessment, typ
 import { ApiError } from "@/lib/api/errors";
 
 interface AssessmentFormDialogProps {
+  defaultStudentId?: number;
   full: FullAssessment | null;
   options: AssessmentOptions;
   onOpenChange: (open: boolean) => void;
@@ -26,9 +27,9 @@ interface AssessmentFormDialogProps {
 const toChoices = (options: Option[]) => options.map((option) => ({ value: String(option.id), label: option.name }));
 const NO_ERRORS: AssessmentFormErrors = { itemRows: {} };
 
-export function AssessmentFormDialog({ full, options, onOpenChange }: AssessmentFormDialogProps) {
+export function AssessmentFormDialog({ full, options, defaultStudentId, onOpenChange }: AssessmentFormDialogProps) {
   const router = useRouter();
-  const [values, setValues] = useState<AssessmentFormValues>(full ? assessmentToForm(full) : emptyAssessmentForm());
+  const [values, setValues] = useState<AssessmentFormValues>(full ? assessmentToForm(full) : { ...emptyAssessmentForm(), studentId: defaultStudentId ? String(defaultStudentId) : "" });
   const [errors, setErrors] = useState<AssessmentFormErrors>(NO_ERRORS);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -85,7 +86,7 @@ export function AssessmentFormDialog({ full, options, onOpenChange }: Assessment
           <DateField id="assessment-start" label="Início" value={values.startDate} onChange={(value) => set("startDate", value)} error={errors.startDate} disabled={isSaving} />
           <DateField id="assessment-end" label="Fim" value={values.endDate} onChange={(value) => set("endDate", value)} error={errors.endDate} disabled={isSaving} />
         </div>
-        <TextAreaField id="assessment-observations" label="Observações" value={values.observations} onChange={(value) => set("observations", value)} disabled={isSaving} />
+        <TextAreaField id="assessment-observations" label="Observações" placeholder="Anotações sobre a avaliação" value={values.observations} onChange={(value) => set("observations", value)} disabled={isSaving} />
         <div className="flex items-center gap-3">
           <Switch id="assessment-active" checked={values.isActive} onCheckedChange={(checked) => set("isActive", checked)} disabled={isSaving} />
           <FieldLabel htmlFor="assessment-active">Ativa</FieldLabel>

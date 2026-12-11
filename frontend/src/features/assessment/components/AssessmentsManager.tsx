@@ -23,6 +23,7 @@ import { ApiError } from "@/lib/api/errors";
 interface AssessmentsManagerProps {
   assessments: Assessment[];
   lookups: AssessmentOptions;
+  defaultStudentId?: number;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
@@ -31,7 +32,7 @@ interface AssessmentsManagerProps {
 
 type DialogState = { kind: "create" } | { kind: "edit"; full: FullAssessment };
 
-export function AssessmentsManager({ assessments, lookups, canCreate, canUpdate, canDelete, search }: AssessmentsManagerProps) {
+export function AssessmentsManager({ assessments, lookups, defaultStudentId, canCreate, canUpdate, canDelete, search }: AssessmentsManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(assessments);
   const [dialog, setDialog] = useState<DialogState | null>(null);
@@ -155,7 +156,7 @@ export function AssessmentsManager({ assessments, lookups, canCreate, canUpdate,
 
       <ActionsDrawer title={actionsAssessment ? label(actionsAssessment) : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsAssessment(null)} />
 
-      {dialog && <AssessmentFormDialog key={dialogKey} full={dialog.kind === "edit" ? dialog.full : null} options={lookups} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
+      {dialog && <AssessmentFormDialog key={dialogKey} defaultStudentId={defaultStudentId} full={dialog.kind === "edit" ? dialog.full : null} options={lookups} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={assessmentToDelete ? label(assessmentToDelete) : null}

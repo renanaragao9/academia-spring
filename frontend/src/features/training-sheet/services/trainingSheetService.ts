@@ -1,4 +1,4 @@
-import type { DivisionPayload, ExercisePayload, FullTrainingSheet, SheetPayload } from "@/features/training-sheet/types/trainingSheetTypes";
+import type { DivisionPayload, ExercisePayload, FullTrainingSheet, SheetDraft, SheetPayload, TrainingSheetFormValues } from "@/features/training-sheet/types/trainingSheetTypes";
 import { api } from "@/lib/api/client";
 
 const withoutId = ({ id, ...rest }: ExercisePayload) => {
@@ -10,7 +10,14 @@ interface Created {
   id: number;
 }
 
+const draftBody = (values: TrainingSheetFormValues) => ({ name: values.name.trim() || null, studentId: values.studentId ? Number(values.studentId) : null, payload: JSON.stringify(values) });
+
 export const trainingSheetService = {
+  saveDraft: (values: TrainingSheetFormValues, id: number | null) =>
+    id === null ? api<SheetDraft>("training-sheets/drafts", { method: "POST", json: draftBody(values) }) : api<SheetDraft>(`training-sheets/drafts/${id}`, { method: "PUT", json: draftBody(values) }),
+
+  removeDraft: (id: number) => api<null>(`training-sheets/drafts/${id}`, { method: "DELETE" }),
+
   full: (id: number) => api<FullTrainingSheet>(`training-sheets/${id}/full`),
 
   store: (header: SheetPayload, divisions: DivisionPayload[]) =>

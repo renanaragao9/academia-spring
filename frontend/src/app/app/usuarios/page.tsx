@@ -4,8 +4,10 @@ import { Suspense } from "react";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
+import { UserStatsCards } from "@/features/user/components/UserStatsCards";
 import { UsersManager } from "@/features/user/components/UsersManager";
 import { getRoleOptions, getUsers } from "@/features/user/server/userServer";
+import { filterUsers, isUserStatFilter, matchesUserStat, userStats } from "@/features/user/utils/userDisplay";
 import { can } from "@/lib/auth/permissions";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
@@ -18,10 +20,15 @@ async function UsersContent({ searchParams }: { searchParams: Promise<RawSearchP
 
   if (!can(permissions, "users.view")) redirect("/app");
 
-  const [users, roles] = await Promise.all([getUsers({ search }), getRoleOptions()]);
+  const [allUsers, roles] = await Promise.all([getUsers({ search: "" }), getRoleOptions()]);
+  const today = new Date().toISOString().slice(0, 10);
+  const filterParam = readParam(params.filtro);
+  const active = isUserStatFilter(filterParam) ? filterParam : null;
+  const users = filterUsers(allUsers, search).filter((user) => !active || matchesUserStat(user, active, today));
 
   return (
     <>
+      <UserStatsCards stats={userStats(allUsers, today)} active={active} search={search} />
       <UsersManager
         users={users}
         roles={roles}
@@ -29,7 +36,7 @@ async function UsersContent({ searchParams }: { searchParams: Promise<RawSearchP
         canCreate={can(permissions, "users.create")}
         canUpdate={can(permissions, "users.update")}
         canDelete={can(permissions, "users.delete")}
-        search={<SearchForm action="/app/usuarios" defaultValue={search} placeholder="Buscar por nome ou e-mail" />}
+        search={<SearchForm action="/app/usuarios" defaultValue={search} placeholder="Buscar por nome ou e-mail" hidden={active ? { filtro: active } : undefined} />}
       />
     </>
   );

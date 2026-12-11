@@ -1,4 +1,5 @@
 import type { Assessment, AssessmentFormValues, FullAssessment, ItemFormValues, Option } from "@/features/assessment/types/assessmentTypes";
+import { addDaysIso } from "@/lib/dates";
 import { toDecimalInput } from "@/lib/numbers";
 
 let counter = 0;
@@ -43,4 +44,42 @@ export function filterAssessments(assessments: readonly Assessment[], students: 
   if (!term) return [...assessments];
 
   return assessments.filter((assessment) => (assessment.name ?? "").toLowerCase().includes(term) || optionName(students, assessment.studentId).toLowerCase().includes(term));
+}
+
+export type AssessmentStatFilter = "ativas" | "inativas" | "vencendo" | "vencidas" | "novas-mes" | "com-observacoes";
+
+export const isAssessmentStatFilter = (value: string): value is AssessmentStatFilter => ["ativas", "inativas", "vencendo", "vencidas", "novas-mes", "com-observacoes"].includes(value);
+
+/** Same rules the stat cards count with. `today` is an ISO date (yyyy-mm-dd); the end date is the re-assessment deadline of an active assessment. */
+export function matchesAssessmentStat(assessment: Assessment, filter: AssessmentStatFilter, today: string): boolean {
+  switch (filter) {
+    case "ativas":
+      return assessment.isActive;
+    case "inativas":
+      return !assessment.isActive;
+    case "vencendo":
+      return assessment.isActive && assessment.endDate !== null && assessment.endDate >= today && assessment.endDate <= addDaysIso(today, 7);
+    case "vencidas":
+      return assessment.isActive && assessment.endDate !== null && assessment.endDate < today;
+    case "novas-mes":
+      return Boolean(assessment.startDate?.startsWith(today.slice(0, 7)));
+    case "com-observacoes":
+      return Boolean(assessment.observations?.trim());
+  }
+}
+
+export interface AssessmentStats {
+  total: number;
+  active: number;
+  inactive: number;
+  expiringSoon: number;
+  expired: number;
+  newThisMonth: number;
+  withNotes: number;
+}
+
+export function assessmentStats(assessments: readonly Assessment[], today: string): AssessmentStats {
+  const count = (filter: AssessmentStatFilter) => assessments.filter((assessment) => matchesAssessmentStat(assessment, filter, today)).length;
+
+  return { total: assessments.length, active: count("ativas"), inactive: count("inativas"), expiringSoon: count("vencendo"), expired: count("vencidas"), newThisMonth: count("novas-mes"), withNotes: count("com-observacoes") };
 }

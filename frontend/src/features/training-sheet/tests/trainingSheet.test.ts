@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { FullTrainingSheet } from "@/features/training-sheet/types/trainingSheetTypes";
-import { emptyTrainingSheetForm, filterTrainingSheets, newDivision, newExercise, trainingSheetToForm } from "@/features/training-sheet/utils/trainingSheetDisplay";
+import type { FullTrainingSheet, TrainingSheet } from "@/features/training-sheet/types/trainingSheetTypes";
+import { emptyTrainingSheetForm, filterTrainingSheets, newDivision, newExercise, sheetStats, trainingSheetToForm } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { hasErrors, toDivisionPayloads, toSheetPayload, validateTrainingSheet } from "@/features/training-sheet/validators/trainingSheetValidators";
 
 function filled() {
@@ -72,5 +72,20 @@ describe("trainingSheetToForm / filter", () => {
     expect(filterTrainingSheets([full.sheet], students, "hiper")).toHaveLength(1);
     expect(filterTrainingSheets([full.sheet], students, "mar")).toHaveLength(1);
     expect(filterTrainingSheets([full.sheet], students, "xyz")).toHaveLength(0);
+  });
+});
+
+describe("sheetStats", () => {
+  it("conta ativas, inativas, vencendo, vencidas, novas e sem fim", () => {
+    const base: TrainingSheet = { id: 1, name: "A", startDate: "2026-11-01", endDate: "2027-03-01", isActive: true, studentId: 1 };
+    const sheets: TrainingSheet[] = [
+      { ...base, id: 1, endDate: "2026-12-01" },
+      { ...base, id: 2, endDate: "2026-12-15" },
+      { ...base, id: 3, isActive: false, startDate: "2026-12-02" },
+      { ...base, id: 4, endDate: null, startDate: null },
+      base,
+    ];
+
+    expect(sheetStats(sheets, "2026-12-10")).toEqual({ total: 5, active: 4, inactive: 1, expiringSoon: 1, expired: 1, newThisMonth: 1, noEnd: 1 });
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EMPTY_USER_FORM, type UserRecord } from "@/features/user/types/userTypes";
-import { filterUsers, isUserActive, roleName } from "@/features/user/utils/userDisplay";
+import { filterUsers, isUserActive, roleName, userStats } from "@/features/user/utils/userDisplay";
 import { toUserPayload, validateUser } from "@/features/user/validators/userValidators";
 
 const user = (name: string, email: string, status: string | null = "active"): UserRecord => ({ id: 1, name, email, phone: null, status, roleId: 2, isSuperAdmin: false, lastLoginAt: null });
@@ -47,5 +47,19 @@ describe("userDisplay", () => {
     expect(isUserActive(user("A", "a@a.com", null))).toBe(true);
     expect(roleName([{ id: 2, name: "Admin" }], 2)).toBe("Admin");
     expect(roleName([], 2)).toBe("-");
+  });
+});
+
+describe("userStats", () => {
+  it("conta ativos, inativos, admins, sem perfil e acessos", () => {
+    const base: UserRecord = { id: 1, name: "A", email: "a@a.com", phone: null, status: "active", roleId: 1, isSuperAdmin: false, lastLoginAt: null };
+    const users: UserRecord[] = [
+      { ...base, id: 1, lastLoginAt: "2026-12-09T10:00:00Z" },
+      { ...base, id: 2, status: "inactive", lastLoginAt: "2026-11-01T10:00:00Z" },
+      { ...base, id: 3, isSuperAdmin: true, roleId: null },
+      { ...base, id: 4, roleId: null },
+    ];
+
+    expect(userStats(users, "2026-12-10")).toEqual({ total: 4, active: 3, inactive: 1, admins: 1, noRole: 1, neverLoggedIn: 2, activeThisWeek: 1 });
   });
 });

@@ -1,4 +1,5 @@
 import { MONTHLY_FEE_STATUSES, type MonthlyFee, type MonthlyFeeFormValues, type Option } from "@/features/monthly-fee/types/monthlyFeeTypes";
+import { addDaysIso } from "@/lib/dates";
 import { toDecimalInput } from "@/lib/numbers";
 
 export function optionName(options: readonly Option[], id: number): string {
@@ -40,4 +41,51 @@ export function filterMonthlyFees(fees: readonly MonthlyFee[], students: readonl
   if (!term) return [...fees];
 
   return fees.filter((fee) => optionName(students, fee.studentId).toLowerCase().includes(term));
+}
+
+export interface MonthlyFeeStats {
+  overdueCount: number;
+  overdueAmount: number;
+  pendingCount: number;
+  dueSoonCount: number;
+  toReceiveAmount: number;
+  paidMonthCount: number;
+  receivedMonthAmount: number;
+}
+
+const owed = (fee: MonthlyFee) => fee.fullPayment - (fee.discountPayment ?? 0);
+
+export type FeeStatFilter = "atrasadas" | "vencendo" | "pendentes" | "pagas-mes";
+
+export const isFeeStatFilter = (value: string): value is FeeStatFilter => ["atrasadas", "vencendo", "pendentes", "pagas-mes"].includes(value);
+
+/** Same rules the stat cards count with, so a card's number always matches its filtered list. */
+export function matchesFeeStat(fee: MonthlyFee, filter: FeeStatFilter, today: string): boolean {
+  const open = fee.status === "pending";
+
+  switch (filter) {
+    case "atrasadas":
+      return open && fee.overdue;
+    case "vencendo":
+      return open && !fee.overdue && fee.endDate >= today && fee.endDate <= addDaysIso(today, 7);
+    case "pendentes":
+      return open;
+    case "pagas-mes":
+      return fee.status === "paid" && Boolean(fee.datePayment?.startsWith(today.slice(0, 7)));
+  }
+}
+
+export function monthlyFeeStats(fees: readonly MonthlyFee[], today: string): MonthlyFeeStats {
+  const sum = (filter: FeeStatFilter, amount: (fee: MonthlyFee) => number) => fees.filter((fee) => matchesFeeStat(fee, filter, today)).reduce((total, fee) => total + amount(fee), 0);
+  const count = (filter: FeeStatFilter) => fees.filter((fee) => matchesFeeStat(fee, filter, today)).length;
+
+  return {
+    overdueCount: count("atrasadas"),
+    overdueAmount: sum("atrasadas", owed),
+    pendingCount: count("pendentes"),
+    dueSoonCount: count("vencendo"),
+    toReceiveAmount: sum("pendentes", owed),
+    paidMonthCount: count("pagas-mes"),
+    receivedMonthAmount: sum("pagas-mes", (fee) => fee.amountPaid ?? owed(fee)),
+  };
 }
