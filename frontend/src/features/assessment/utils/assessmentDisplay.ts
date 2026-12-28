@@ -50,7 +50,6 @@ export type AssessmentStatFilter = "ativas" | "inativas" | "vencendo" | "vencida
 
 export const isAssessmentStatFilter = (value: string): value is AssessmentStatFilter => ["ativas", "inativas", "vencendo", "vencidas", "novas-mes", "com-observacoes"].includes(value);
 
-/** Same rules the stat cards count with. `today` is an ISO date (yyyy-mm-dd); the end date is the re-assessment deadline of an active assessment. */
 export function matchesAssessmentStat(assessment: Assessment, filter: AssessmentStatFilter, today: string): boolean {
   switch (filter) {
     case "ativas":

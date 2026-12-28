@@ -1,5 +1,6 @@
 package br.com.academia.backend.service.user;
 
+import br.com.academia.backend.security.PermissionGuard;
 import br.com.academia.backend.dto.requests.UserRequest;
 import br.com.academia.backend.dto.resources.UserResponse;
 import br.com.academia.backend.entity.Company;
@@ -43,8 +44,10 @@ public class UpdateUserService {
 	@Transactional
 	public UserResponse run(Long id, UserRequest userRequest) {
 		User user = showUserService.find(id);
+		PermissionGuard.ensureCanManage(user.getRole());
 		Company company = userRequest.companyId() == null ? null : showCompanyService.find(userRequest.companyId());
 		Role role = userRequest.roleId() == null ? null : showRoleService.find(userRequest.roleId());
+		PermissionGuard.ensureCanManage(role);
 
 		fill(user, userRequest, company, role);
 

@@ -40,7 +40,6 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  // saves run one after another so the first POST finishes (and yields the id) before later PUTs
   function persistDraft(next: TrainingSheetFormValues): Promise<unknown> {
     saving.current = saving.current
       .catch(() => undefined)
@@ -51,7 +50,6 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
     return saving.current;
   }
 
-  // autosave drafts while the teacher edits
   useEffect(() => {
     if (isEdit || !dirty) return;
     const timer = setTimeout(() => void persistDraft(values).catch(() => undefined), 1500);

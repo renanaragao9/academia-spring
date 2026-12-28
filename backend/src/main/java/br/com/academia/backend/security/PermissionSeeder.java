@@ -5,10 +5,12 @@ import br.com.academia.backend.repository.PermissionRepository;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@Order(1)
 public class PermissionSeeder implements ApplicationRunner {
 
 	private final PermissionRepository permissionRepository;

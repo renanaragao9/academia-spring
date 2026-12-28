@@ -7,7 +7,6 @@ interface SearchFormProps {
   action: string;
   defaultValue: string;
   placeholder: string;
-  /** extra query params kept when the form is submitted (e.g. an active filter) */
   hidden?: Record<string, string>;
 }
 

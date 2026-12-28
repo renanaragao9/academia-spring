@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface AuthTokenRepository extends JpaRepository<AuthToken, Long> {
 
-	@Query("select t from AuthToken t join fetch t.user where t.tokenHash = :tokenHash")
+	@Query("select t from AuthToken t join fetch t.user u where t.tokenHash = :tokenHash and u.deletedAt is null")
 	Optional<AuthToken> findByTokenHash(@Param("tokenHash") String tokenHash);
 
 	void deleteByTokenHash(String tokenHash);

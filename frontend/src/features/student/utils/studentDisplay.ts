@@ -50,7 +50,6 @@ export type StudentStatFilter = "ativos" | "inativos" | "novos-mes" | "aniversar
 
 export const isStudentStatFilter = (value: string): value is StudentStatFilter => ["ativos", "inativos", "novos-mes", "aniversariantes", "sem-contato", "sem-medidas"].includes(value);
 
-/** Same rules the stat cards count with. `today` is an ISO date (yyyy-mm-dd). */
 export function matchesStudentStat(student: Student, filter: StudentStatFilter, today: string): boolean {
   switch (filter) {
     case "ativos":

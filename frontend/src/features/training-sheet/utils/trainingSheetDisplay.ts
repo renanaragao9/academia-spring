@@ -83,7 +83,6 @@ export type SheetStatFilter = "ativas" | "inativas" | "vencendo" | "vencidas" | 
 
 export const isSheetStatFilter = (value: string): value is SheetStatFilter => ["ativas", "inativas", "vencendo", "vencidas", "novas-mes", "sem-fim"].includes(value);
 
-/** Same rules the stat cards count with. `today` is an ISO date (yyyy-mm-dd); only active sheets expire. */
 export function matchesSheetStat(sheet: TrainingSheet, filter: SheetStatFilter, today: string): boolean {
   switch (filter) {
     case "ativas":

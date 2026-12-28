@@ -41,7 +41,6 @@ export type ExpenseStatFilter = "atrasadas" | "vencendo" | "pendentes" | "pagas-
 
 export const isExpenseStatFilter = (value: string): value is ExpenseStatFilter => ["atrasadas", "vencendo", "pendentes", "pagas-mes"].includes(value);
 
-/** Same rules the stat cards count with. There is no payment date, so "paid this month" uses the due date. */
 export function matchesExpenseStat(expense: Expense, filter: ExpenseStatFilter, today: string): boolean {
   const open = expense.status === "pending";
 

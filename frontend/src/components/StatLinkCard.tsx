@@ -4,7 +4,6 @@ import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-/** Link to `base` with the text search kept; clicking the active filter clears it. */
 export function statHref(base: string, search: string, filter: string, active: string | null): string {
   const query = new URLSearchParams();
   if (search) query.set("search", search);

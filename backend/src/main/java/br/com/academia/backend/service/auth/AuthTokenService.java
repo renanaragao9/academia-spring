@@ -73,7 +73,7 @@ public class AuthTokenService {
 			return Optional.empty();
 		}
 
-		return found;
+		return found.filter(authToken -> !"inactive".equals(authToken.getUser().getStatus()));
 	}
 
 	private static Optional<String> bearer(String authorization) {

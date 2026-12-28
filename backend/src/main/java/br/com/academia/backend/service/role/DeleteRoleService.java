@@ -1,5 +1,7 @@
 package br.com.academia.backend.service.role;
 
+import br.com.academia.backend.security.PermissionGuard;
+import br.com.academia.backend.entity.Role;
 import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
@@ -16,6 +18,8 @@ public class DeleteRoleService {
 
 	@Transactional
 	public void run(Long id) {
-		showRoleService.find(id).setDeletedAt(LocalDateTime.now());
+		Role role = showRoleService.find(id);
+		PermissionGuard.ensureCanChange(role);
+		role.setDeletedAt(LocalDateTime.now());
 	}
 }

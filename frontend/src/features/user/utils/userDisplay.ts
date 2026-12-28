@@ -28,7 +28,6 @@ export type UserStatFilter = "ativos" | "inativos" | "admins" | "sem-perfil" | "
 
 export const isUserStatFilter = (value: string): value is UserStatFilter => ["ativos", "inativos", "admins", "sem-perfil", "nunca", "semana"].includes(value);
 
-/** Same rules the stat cards count with. `today` is an ISO date (yyyy-mm-dd). */
 export function matchesUserStat(user: UserRecord, filter: UserStatFilter, today: string): boolean {
   switch (filter) {
     case "ativos":

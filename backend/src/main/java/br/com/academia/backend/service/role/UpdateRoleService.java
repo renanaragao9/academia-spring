@@ -1,5 +1,8 @@
 package br.com.academia.backend.service.role;
 
+import br.com.academia.backend.security.PermissionGuard;
+import br.com.academia.backend.entity.Permission;
+import java.util.Set;
 import br.com.academia.backend.dto.requests.RoleRequest;
 import br.com.academia.backend.dto.resources.RoleResponse;
 import br.com.academia.backend.entity.Company;
@@ -37,12 +40,15 @@ public class UpdateRoleService {
 	@Transactional
 	public RoleResponse run(Long id, RoleRequest roleRequest) {
 		Role role = showRoleService.find(id);
+		PermissionGuard.ensureCanChange(role);
 		Company company = roleRequest.companyId() == null ? null : showCompanyService.find(roleRequest.companyId());
 
 		fill(role, roleRequest, company);
 
 		if (roleRequest.permissionIds() != null) {
-			role.setPermissions(showPermissionService.findAll(roleRequest.permissionIds()));
+			Set<Permission> permissions = showPermissionService.findAll(roleRequest.permissionIds());
+			PermissionGuard.ensureCanGrant(permissions);
+			role.setPermissions(permissions);
 		}
 
 		return RoleResponse.from(roleRepository.saveAndFlush(role));

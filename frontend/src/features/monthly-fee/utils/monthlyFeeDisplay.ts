@@ -59,7 +59,6 @@ export type FeeStatFilter = "atrasadas" | "vencendo" | "pendentes" | "pagas-mes"
 
 export const isFeeStatFilter = (value: string): value is FeeStatFilter => ["atrasadas", "vencendo", "pendentes", "pagas-mes"].includes(value);
 
-/** Same rules the stat cards count with, so a card's number always matches its filtered list. */
 export function matchesFeeStat(fee: MonthlyFee, filter: FeeStatFilter, today: string): boolean {
   const open = fee.status === "pending";
 

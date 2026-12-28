@@ -1,5 +1,7 @@
 package br.com.academia.backend.controller;
 
+import br.com.academia.backend.security.AuthThrottle;
+import jakarta.servlet.http.HttpServletRequest;
 import br.com.academia.backend.dto.requests.LoginRequest;
 import br.com.academia.backend.dto.requests.RegisterRequest;
 import br.com.academia.backend.dto.resources.AuthResponse;
@@ -32,26 +34,31 @@ public class AuthController {
 
 	private final LogoutService logoutService;
 
+	private final AuthThrottle authThrottle;
+
 	public AuthController(
 			LoginService loginService,
 			RegisterService registerService,
 			MeService meService,
-			LogoutService logoutService
+			LogoutService logoutService,
+			AuthThrottle authThrottle
 		) {
 			this.loginService = loginService;
 			this.registerService = registerService;
 			this.meService = meService;
 			this.logoutService = logoutService;
+			this.authThrottle = authThrottle;
 		}
 
 	@PostMapping("/login")
-	public AuthResponse login(@Valid @RequestBody LoginRequest loginRequest) {
-		return loginService.run(loginRequest);
+	public AuthResponse login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request) {
+		return authThrottle.login(request, loginRequest.email(), () -> loginService.run(loginRequest));
 	}
 
 	@PostMapping("/register")
 	@ResponseStatus(HttpStatus.CREATED)
-	public AuthResponse register(@Valid @RequestBody RegisterRequest registerRequest) {
+	public AuthResponse register(@Valid @RequestBody RegisterRequest registerRequest, HttpServletRequest request) {
+		authThrottle.register(request);
 		return registerService.run(registerRequest);
 	}
 

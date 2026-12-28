@@ -1,5 +1,7 @@
 package br.com.academia.backend.service.user;
 
+import br.com.academia.backend.security.PermissionGuard;
+import br.com.academia.backend.entity.User;
 import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
@@ -16,6 +18,8 @@ public class DeleteUserService {
 
 	@Transactional
 	public void run(Long id) {
-		showUserService.find(id).setDeletedAt(LocalDateTime.now());
+		User user = showUserService.find(id);
+		PermissionGuard.ensureCanManage(user.getRole());
+		user.setDeletedAt(LocalDateTime.now());
 	}
 }
