@@ -13,9 +13,12 @@ import br.com.academia.backend.service.exercise.UpdateExerciseService;
 import br.com.academia.backend.dto.resources.CatalogImportResponse;
 import br.com.academia.backend.dto.resources.ExerciseCatalogResponse;
 import br.com.academia.backend.service.exercise.ImportExerciseCatalogService;
+import br.com.academia.backend.service.exercise.ExerciseMediaKind;
+import br.com.academia.backend.service.exercise.ExerciseMediaService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +29,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
@@ -45,14 +50,18 @@ public class ExerciseController {
 
 	private final ImportExerciseCatalogService importExerciseCatalogService;
 
+	private final ExerciseMediaService exerciseMediaService;
+
 	public ExerciseController(
 			IndexExerciseService indexExerciseService,
 			ShowExerciseService showExerciseService,
 			StoreExerciseService storeExerciseService,
 			UpdateExerciseService updateExerciseService,
 			DeleteExerciseService deleteExerciseService,
-			ImportExerciseCatalogService importExerciseCatalogService
+			ImportExerciseCatalogService importExerciseCatalogService,
+			ExerciseMediaService exerciseMediaService
 		) {
+			this.exerciseMediaService = exerciseMediaService;
 			this.importExerciseCatalogService = importExerciseCatalogService;
 			this.indexExerciseService = indexExerciseService;
 			this.showExerciseService = showExerciseService;
@@ -74,6 +83,22 @@ public class ExerciseController {
 	@GetMapping("/catalog")
 	public ExerciseCatalogResponse catalog() {
 		return importExerciseCatalogService.preview();
+	}
+
+	@GetMapping("/{id}/image")
+	public ResponseEntity<byte[]> image(@PathVariable Long id) {
+		return media(id, ExerciseMediaKind.IMAGE);
+	}
+
+	@GetMapping("/{id}/gif")
+	public ResponseEntity<byte[]> gif(@PathVariable Long id) {
+		return media(id, ExerciseMediaKind.GIF);
+	}
+
+	private ResponseEntity<byte[]> media(Long id, ExerciseMediaKind kind) {
+		ExerciseMediaService.Media media = exerciseMediaService.download(id, kind);
+
+		return ResponseEntity.ok().contentType(media.contentType()).body(media.content());
 	}
 
 	@PostMapping("/import")
@@ -104,6 +129,16 @@ public class ExerciseController {
 		ExerciseRequest exerciseRequest
 	) {
 		return updateExerciseService.run(id, exerciseRequest);
+	}
+
+	@PutMapping(path = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ExerciseResponse uploadImage(@PathVariable Long id, @RequestPart MultipartFile file) {
+		return exerciseMediaService.upload(id, ExerciseMediaKind.IMAGE, file);
+	}
+
+	@PutMapping(path = "/{id}/gif", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ExerciseResponse uploadGif(@PathVariable Long id, @RequestPart MultipartFile file) {
+		return exerciseMediaService.upload(id, ExerciseMediaKind.GIF, file);
 	}
 
 	@DeleteMapping("/{id}")

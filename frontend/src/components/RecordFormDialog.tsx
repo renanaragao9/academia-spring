@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, X } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 
 import { FormErrorAlert } from "@/components/FormErrorAlert";
@@ -19,13 +19,12 @@ interface RecordFormDialogProps {
   formError: string | null;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
-  wide?: boolean;
 }
 
-export function RecordFormDialog({ open, onOpenChange, title, description, submitLabel, savingLabel = "Salvando...", isSaving, formError, onSubmit, children, wide = false }: RecordFormDialogProps) {
+export function RecordFormDialog({ open, onOpenChange, title, description, submitLabel, savingLabel = "Salvando...", isSaving, formError, onSubmit, children }: RecordFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !isSaving && onOpenChange(next)}>
-      <DialogContent className={`h-[var(--vvh,100dvh)] max-h-[var(--vvh,100dvh)] w-screen max-w-none rounded-none overflow-y-auto sm:h-auto sm:max-h-[92dvh] sm:w-full sm:rounded-sm ${wide ? "sm:max-w-4xl" : "sm:max-w-xl"}`}>
+      <DialogContent className="h-(--vvh,100dvh) max-h-(--vvh,100dvh) w-screen max-w-none rounded-none overflow-y-auto sm:h-auto sm:max-h-[92dvh] sm:w-full sm:rounded-sm sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -38,6 +37,10 @@ export function RecordFormDialog({ open, onOpenChange, title, description, submi
           </FieldGroup>
 
           <DialogFooter>
+            <Button type="button" variant="outline" className="w-full cursor-pointer sm:w-auto" disabled={isSaving} onClick={() => onOpenChange(false)}>
+              <X />
+              Fechar
+            </Button>
             <Button type="submit" className="w-full cursor-pointer sm:w-auto" disabled={isSaving}>
               {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
               {isSaving ? savingLabel : submitLabel}

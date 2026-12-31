@@ -10,6 +10,8 @@ export interface Exercise {
   muscleGroupId: number;
 }
 
+export type ExerciseMediaKind = "image" | "gif";
+
 export interface Option {
   id: number;
   name: string;

@@ -45,8 +45,8 @@ export function NavigationProgress() {
   }, [pathname, search]);
 
   return (
-    <div role="progressbar" aria-hidden={!visible} className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5 transition-opacity duration-200" style={{ opacity: visible ? 1 : 0 }}>
-      <div className="h-full bg-gradient-to-r from-brand to-brand-deep transition-[width] duration-200 ease-out" style={{ width: `${width}%` }} />
+    <div role="progressbar" aria-hidden={!visible} className="pointer-events-none fixed inset-x-0 top-0 z-100 h-0.5 transition-opacity duration-200" style={{ opacity: visible ? 1 : 0 }}>
+      <div className="h-full bg-linear-to-r from-brand to-brand-deep transition-[width] duration-200 ease-out" style={{ width: `${width}%` }} />
     </div>
   );
 }

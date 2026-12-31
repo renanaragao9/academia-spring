@@ -1,18 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { FileDropzone } from "@/components/FileDropzone";
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { RecordFormDialog } from "@/components/RecordFormDialog";
+import { SearchSelect } from "@/components/SearchSelect";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { exerciseService } from "@/features/exercise/services/exerciseService";
-import { EMPTY_EXERCISE_FORM, type Exercise, type ExerciseFormValues, type Option } from "@/features/exercise/types/exerciseTypes";
+import { EMPTY_EXERCISE_FORM, type Exercise, type ExerciseFormValues, type ExerciseMediaKind, type Option } from "@/features/exercise/types/exerciseTypes";
 import { exerciseToForm } from "@/features/exercise/utils/exerciseDisplay";
-import { toExercisePayload, validateExercise, type ExerciseFormErrors } from "@/features/exercise/validators/exerciseValidators";
+import { MEDIA_TYPES, toExercisePayload, validateExercise, validateMedia, type ExerciseFormErrors } from "@/features/exercise/validators/exerciseValidators";
 import { ApiError } from "@/lib/api/errors";
 
 interface ExerciseFormDialogProps {
@@ -32,22 +33,28 @@ interface OptionSelectProps {
   disabled: boolean;
 }
 
+const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
 function OptionSelect({ id, label, options, value, onChange, error, disabled }: OptionSelectProps) {
+  const search = useCallback(
+    async (query: string) =>
+      options.filter((option) => normalize(option.name).includes(normalize(query))).map((option) => ({ value: String(option.id), label: option.name })),
+    [options],
+  );
+
   return (
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={id}>{label} *</FieldLabel>
-      <Select value={value} onValueChange={onChange} disabled={disabled || options.length === 0}>
-        <SelectTrigger id={id} className="w-full" aria-invalid={Boolean(error)}>
-          <SelectValue placeholder={options.length === 0 ? "Nenhum cadastrado" : "Selecione"} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.id} value={String(option.id)}>
-              {option.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <SearchSelect
+        id={id}
+        value={value}
+        selectedLabel={options.find((option) => String(option.id) === value)?.name ?? ""}
+        placeholder={options.length === 0 ? "Nenhum cadastrado" : "Selecione"}
+        disabled={disabled || options.length === 0}
+        invalid={Boolean(error)}
+        search={search}
+        onChange={(option) => onChange(option?.value ?? "")}
+      />
       {error && <FieldError>{error}</FieldError>}
     </Field>
   );
@@ -59,10 +66,18 @@ export function ExerciseFormDialog({ exercise, muscleGroups, equipmentTypes, onO
   const [errors, setErrors] = useState<ExerciseFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [files, setFiles] = useState<Record<ExerciseMediaKind, File | null>>({ image: null, gif: null });
+  const [mediaErrors, setMediaErrors] = useState<Partial<Record<ExerciseMediaKind, string>>>({});
+  const [savedId, setSavedId] = useState(exercise?.id ?? null);
   const isEdit = exercise !== null;
 
   function set<Key extends keyof ExerciseFormValues>(key: Key, value: ExerciseFormValues[Key]): void {
     setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  function setFile(kind: ExerciseMediaKind, file: File | null): void {
+    setFiles((current) => ({ ...current, [kind]: file }));
+    setMediaErrors((current) => ({ ...current, [kind]: validateMedia(kind, file) }));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -71,12 +86,17 @@ export function ExerciseFormDialog({ exercise, muscleGroups, equipmentTypes, onO
 
     const found = validateExercise(values);
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    const foundMedia = { image: validateMedia("image", files.image), gif: validateMedia("gif", files.gif) };
+    setMediaErrors(foundMedia);
+    if (Object.keys(found).length > 0 || foundMedia.image || foundMedia.gif) return;
 
     setIsSaving(true);
     try {
-      if (exercise) await exerciseService.update(exercise.id, toExercisePayload(values));
-      else await exerciseService.store(toExercisePayload(values));
+      const payload = toExercisePayload(values);
+      const saved = savedId === null ? await exerciseService.store(payload) : await exerciseService.update(savedId, payload);
+      setSavedId(saved.id);
+      if (files.image) await exerciseService.upload(saved.id, "image", files.image);
+      if (files.gif) await exerciseService.upload(saved.id, "gif", files.gif);
 
       toast.success(isEdit ? "Exercício atualizado." : "Exercício criado.");
       onOpenChange(false);
@@ -110,6 +130,10 @@ export function ExerciseFormDialog({ exercise, muscleGroups, equipmentTypes, onO
         <OptionSelect id="exercise-equipment" label="Equipamento" options={equipmentTypes} value={values.equipmentTypeId} onChange={(value) => set("equipmentTypeId", value)} error={errors.equipmentTypeId} disabled={isSaving} />
       </div>
       <TextAreaField id="exercise-description" label="Descrição" placeholder="Como executar, dicas de postura..." value={values.description} onChange={(value) => set("description", value)} disabled={isSaving} />
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <FileDropzone id="exercise-image" label="Imagem" hint="JPG, PNG ou WEBP até 10 MB" accept={MEDIA_TYPES.image} file={files.image} currentUrl={exercise?.imagePath} onChange={(file) => setFile("image", file)} error={mediaErrors.image} disabled={isSaving} />
+        <FileDropzone id="exercise-gif" label="GIF" hint="GIF até 10 MB" accept={MEDIA_TYPES.gif} file={files.gif} currentUrl={exercise?.gifPath} onChange={(file) => setFile("gif", file)} error={mediaErrors.gif} disabled={isSaving} />
+      </div>
       <TextField id="exercise-video" label="Vídeo" placeholder="https://..." value={values.videoPath} onChange={(value) => set("videoPath", value)} error={errors.videoPath} disabled={isSaving} />
       <div className="flex items-center gap-3">
         <Switch id="exercise-active" checked={values.isActive} onCheckedChange={(checked) => set("isActive", checked)} disabled={isSaving} />

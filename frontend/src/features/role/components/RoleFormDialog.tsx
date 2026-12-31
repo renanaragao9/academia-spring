@@ -62,7 +62,6 @@ export function RoleFormDialog({ role, permissions, onOpenChange }: RoleFormDial
       title={isEdit ? "Editar perfil" : "Incluir perfil"}
       description="Defina o que as pessoas com este perfil podem fazer."
       submitLabel="Salvar"
-      wide
       isSaving={isSaving}
       formError={formError}
       onSubmit={handleSubmit}

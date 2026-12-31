@@ -13,35 +13,10 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.hibernate.Hibernate;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * dd() e dump() no estilo do Laravel. Somente para depuração local.
- *
- * dd(a, b)   imprime no terminal, devolve na resposta (HTTP 418) e para a requisição.
- * dump(a, b) só imprime no terminal e continua.
- *
- * Exemplo de uso em um controller ou service:
- *
- * <pre>
- * import br.com.academia.backend.Debug; // uma vez por arquivo
- *
- * public ResponseEntity&lt;MuscleGroupResponse&gt; store(MuscleGroupRequest muscleGroupRequest) {
- *     Debug.dd(muscleGroupRequest);                       // mostra e para
- *     Debug.dump("chegou no store", muscleGroupRequest);  // mostra e continua
- *     ...
- * }
- * </pre>
- *
- * Sem import: br.com.academia.backend.Debug.dd(valor);
- * Só dd():    import static br.com.academia.backend.Debug.dd;
- *
- * Atenção: dentro de @Transactional o dd() provoca rollback.
- * Remova as chamadas antes do commit.
- */
 public final class Debug {
 
 	private static final int MAX_DEPTH = 6;
@@ -61,19 +36,16 @@ public final class Debug {
 
 	private static List<Object> tree(Object[] values) {
 		List<Object> tree = new ArrayList<>();
-		// dd(null) chega como array nulo.
 		for (Object value : values == null ? new Object[] { null } : values) {
 			tree.add(normalize(value, 0, Collections.newSetFromMap(new IdentityHashMap<>())));
 		}
 		return tree;
 	}
 
-	/** Transforma qualquer valor em Map, List, texto, número, booleano ou null. */
 	private static Object normalize(Object value, int depth, Set<Object> ancestors) {
 		if (value == null || value instanceof Number || value instanceof Boolean) {
 			return value;
 		}
-		// Não dispara consulta: relação lazy não carregada aparece como tal.
 		if (!Hibernate.isInitialized(value)) {
 			return "(não carregado)";
 		}
@@ -191,7 +163,7 @@ public final class Debug {
 
 		@ExceptionHandler(Dump.class)
 		ResponseEntity<List<Object>> dump(Dump dump) {
-			return ResponseEntity.status(HttpStatus.I_AM_A_TEAPOT).body(dump.values);
+			return ResponseEntity.status(418).body(dump.values);
 		}
 	}
 }

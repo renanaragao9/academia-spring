@@ -68,7 +68,6 @@ export function MonthlyFeeFormDialog({ fee, options, defaultStudentId, onOpenCha
   return (
     <RecordFormDialog
       open
-      wide
       onOpenChange={onOpenChange}
       title={isEdit ? "Editar mensalidade" : "Incluir mensalidade"}
       description="Se o fim e o valor ficarem vazios, saem do plano escolhido. Sem vencimento, vale o início."

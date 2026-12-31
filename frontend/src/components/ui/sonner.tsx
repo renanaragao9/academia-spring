@@ -29,11 +29,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast !gap-4 !border-l-4 !p-5 !text-base !font-semibold !shadow-2xl",
-          success: "!border-l-brand",
-          error: "!border-l-destructive",
-          warning: "!border-l-foreground",
-          info: "!border-l-muted-foreground",
+          toast: "cn-toast gap-4! border-l-4! p-5! text-base! font-semibold! shadow-2xl!",
+          success: "border-l-brand!",
+          error: "border-l-destructive!",
+          warning: "border-l-foreground!",
+          info: "border-l-muted-foreground!",
         },
       }}
       {...props}

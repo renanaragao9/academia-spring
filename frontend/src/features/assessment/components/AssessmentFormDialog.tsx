@@ -69,7 +69,6 @@ export function AssessmentFormDialog({ full, options, defaultStudentId, onOpenCh
   return (
     <RecordFormDialog
       open
-      wide
       onOpenChange={onOpenChange}
       title={isEdit ? "Editar avaliação" : "Incluir avaliação"}
       description="Registre as medidas do aluno nesta avaliação."

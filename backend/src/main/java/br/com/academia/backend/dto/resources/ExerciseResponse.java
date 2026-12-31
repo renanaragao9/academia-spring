@@ -3,6 +3,7 @@ package br.com.academia.backend.dto.resources;
 import java.time.LocalDateTime;
 
 import br.com.academia.backend.entity.Exercise;
+import br.com.academia.backend.service.exercise.ExerciseMediaKind;
 
 public record ExerciseResponse(
 	Long id,
@@ -23,8 +24,8 @@ public record ExerciseResponse(
 		return new ExerciseResponse(
 				exercise.getId(),
 				exercise.getName(),
-				exercise.getImagePath(),
-				exercise.getGifPath(),
+				ExerciseMediaKind.IMAGE.url(exercise.getId(), exercise.getImagePath()),
+				ExerciseMediaKind.GIF.url(exercise.getId(), exercise.getGifPath()),
 				exercise.getVideoPath(),
 				exercise.getDescription(),
 				exercise.isActive(),

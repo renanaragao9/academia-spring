@@ -33,6 +33,10 @@ public class S3StorageService {
 		return key;
 	}
 
+	public byte[] download(String key) {
+		return s3Client.getObjectAsBytes(request -> request.bucket(bucket).key(key)).asByteArray();
+	}
+
 	public void delete(String key) {
 		s3Client.deleteObject(request -> request.bucket(bucket).key(key));
 	}
