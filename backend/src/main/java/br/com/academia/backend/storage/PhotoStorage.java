@@ -13,9 +13,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 
 @Component
 public class PhotoStorage {
+
+	public static final String NAME = "[0-9a-f-]{36}\\.(jpg|png|webp)";
 
 	private static final Logger log = LoggerFactory.getLogger(PhotoStorage.class);
 
@@ -52,6 +55,8 @@ public class PhotoStorage {
 			byte[] content = storage.download(path);
 
 			return new Photo(content, detect(content).contentType());
+		} catch (NoSuchKeyException e) {
+			throw new NotFoundException("Photo", id);
 		} catch (SdkException e) {
 			log.error("Falha ao ler foto {}/{} no S3", folder, id, e);
 			throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível ler a foto no S3.");
@@ -68,6 +73,22 @@ public class PhotoStorage {
 		} catch (SdkException e) {
 			log.warn("Foto antiga não removida do S3: {}", path, e);
 		}
+	}
+
+	public Photo downloadNamed(String folder, Long id, String name) {
+		return download(folder, id, named(folder, id, name));
+	}
+
+	public void removeNamed(String folder, Long id, String name) {
+		remove(folder, id, named(folder, id, name));
+	}
+
+	private String named(String folder, Long id, String name) {
+		if (name == null || !name.matches(NAME)) {
+			throw new NotFoundException("Photo", id);
+		}
+
+		return storage.key(folder + "/" + id + "/" + name);
 	}
 
 	private static boolean belongsTo(String folder, Long id, String path) {

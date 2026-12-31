@@ -15,7 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class CompanyPhotoService {
 
-	private static final String FOLDER = "companies";
+	public static final String FOLDER = "companies";
 
 	private final ShowCompanyService showCompanyService;
 

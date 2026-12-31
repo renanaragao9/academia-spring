@@ -1,6 +1,5 @@
 package br.com.academia.backend.dto.requests;
 
-import java.util.Map;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -29,7 +28,6 @@ public record ConfigurationRequest(
 	String description,
 	String notes,
 	String openingHours,
-	Map<String, Object> landingConfig,
 	Long companyId
 ) {
 }

@@ -2,9 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(.theme-light *));
 
-:root {
+:root,
+.theme-light {
   --radius: 0.625rem;
 
   --brand: oklch(0.66 0.17 50);

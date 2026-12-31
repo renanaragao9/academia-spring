@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Configuration } from "@/features/configuration/types/configurationTypes";
 import { configurationToForm, toConfigurationPayload, validateConfiguration } from "@/features/configuration/utils/configurationDisplay";
 
-const saved = { id: 1, name: "Academia X", email: "a@b.com", logo: "logo.png", favicon: null, landingConfig: { a: 1 } } as unknown as Configuration;
+const saved = { id: 1, name: "Academia X", email: "a@b.com", logo: "logo.png", favicon: null } as unknown as Configuration;
 
 describe("configuration", () => {
   it("form vazio quando não há configuração", () => {
@@ -19,8 +19,8 @@ describe("configuration", () => {
     expect(validateConfiguration(configurationToForm(saved))).toEqual({});
   });
 
-  it("payload troca vazio por null e preserva logo e landing", () => {
+  it("payload troca vazio por null e preserva logo", () => {
     const form = { ...configurationToForm(saved), name: " Nova ", phone: " " };
-    expect(toConfigurationPayload(form, saved)).toMatchObject({ name: "Nova", phone: null, cnpj: null, logo: "logo.png", landingConfig: { a: 1 } });
+    expect(toConfigurationPayload(form, saved)).toMatchObject({ name: "Nova", phone: null, cnpj: null, logo: "logo.png" });
   });
 });

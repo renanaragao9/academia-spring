@@ -5,6 +5,7 @@ import {
   ClipboardList,
   CreditCard,
   Dumbbell,
+  Globe,
   Layers,
   LayoutDashboard,
   ListChecks,
@@ -68,6 +69,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
     items: [
       { label: "Usuários", href: "/app/usuarios", icon: UserCog, permission: "users.view" },
       { label: "Perfis", href: "/app/perfis", icon: ShieldCheck, permission: "roles.view" },
+      { label: "Página institucional", href: "/app/pagina-institucional", icon: Globe, permission: "configurations.view" },
       { label: "Configurações", href: "/app/configuracoes", icon: Settings, permission: "configurations.view" },
     ],
   },

@@ -41,7 +41,7 @@ public class S3StorageService {
 		s3Client.deleteObject(request -> request.bucket(bucket).key(key));
 	}
 
-	private String key(String path) {
+	public String key(String path) {
 		String relative = trimSlashes(path);
 
 		return folder.isEmpty() ? relative : folder + "/" + relative;

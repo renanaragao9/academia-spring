@@ -11,7 +11,12 @@ import br.com.academia.backend.service.configuration.ShowConfigurationService;
 import br.com.academia.backend.service.configuration.StoreConfigurationService;
 import br.com.academia.backend.service.configuration.UpdateConfigurationService;
 import br.com.academia.backend.dto.resources.AuthResponse.AuthCompany;
+import br.com.academia.backend.dto.LandingSettings;
+import br.com.academia.backend.dto.resources.LandingPhotoResponse;
+import br.com.academia.backend.dto.resources.LandingResponse;
+import br.com.academia.backend.storage.PhotoStorage;
 import br.com.academia.backend.service.company.CompanyPhotoService;
+import br.com.academia.backend.service.landing.LandingService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -46,13 +51,16 @@ public class ConfigurationController {
 
 	private final CompanyPhotoService companyPhotoService;
 
+	private final LandingService landingService;
+
 	public ConfigurationController(
 			IndexConfigurationService indexConfigurationService,
 			ShowConfigurationService showConfigurationService,
 			StoreConfigurationService storeConfigurationService,
 			UpdateConfigurationService updateConfigurationService,
 			DeleteConfigurationService deleteConfigurationService,
-			CompanyPhotoService companyPhotoService
+			CompanyPhotoService companyPhotoService,
+			LandingService landingService
 		) {
 			this.indexConfigurationService = indexConfigurationService;
 			this.showConfigurationService = showConfigurationService;
@@ -60,6 +68,7 @@ public class ConfigurationController {
 			this.updateConfigurationService = updateConfigurationService;
 			this.deleteConfigurationService = deleteConfigurationService;
 			this.companyPhotoService = companyPhotoService;
+			this.landingService = landingService;
 		}
 
 	@GetMapping
@@ -95,6 +104,28 @@ public class ConfigurationController {
 		ConfigurationRequest configurationRequest
 	) {
 		return updateConfigurationService.run(id, configurationRequest);
+	}
+
+	@GetMapping("/landing")
+	public LandingResponse landing() {
+		return landingService.show();
+	}
+
+	@PutMapping("/landing")
+	public LandingResponse updateLanding(@Valid @RequestBody LandingSettings settings) {
+		return landingService.update(settings);
+	}
+
+	@PutMapping(path = "/landing/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public LandingPhotoResponse uploadLandingPhoto(@RequestPart MultipartFile file) {
+		return landingService.uploadPhoto(file);
+	}
+
+	@GetMapping("/landing/photos/{name}")
+	public ResponseEntity<byte[]> landingPhoto(@PathVariable String name) {
+		PhotoStorage.Photo photo = landingService.photo(name);
+
+		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
 	}
 
 	@PutMapping(path = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
