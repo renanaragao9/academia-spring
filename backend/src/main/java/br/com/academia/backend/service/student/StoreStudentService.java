@@ -11,11 +11,10 @@ import br.com.academia.backend.repository.StudentRepository;
 import br.com.academia.backend.service.company.ShowCompanyService;
 import br.com.academia.backend.service.user.ShowUserService;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class StoreStudentService {
@@ -28,12 +27,16 @@ public class StoreStudentService {
 
 	private final PasswordEncoder passwordEncoder;
 
+	private final ApplicationEventPublisher events;
+
 	public StoreStudentService(
 			StudentRepository studentRepository,
 			ShowCompanyService showCompanyService,
 			ShowUserService showUserService,
-			PasswordEncoder passwordEncoder
+			PasswordEncoder passwordEncoder,
+			ApplicationEventPublisher events
 		) {
+			this.events = events;
 			this.studentRepository = studentRepository;
 			this.showCompanyService = showCompanyService;
 			this.showUserService = showUserService;
@@ -42,10 +45,6 @@ public class StoreStudentService {
 
 	@Transactional
 	public StudentResponse run(StudentRequest studentRequest) {
-		if (studentRequest.password() == null || studentRequest.password().isBlank()) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A senha é obrigatória.");
-		}
-
 		Company company = studentRequest.companyId() == null ? null : showCompanyService.find(studentRequest.companyId());
 		User responsible = studentRequest.responsibleId() == null ? null : showUserService.find(studentRequest.responsibleId());
 
@@ -54,8 +53,14 @@ public class StoreStudentService {
 		UpdateStudentService.ensureUniqueEmail(studentRepository, studentRequest.email(), companyId, null);
 		Student student = new Student();
 		UpdateStudentService.fill(student, studentRequest, company, responsible);
-		student.setPassword(passwordEncoder.encode(studentRequest.password()));
+		String password = studentRequest.password() == null || studentRequest.password().isBlank()
+				? TemporaryPassword.generate()
+				: studentRequest.password();
+		student.setPassword(passwordEncoder.encode(password));
+		Student saved = studentRepository.saveAndFlush(student);
+		events.publishEvent(new StudentRegistered(saved.getName(), saved.getEmail(), saved.getCode(),
+				saved.getCompany() == null ? null : saved.getCompany().getName(), password));
 
-		return StudentResponse.from(studentRepository.saveAndFlush(student));
+		return StudentResponse.from(saved);
 	}
 }

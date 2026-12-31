@@ -13,20 +13,20 @@ describe("validateStudent", () => {
   const valid = { ...EMPTY_STUDENT_FORM, name: "Ana", code: "1", email: "ana@email.com", password: "12345678" };
 
   it("aceita dados válidos", () => {
-    expect(validateStudent(valid, false)).toEqual({});
+    expect(validateStudent(valid)).toEqual({});
   });
 
   it("exige nome, código, e-mail e senha na criação", () => {
-    expect(Object.keys(validateStudent(EMPTY_STUDENT_FORM, false)).sort()).toEqual(["code", "email", "name", "password"]);
+    expect(Object.keys(validateStudent(EMPTY_STUDENT_FORM)).sort()).toEqual(["code", "email", "name"]);
   });
 
   it("senha é opcional na edição, mas se vier precisa de 8 caracteres", () => {
-    expect(validateStudent({ ...valid, password: "" }, true)).toEqual({});
-    expect(validateStudent({ ...valid, password: "123" }, true).password).toBeDefined();
+    expect(validateStudent({ ...valid, password: "" })).toEqual({});
+    expect(validateStudent({ ...valid, password: "123" }).password).toBeDefined();
   });
 
   it("valida e-mail, peso e altura", () => {
-    const errors = validateStudent({ ...valid, email: "x", weight: "abc", height: "1500" }, false);
+    const errors = validateStudent({ ...valid, email: "x", weight: "abc", height: "1500" });
     expect(Object.keys(errors).sort()).toEqual(["email", "height", "weight"]);
   });
 });

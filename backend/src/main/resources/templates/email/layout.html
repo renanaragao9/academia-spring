@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{title}}</title>
+<style>
+@media only screen and (max-width: 620px) {
+  .card { width: 100% !important; }
+  .space { padding-left: 24px !important; padding-right: 24px !important; }
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{preheader}}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f5;">
+  <tr>
+    <td align="center" style="padding:32px 12px;">
+      <table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e7;">
+        <tr>
+          <td class="space" align="center" style="padding:32px 40px 24px 40px;border-bottom:1px solid #e4e4e7;">
+            <table role="presentation" cellpadding="0" cellspacing="0">
+              <tr>
+                <td align="center" valign="middle" width="52" height="52" style="width:52px;height:52px;border-radius:12px;background-color:#18181b;font-size:22px;font-weight:700;color:#ffffff;">{{initial}}</td>
+              </tr>
+            </table>
+            <div style="padding-top:12px;font-size:18px;line-height:24px;font-weight:600;color:#18181b;">{{brand}}</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="space" style="padding:36px 40px 12px 40px;">
+            <h1 style="margin:0 0 20px 0;font-size:24px;line-height:32px;color:#18181b;">{{title}}</h1>
+{{content}}
+{{details}}
+{{action}}
+{{note}}
+          </td>
+        </tr>
+        <tr>
+          <td class="space" style="padding:24px 40px 28px 40px;border-top:1px solid #e4e4e7;background-color:#fafafa;font-size:12px;line-height:18px;color:#71717a;">
+            Você recebeu este e-mail porque tem cadastro na {{brand}}.<br>
+            &copy; {{year}} {{brand}}
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

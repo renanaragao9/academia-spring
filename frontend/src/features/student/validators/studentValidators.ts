@@ -11,15 +11,14 @@ function parseDecimal(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
-export function validateStudent(values: StudentFormValues, isEdit: boolean): StudentFormErrors {
+export function validateStudent(values: StudentFormValues): StudentFormErrors {
   const errors: StudentFormErrors = {};
 
   if (values.name.trim().length < 2) errors.name = "Informe o nome do aluno.";
   if (!values.code.trim()) errors.code = "Informe o código do aluno.";
   if (!isValidEmail(values.email.trim())) errors.email = "Informe um e-mail válido.";
 
-  if (!isEdit && values.password.length < 8) errors.password = "A senha deve ter 8 caracteres ou mais.";
-  if (isEdit && values.password && values.password.length < 8) errors.password = "A senha deve ter 8 caracteres ou mais.";
+  if (values.password && values.password.length < 8) errors.password = "A senha deve ter 8 caracteres ou mais.";
 
   for (const field of ["weight", "height"] as const) {
     const parsed = parseDecimal(values[field]);

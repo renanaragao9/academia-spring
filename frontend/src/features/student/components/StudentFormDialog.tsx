@@ -65,7 +65,7 @@ export function StudentFormDialog({ student, onOpenChange }: StudentFormDialogPr
     event.preventDefault();
     setFormError(null);
 
-    const found = validateStudent(values, isEdit);
+    const found = validateStudent(values);
     setErrors(found);
     const foundPhoto = validateMedia("image", photo);
     setPhotoError(foundPhoto);
@@ -148,8 +148,8 @@ export function StudentFormDialog({ student, onOpenChange }: StudentFormDialogPr
         id="student-password"
         label="Senha"
         type="password"
-        required={!isEdit}
         placeholder={isEdit ? "Deixe em branco para manter" : "8 caracteres ou mais"}
+        hint={isEdit ? undefined : "Deixe em branco para gerar. A senha temporária vai no e-mail de boas-vindas."}
         value={values.password}
         onChange={(value) => set("password", value)}
         error={errors.password}
