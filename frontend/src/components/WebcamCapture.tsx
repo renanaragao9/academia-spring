@@ -10,7 +10,7 @@ interface WebcamCaptureProps {
   disabled?: boolean;
 }
 
-function useHasCamera(): boolean {
+export function useHasCamera(): boolean {
   const [hasCamera, setHasCamera] = useState(false);
 
   useEffect(() => {
@@ -100,7 +100,7 @@ export function WebcamCapture({ onCapture, disabled = false }: WebcamCaptureProp
     <div className="flex flex-col gap-2">
       {isOpen ? (
         <>
-          <video ref={videoRef} autoPlay playsInline muted onLoadedMetadata={() => setIsReady(true)} aria-label="Imagem da câmera" className="aspect-video w-full -scale-x-100 rounded-sm bg-black object-contain" />
+          <video ref={videoRef} autoPlay playsInline muted onLoadedMetadata={() => setIsReady(true)} aria-label="Imagem da câmera" className="aspect-video w-full rounded-sm bg-black object-contain" />
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
               <X /> Cancelar

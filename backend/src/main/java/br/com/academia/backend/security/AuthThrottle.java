@@ -21,6 +21,10 @@ public class AuthThrottle {
 
 	static final int LOGIN_PER_EMAIL = 5;
 	static final int LOGIN_PER_IP = 20;
+	static final int TABLET_PER_STUDENT = 5;
+
+	static final int TABLET_PER_DEVICE = 30;
+
 	static final int REGISTER_PER_IP = 5;
 	private static final Duration LOGIN_WINDOW = Duration.ofMinutes(15);
 	private static final Duration REGISTER_WINDOW = Duration.ofHours(1);
@@ -49,6 +53,19 @@ public class AuthThrottle {
 
 		windows.remove(emailKey);
 		windows.computeIfPresent(ipKey, (key, window) -> new Window(window.count() - 1, window.endsAt()));
+
+		return result;
+	}
+
+	public <T> T identify(Long companyId, Long tabletId, String code, Supplier<T> attempt) {
+		String studentKey = "tablet-student:" + companyId + ":" + code;
+		String tabletKey = "tablet-device:" + tabletId;
+		acquire(tabletKey, TABLET_PER_DEVICE, LOGIN_WINDOW);
+		acquire(studentKey, TABLET_PER_STUDENT, LOGIN_WINDOW);
+
+		T result = attempt.get();
+		windows.remove(studentKey);
+		windows.computeIfPresent(tabletKey, (key, window) -> new Window(window.count() - 1, window.endsAt()));
 
 		return result;
 	}

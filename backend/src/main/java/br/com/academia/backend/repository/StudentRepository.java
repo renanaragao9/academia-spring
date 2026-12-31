@@ -9,5 +9,7 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
 	List<Student> findByCodeIgnoreCase(String code);
 
+	List<Student> findByCompanyIdAndCodeIgnoreCase(Long companyId, String code);
+
 	List<Student> findByEmailIgnoreCase(String email);
 }

@@ -38,6 +38,7 @@ public class SecurityConfig {
 				.authorizeHttpRequests(requests -> requests
 						.requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
+						.requestMatchers("/api/tablet/**").permitAll()
 						.requestMatchers("/api/auth/**").authenticated()
 						.requestMatchers("/api/companies/**").hasAuthority(AuthenticatedUser.SUPER_ADMIN)
 						.requestMatchers(HttpMethod.GET, "/api/permissions/**").access(SecurityConfig::byPermission)
