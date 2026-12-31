@@ -102,3 +102,9 @@ export interface SheetDraft {
   payload: string;
   updatedAt: string;
 }
+
+export interface SheetTemplate {
+  id: number;
+  name: string;
+  payload: string;
+}

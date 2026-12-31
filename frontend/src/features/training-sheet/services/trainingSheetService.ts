@@ -1,4 +1,4 @@
-import type { DivisionPayload, ExercisePayload, FullTrainingSheet, SheetDraft, SheetPayload, TrainingSheetFormValues } from "@/features/training-sheet/types/trainingSheetTypes";
+import type { DivisionPayload, ExercisePayload, FullTrainingSheet, SheetDraft, SheetTemplate, SheetPayload, TrainingSheetFormValues } from "@/features/training-sheet/types/trainingSheetTypes";
 import { api } from "@/lib/api/client";
 
 const withoutId = ({ id, ...rest }: ExercisePayload) => {
@@ -13,6 +13,14 @@ export const trainingSheetService = {
     id === null ? api<SheetDraft>("training-sheets/drafts", { method: "POST", json: draftBody(values) }) : api<SheetDraft>(`training-sheets/drafts/${id}`, { method: "PUT", json: draftBody(values) }),
 
   removeDraft: (id: number) => api<null>(`training-sheets/drafts/${id}`, { method: "DELETE" }),
+
+  templates: () => api<SheetTemplate[]>("training-sheets/templates"),
+
+  saveTemplate: (name: string, payload: string) => api<SheetTemplate>("training-sheets/templates", { method: "POST", json: { name, payload } }),
+
+  updateTemplate: (id: number, name: string, payload: string) => api<SheetTemplate>(`training-sheets/templates/${id}`, { method: "PUT", json: { name, payload } }),
+
+  removeTemplate: (id: number) => api<null>(`training-sheets/templates/${id}`, { method: "DELETE" }),
 
   full: (id: number) => api<FullTrainingSheet>(`training-sheets/${id}/full`),
 

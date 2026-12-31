@@ -49,6 +49,13 @@ export function validateTrainingSheet(values: TrainingSheetFormValues): Training
   return errors;
 }
 
+export function validateTemplate(name: string, divisions: TrainingSheetFormValues["divisions"]): TrainingSheetFormErrors {
+  const errors = validateTrainingSheet({ studentId: "-", name, startDate: "", endDate: "", isActive: true, divisions });
+  if (errors.name) errors.name = "Informe o nome do modelo.";
+
+  return errors;
+}
+
 export function hasErrors(errors: TrainingSheetFormErrors): boolean {
   return Boolean(errors.studentId || errors.name || errors.endDate || errors.divisions || Object.keys(errors.divisionRows).length > 0 || Object.keys(errors.exerciseRows).length > 0);
 }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Option, SheetDraft, TrainingSheet, TrainingSheetOptions } from "@/features/training-sheet/types/trainingSheetTypes";
+import type { Option, SheetDraft, SheetTemplate, TrainingSheet, TrainingSheetOptions } from "@/features/training-sheet/types/trainingSheetTypes";
 import { filterTrainingSheets } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { ApiError } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
@@ -18,6 +18,10 @@ export async function getTrainingSheetOptions(): Promise<TrainingSheetOptions> {
   const [students, trainingDivisions, exercises] = await Promise.all([options("students"), options("training-divisions"), options("exercises")]);
 
   return { students, trainingDivisions, exercises };
+}
+
+export async function getTrainingSheetTemplates(): Promise<SheetTemplate[]> {
+  return apiServer<SheetTemplate[]>("training-sheets/templates");
 }
 
 export async function getTrainingSheets({ search, students }: { search: string; students: Option[] }): Promise<TrainingSheet[]> {

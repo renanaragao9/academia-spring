@@ -1,6 +1,7 @@
 import {
   Activity,
   Banknote,
+  BookCopy,
   ClipboardList,
   CreditCard,
   Dumbbell,
@@ -38,6 +39,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
     label: "Treinos",
     items: [
       { label: "Fichas de treino", href: "/app/fichas", icon: ClipboardList, permission: "training-sheets.view" },
+      { label: "Modelos de ficha", href: "/app/modelos-ficha", icon: BookCopy, permission: "training-sheets.view" },
       { label: "Exercícios", href: "/app/exercicios", icon: Dumbbell, permission: "exercises.view" },
       { label: "Grupos musculares", href: "/app/grupos-musculares", icon: Layers, permission: "muscle-groups.view" },
       { label: "Tipos de equipamento", href: "/app/tipos-equipamento", icon: Wrench, permission: "equipment-types.view" },

@@ -21,7 +21,7 @@ async function NewSheet({ searchParams }: { searchParams: Promise<RawSearchParam
   const draftParam = readParam(params.rascunho);
   const draft = /^\d+$/.test(draftParam) ? (await getTrainingSheetDrafts()).find((item) => item.id === Number(draftParam)) : undefined;
 
-  return <TrainingSheetEditor full={null} options={await getTrainingSheetOptions()} defaultStudentId={studentId} draft={draft} backHref={studentId ? `/app/alunos/${studentId}` : "/app/fichas"} />;
+  return <TrainingSheetEditor canSaveTemplate={can(permissions, "training-sheets.create")} canDeleteTemplate={can(permissions, "training-sheets.delete")} full={null} options={await getTrainingSheetOptions()} defaultStudentId={studentId} draft={draft} backHref={studentId ? `/app/alunos/${studentId}` : "/app/fichas"} />;
 }
 
 export default function NewTrainingSheetPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {

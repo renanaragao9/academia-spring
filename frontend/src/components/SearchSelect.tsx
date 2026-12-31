@@ -118,7 +118,7 @@ export function SearchSelect({
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) gap-2 p-2">
+      <PopoverContent align="start" className="w-[max(var(--radix-popover-trigger-width),20rem)] max-w-(--radix-popover-content-available-width) gap-2 p-2">
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder} className="pl-8" />
@@ -150,7 +150,7 @@ export function SearchSelect({
               >
                 <Check className={cn("size-4 shrink-0 text-brand", option.value === value ? "opacity-100" : "opacity-0")} aria-hidden="true" />
                 {option.icon}
-                <span className="truncate">{option.label}</span>
+                <span className="min-w-0 wrap-break-word">{option.label}</span>
               </button>
             </li>
           ))}
