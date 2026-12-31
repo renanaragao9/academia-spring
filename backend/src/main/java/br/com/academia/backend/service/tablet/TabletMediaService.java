@@ -55,8 +55,10 @@ public class TabletMediaService {
 	}
 
 	public PhotoStorage.Photo logo(String token) {
-		Company company = sessions.require(token).getCompany();
+		return logo(sessions.require(token).getCompany());
+	}
 
+	public PhotoStorage.Photo logo(Company company) {
 		return photoStorage.download(CompanyPhotoService.FOLDER, company.getId(), company.getLogoPath());
 	}
 
@@ -81,7 +83,10 @@ public class TabletMediaService {
 	}
 
 	public ExerciseMediaService.Media exercise(String token, Long id, ExerciseMediaKind kind) {
-		Student student = sessions.student(token);
+		return exercise(sessions.student(token), id, kind);
+	}
+
+	public ExerciseMediaService.Media exercise(Student student, Long id, ExerciseMediaKind kind) {
 		Exercise exercise = exerciseRepository.findById(id)
 				.filter(found -> found.tenantCompanyId() == null || found.tenantCompanyId().equals(student.tenantCompanyId()))
 				.orElseThrow(() -> new NotFoundException("Exercise", id));

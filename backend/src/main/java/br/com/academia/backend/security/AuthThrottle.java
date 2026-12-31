@@ -71,7 +71,14 @@ public class AuthThrottle {
 	}
 
 	public void changePassword(Long userId, Runnable attempt) {
-		String key = "password-user:" + userId;
+		changePassword("password-user:" + userId, attempt);
+	}
+
+	public void changeStudentPassword(Long studentId, Runnable attempt) {
+		changePassword("password-student:" + studentId, attempt);
+	}
+
+	private void changePassword(String key, Runnable attempt) {
 		acquire(key, LOGIN_PER_EMAIL, LOGIN_WINDOW);
 
 		attempt.run();

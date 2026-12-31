@@ -2,9 +2,11 @@ package br.com.academia.backend.service.student;
 
 import br.com.academia.backend.mail.EmailContent;
 import br.com.academia.backend.mail.MailService;
+import br.com.academia.backend.mail.MailValues;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -16,8 +18,11 @@ public class StudentWelcomeMailer {
 
 	private final MailService mailService;
 
-	public StudentWelcomeMailer(MailService mailService) {
+	private final String loginUrl;
+
+	public StudentWelcomeMailer(MailService mailService, @Value("${app.site-url}") String siteUrl) {
 		this.mailService = mailService;
+		this.loginUrl = loginUrl(siteUrl);
 	}
 
 	@Async
@@ -25,10 +30,10 @@ public class StudentWelcomeMailer {
 	public void send(StudentRegistered student) {
 		try {
 			if (student.companyName() == null) {
-				mailService.send(student.email(), content(student));
+				mailService.send(student.email(), content(student, loginUrl));
 			}
 			else {
-				mailService.send(student.email(), content(student), student.companyName());
+				mailService.send(student.email(), content(student, loginUrl), student.companyName());
 			}
 		}
 		catch (RuntimeException exception) {
@@ -36,7 +41,13 @@ public class StudentWelcomeMailer {
 		}
 	}
 
-	static EmailContent content(StudentRegistered student) {
+	static String loginUrl(String siteUrl) {
+		String site = MailValues.clean(siteUrl).replaceAll("/+$", "");
+
+		return site.isEmpty() ? null : site + "/aluno/entrar";
+	}
+
+	static EmailContent content(StudentRegistered student, String loginUrl) {
 		String firstName = student.name().trim().split("\\s+")[0];
 
 		return EmailContent.of("Boas-vindas, " + firstName + "!",
@@ -46,6 +57,7 @@ public class StudentWelcomeMailer {
 						new EmailContent.Detail("Código do aluno", student.code()),
 						new EmailContent.Detail("E-mail", student.email()),
 						new EmailContent.Detail("Senha temporária", student.temporaryPassword()))
-				.withNote("Por segurança, troque essa senha assim que possível e não a compartilhe com ninguém.");
+				.withAction("Entrar no app do aluno", loginUrl)
+				.withNote("Por segurança, troque essa senha em Perfil assim que possível e não a compartilhe com ninguém.");
 	}
 }

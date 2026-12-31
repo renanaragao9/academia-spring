@@ -69,17 +69,21 @@ public class TabletStudentAssembler {
 	}
 
 	public TabletStudentResponse assemble(Student student) {
+		return assemble(student, MEDIA);
+	}
+
+	public TabletStudentResponse assemble(Student student, String media) {
 		Long id = student.getId();
 		LocalDate today = LocalDate.now();
 
 		return new TabletStudentResponse(
-				profile(student),
+				profile(student, media),
 				checkInRepository.findTop60ByStudentIdOrderByCreatedAtDesc(id).stream().map(CheckIn::getCreatedAt).toList(),
 				plan(monthlyFeeRepository.findByStudentId(id), today),
 				trainingSheetRepository.findByStudentId(id).stream()
 						.filter(sheet -> isCurrent(sheet, today))
 						.sorted(Comparator.comparing(TrainingSheet::getId).reversed())
-						.map(this::sheet)
+						.map(sheet -> sheet(sheet, media))
 						.toList(),
 				assessmentRepository.findByStudentId(id).stream()
 						.sorted(Comparator.comparing(TabletStudentAssembler::date).thenComparing(Assessment::getId).reversed())
@@ -112,13 +116,13 @@ public class TabletStudentAssembler {
 				.orElse(null);
 	}
 
-	private static TabletStudentResponse.Profile profile(Student student) {
+	private static TabletStudentResponse.Profile profile(Student student, String media) {
 		String path = student.getImagePath();
 
 		return new TabletStudentResponse.Profile(
 				student.getName(),
 				student.getCode(),
-				ExerciseMediaKind.isStored(path) ? MEDIA + "photo?v=" + Integer.toHexString(path.hashCode()) : path,
+				ExerciseMediaKind.isStored(path) ? media + "photo?v=" + Integer.toHexString(path.hashCode()) : path,
 				student.getGoal(),
 				student.getBirthDate(),
 				student.getEntryDate(),
@@ -135,7 +139,7 @@ public class TabletStudentAssembler {
 		}
 	}
 
-	private TabletStudentResponse.Sheet sheet(TrainingSheet sheet) {
+	private TabletStudentResponse.Sheet sheet(TrainingSheet sheet, String media) {
 		List<TrainingSheetDivision> divisions = trainingSheetDivisionRepository.findByTrainingSheetId(sheet.getId());
 		Map<Long, List<TrainingExercise>> exercises = divisions.isEmpty()
 				? Map.of()
@@ -154,12 +158,12 @@ public class TabletStudentAssembler {
 								division.getTrainingDivision().getName(),
 								exercises.getOrDefault(division.getId(), List.of()).stream()
 										.sorted(Comparator.comparing(TrainingExercise::getOrder))
-										.map(TabletStudentAssembler::exercise)
+										.map(item -> exercise(item, media))
 										.toList()))
 						.toList());
 	}
 
-	private static TabletStudentResponse.Exercise exercise(TrainingExercise item) {
+	private static TabletStudentResponse.Exercise exercise(TrainingExercise item, String media) {
 		Exercise exercise = item.getExercise();
 
 		return new TabletStudentResponse.Exercise(
@@ -168,8 +172,8 @@ public class TabletStudentAssembler {
 				exercise.getDescription(),
 				exercise.getMuscleGroup().getName(),
 				exercise.getEquipmentType().getName(),
-				media(exercise, ExerciseMediaKind.IMAGE, exercise.getImagePath()),
-				media(exercise, ExerciseMediaKind.GIF, exercise.getGifPath()),
+				mediaPath(media, exercise, ExerciseMediaKind.IMAGE, exercise.getImagePath()),
+				mediaPath(media, exercise, ExerciseMediaKind.GIF, exercise.getGifPath()),
 				item.getSeries(),
 				item.getRepetitions(),
 				item.getLoad(),
@@ -177,9 +181,9 @@ public class TabletStudentAssembler {
 				item.getObservation());
 	}
 
-	private static String media(Exercise exercise, ExerciseMediaKind kind, String path) {
+	private static String mediaPath(String media, Exercise exercise, ExerciseMediaKind kind, String path) {
 		return ExerciseMediaKind.isStored(path)
-				? MEDIA + "exercises/" + exercise.getId() + "/" + kind.slug() + "?v=" + Integer.toHexString(path.hashCode())
+				? media + "exercises/" + exercise.getId() + "/" + kind.slug() + "?v=" + Integer.toHexString(path.hashCode())
 				: path;
 	}
 

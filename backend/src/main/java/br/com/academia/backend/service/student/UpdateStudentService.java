@@ -9,6 +9,7 @@ import br.com.academia.backend.entity.Company;
 import br.com.academia.backend.entity.Student;
 import br.com.academia.backend.entity.User;
 import br.com.academia.backend.repository.StudentRepository;
+import br.com.academia.backend.repository.StudentTokenRepository;
 import br.com.academia.backend.service.company.ShowCompanyService;
 import br.com.academia.backend.service.user.ShowUserService;
 
@@ -29,18 +30,22 @@ public class UpdateStudentService {
 
 	private final PasswordEncoder passwordEncoder;
 
+	private final StudentTokenRepository studentTokenRepository;
+
 	public UpdateStudentService(
 			StudentRepository studentRepository,
 			ShowStudentService showStudentService,
 			ShowCompanyService showCompanyService,
 			ShowUserService showUserService,
-			PasswordEncoder passwordEncoder
+			PasswordEncoder passwordEncoder,
+			StudentTokenRepository studentTokenRepository
 		) {
 			this.studentRepository = studentRepository;
 			this.showStudentService = showStudentService;
 			this.showCompanyService = showCompanyService;
 			this.showUserService = showUserService;
 			this.passwordEncoder = passwordEncoder;
+			this.studentTokenRepository = studentTokenRepository;
 		}
 
 	@Transactional
@@ -54,6 +59,7 @@ public class UpdateStudentService {
 		fill(student, studentRequest, company, responsible);
 		if (studentRequest.password() != null && !studentRequest.password().isBlank()) {
 			student.setPassword(passwordEncoder.encode(studentRequest.password()));
+			studentTokenRepository.deleteByStudentId(id);
 		}
 
 		return StudentResponse.from(studentRepository.saveAndFlush(student));

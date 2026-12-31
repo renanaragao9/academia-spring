@@ -14,7 +14,12 @@ import { validatePassword, type PasswordFormErrors } from "@/features/profile/va
 import { ApiError } from "@/lib/api/errors";
 import { useSavingState } from "@/lib/useSavingState";
 
-export function ChangePasswordForm({ email }: { email: string }) {
+interface ChangePasswordFormProps {
+  email: string;
+  onChangePassword?: (passwords: { currentPassword: string; newPassword: string }) => Promise<unknown>;
+}
+
+export function ChangePasswordForm({ email, onChangePassword = profileService.changePassword }: ChangePasswordFormProps) {
   const [values, setValues] = useState<PasswordFormValues>(EMPTY_PASSWORD_FORM);
   const [errors, setErrors] = useState<PasswordFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -34,7 +39,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
 
     setIsSaving(true);
     try {
-      await profileService.changePassword({ currentPassword: values.currentPassword, newPassword: values.newPassword });
+      await onChangePassword({ currentPassword: values.currentPassword, newPassword: values.newPassword });
       setValues(EMPTY_PASSWORD_FORM);
       toast.success("Senha alterada. Os outros aparelhos foram desconectados.");
     } catch (caught) {

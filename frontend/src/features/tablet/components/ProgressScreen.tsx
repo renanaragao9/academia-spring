@@ -1,23 +1,13 @@
-import { Activity, CalendarCheck, CalendarDays, Check, Clock, Flame, Minus, Percent, Ruler, TrendingDown, TrendingUp, Weight, type LucideIcon } from "lucide-react";
+import { Activity, CalendarCheck, CalendarDays, Clock, Flame, type LucideIcon } from "lucide-react";
 
 import { EmptyState } from "@/components/EmptyState";
 import { shortDate } from "@/features/student/utils/studentInsights";
 import { IconCircle } from "@/features/tablet/components/IconCircle";
-import type { TabletMeasure, TabletStudent } from "@/features/tablet/types/tabletTypes";
-import { changeLabel, lastVisitLabel, measureChange, recentVisits, trainingWeeks, WEEKDAYS, weekStreak } from "@/features/tablet/utils/tablet";
-import { formatDecimal } from "@/lib/numbers";
+import { MeasureTile } from "@/features/tablet/components/MeasureTile";
+import { TrainingCalendar } from "@/features/tablet/components/TrainingCalendar";
+import type { TabletStudent } from "@/features/tablet/types/tabletTypes";
+import { encouragement, lastVisitLabel, measureChange, recentVisits, weekStreak } from "@/features/tablet/utils/tablet";
 import { plural } from "@/lib/plural";
-import { cn } from "@/lib/utils";
-
-const CALENDAR_WEEKS = 4;
-const UNIT_ICONS: Record<string, LucideIcon> = { kg: Weight, cm: Ruler, m: Ruler, "%": Percent };
-
-function encouragement(visits: number, streak: number): string {
-  if (visits === 0) return "Faça seu check-in para começar a marcar seus treinos.";
-  if (streak > 1) return `Você treina toda semana há ${streak} semanas. Continue assim!`;
-
-  return "Cada treino conta. Continue assim!";
-}
 
 function StatTile({ icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
@@ -26,27 +16,6 @@ function StatTile({ icon, label, value }: { icon: LucideIcon; label: string; val
       <div className="flex min-w-0 flex-col-reverse">
         <dt className="font-medium text-foreground/75">{label}</dt>
         <dd className="text-2xl leading-tight font-extrabold wrap-break-word">{value}</dd>
-      </div>
-    </div>
-  );
-}
-
-function MeasureTile({ measure, change }: { measure: TabletMeasure; change: number | null }) {
-  const ChangeIcon = change === 0 ? Minus : change !== null && change > 0 ? TrendingUp : TrendingDown;
-
-  return (
-    <div className="flex items-start gap-4 rounded-xl bg-background p-4">
-      <IconCircle icon={UNIT_ICONS[measure.unit?.trim().toLowerCase() ?? ""] ?? Activity} />
-      <div className="min-w-0">
-        <dt className="font-medium text-foreground/75 wrap-break-word">{measure.name}</dt>
-        <dd className="text-3xl leading-tight font-extrabold wrap-anywhere">
-          {formatDecimal(measure.value)} {measure.unit && <span className="text-xl font-bold">{measure.unit}</span>}
-        </dd>
-        {change !== null && (
-          <dd className="flex items-center gap-2 font-medium">
-            <ChangeIcon className="size-5 shrink-0 text-brand" aria-hidden="true" /> {changeLabel(change, measure.unit)}
-          </dd>
-        )}
       </div>
     </div>
   );
@@ -76,24 +45,7 @@ export function ProgressScreen({ student, today }: { student: TabletStudent; tod
           <h2 id="visits-title" className="flex items-center gap-4 text-2xl font-extrabold">
             <IconCircle icon={CalendarDays} /> Seus dias de treino
           </h2>
-          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-2">
-            <div className="grid grid-cols-7 text-center font-bold text-foreground/75" aria-hidden="true">
-              {WEEKDAYS.map((weekday) => (
-                <span key={weekday}>{weekday}</span>
-              ))}
-            </div>
-            <ol className="grid grid-cols-7 justify-items-center gap-y-2">
-              {trainingWeeks(checkIns, today, CALENDAR_WEEKS).map((day) => (
-                <li
-                  key={day.date}
-                  aria-label={`${shortDate(day.date)}${day.isDone ? ", treinou" : ""}${day.isToday ? ", hoje" : ""}`}
-                  className={cn("flex size-10 items-center justify-center rounded-full border-2 border-transparent text-lg font-bold tabular-nums", day.isDone ? "bg-brand text-brand-foreground" : day.isFuture ? "text-foreground/40" : "bg-background text-foreground/75", day.isToday && !day.isDone && "border-brand text-foreground")}
-                >
-                  {day.isDone ? <Check className="size-6" strokeWidth={3} aria-hidden="true" /> : Number(day.date.slice(8))}
-                </li>
-              ))}
-            </ol>
-          </div>
+          <TrainingCalendar checkIns={checkIns} today={today} />
         </section>
 
         <section aria-labelledby="measures-title" className="flex flex-col gap-4 rounded-xl bg-card p-5">

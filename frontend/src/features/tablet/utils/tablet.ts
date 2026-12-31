@@ -101,6 +101,13 @@ export function checkInTime(checkIns: readonly string[], today: string): string 
   return checkIns.find((checkIn) => checkIn.startsWith(today))?.slice(11, 16) ?? null;
 }
 
+export function encouragement(visits: number, streak: number): string {
+  if (visits === 0) return "Faça seu check-in para começar a marcar seus treinos.";
+  if (streak > 1) return `Você treina toda semana há ${streak} semanas. Continue assim!`;
+
+  return "Cada treino conta. Continue assim!";
+}
+
 export function measureChange(measure: TabletMeasure, previous: TabletAssessment | undefined): number | null {
   const before = previous?.measures.find((item) => item.measurementTypeId === measure.measurementTypeId && item.unit === measure.unit);
 

@@ -33,7 +33,7 @@ export function AppSidebar({ permissions }: { permissions: string[] }) {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton asChild className="h-10 gap-3 text-base [&_svg]:size-5" isActive={isActiveRoute(pathname, item.href)} tooltip={item.label}>
-                      <Link href={item.href} onClick={closeMobile}>
+                      <Link href={item.href} target={item.opensInNewTab ? "_blank" : undefined} onClick={closeMobile}>
                         <item.icon />
                         <span>{item.label}</span>
                       </Link>

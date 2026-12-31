@@ -13,6 +13,7 @@ import {
   Receipt,
   Settings,
   ShieldCheck,
+  Smartphone,
   Tablet,
   Tag,
   UserCog,
@@ -27,6 +28,7 @@ export interface NavItem {
   href: string;
   icon: LucideIcon;
   permission?: string;
+  opensInNewTab?: boolean;
 }
 
 export interface NavGroup {
@@ -72,6 +74,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
       { label: "Perfis", href: "/app/perfis", icon: ShieldCheck, permission: "roles.view" },
       { label: "Página institucional", href: "/app/pagina-institucional", icon: Globe, permission: "configurations.view" },
       { label: "Totem dos alunos", href: "/app/totens", icon: Tablet, permission: "configurations.view" },
+      { label: "App do aluno", href: "/aluno/entrar", icon: Smartphone, permission: "configurations.view", opensInNewTab: true },
       { label: "Configurações", href: "/app/configuracoes", icon: Settings, permission: "configurations.view" },
     ],
   },
