@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Save } from "lucide-react";
+import { BookCopy, Dumbbell, Loader2, Save } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { BackLink } from "@/components/BackLink";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { TextField } from "@/components/FormFields";
+import { FormBox, FormHeading } from "@/components/RecordFormPage";
 import { Button } from "@/components/ui/button";
 import { DivisionsEditor } from "@/features/training-sheet/components/DivisionsEditor";
 import { trainingSheetService } from "@/features/training-sheet/services/trainingSheetService";
@@ -17,6 +18,7 @@ import { fromTemplatePayload, toTemplatePayload } from "@/features/training-shee
 import { newDivision } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { hasErrors, validateTemplate, type TrainingSheetFormErrors } from "@/features/training-sheet/validators/trainingSheetValidators";
 import { ApiError } from "@/lib/api/errors";
+import { useSavingState } from "@/lib/useSavingState";
 
 const LIST = "/app/modelos-ficha";
 const NO_ERRORS: TrainingSheetFormErrors = { divisionRows: {}, exerciseRows: {} };
@@ -27,7 +29,7 @@ export function TemplateEditor({ template, options }: { template: SheetTemplate 
   const [divisions, setDivisions] = useState<DivisionFormValues[]>(() => (template ? fromTemplatePayload(template.payload, options) : [newDivision()]));
   const [errors, setErrors] = useState<TrainingSheetFormErrors>(NO_ERRORS);
   const [formError, setFormError] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] = useSavingState();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -61,11 +63,12 @@ export function TemplateEditor({ template, options }: { template: SheetTemplate 
 
       {formError && <FormErrorAlert message={formError} />}
 
-      <section className="rounded-sm border p-4">
+      <FormBox title="Dados do modelo" icon={BookCopy}>
         <TextField id="template-title" label="Nome do modelo" required maxLength={120} placeholder="Ex.: Iniciante ABC" value={name} onChange={setName} error={errors.name} disabled={isSaving} />
-      </section>
+      </FormBox>
 
       <section className="flex flex-col gap-4">
+        <FormHeading title="Treinos" description="Cada divisão (A, B, C...) tem seus exercícios." icon={Dumbbell} />
         <DivisionsEditor divisions={divisions} options={options} errors={errors} disabled={isSaving} onChange={setDivisions} />
       </section>
 

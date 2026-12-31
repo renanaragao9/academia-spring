@@ -1,6 +1,7 @@
 "use client";
 
-import { Activity, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Activity, EllipsisVertical, FilePen, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -14,14 +15,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { AssessmentFormDialog } from "@/features/assessment/components/AssessmentFormDialog";
+import { StudentLink } from "@/features/student/components/StudentLink";
 import { assessmentService } from "@/features/assessment/services/assessmentService";
-import type { Assessment, AssessmentOptions, FullAssessment } from "@/features/assessment/types/assessmentTypes";
+import type { Assessment, AssessmentDraft, AssessmentOptions } from "@/features/assessment/types/assessmentTypes";
 import { formatIsoDate, optionName } from "@/features/assessment/utils/assessmentDisplay";
-import { ApiError } from "@/lib/api/errors";
 
 interface AssessmentsManagerProps {
   assessments: Assessment[];
+  drafts: AssessmentDraft[];
   lookups: AssessmentOptions;
   defaultStudentId?: number;
   canCreate: boolean;
@@ -30,38 +31,31 @@ interface AssessmentsManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; full: FullAssessment };
-
-export function AssessmentsManager({ assessments, lookups, defaultStudentId, canCreate, canUpdate, canDelete, search }: AssessmentsManagerProps) {
+export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, defaultStudentId, canCreate, canUpdate, canDelete, search }: AssessmentsManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(assessments);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
   const [assessmentToDelete, setAssessmentToDelete] = useState<Assessment | null>(null);
   const [actionsAssessment, setActionsAssessment] = useState<Assessment | null>(null);
 
   const label = (assessment: Assessment) => assessment.name ?? optionName(lookups.students, assessment.studentId);
 
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
+  const drafts = defaultStudentId ? allDrafts.filter((draft) => draft.studentId === defaultStudentId) : allDrafts;
+  const newHref = `/app/avaliacoes/nova${defaultStudentId ? `?aluno=${defaultStudentId}` : ""}`;
+  const draftHref = (draft: AssessmentDraft) => `/app/avaliacoes/nova?rascunho=${draft.id}${defaultStudentId ? `&aluno=${defaultStudentId}` : ""}`;
+  const editHref = (assessment: Assessment) => `/app/avaliacoes/${assessment.id}/editar${defaultStudentId ? `?voltar=/app/alunos/${defaultStudentId}` : ""}`;
 
-  async function openEdit(assessment: Assessment): Promise<void> {
-    setIsLoading(true);
+  async function discard(draft: AssessmentDraft): Promise<void> {
     try {
-      open({ kind: "edit", full: await assessmentService.full(assessment.id) });
-    } catch (caught) {
-      toast.error(caught instanceof ApiError ? caught.message : "Não foi possível carregar a avaliação.");
-    } finally {
-      setIsLoading(false);
+      await assessmentService.removeDraft(draft.id);
+      router.refresh();
+    } catch {
+      toast.error("Não foi possível descartar o rascunho.");
     }
   }
 
   const drawerOptions = actionsAssessment
     ? [
-        ...(canUpdate ? [{ label: "Editar avaliação", icon: Pencil, onSelect: () => void openEdit(actionsAssessment) }] : []),
+        ...(canUpdate ? [{ label: "Editar avaliação", icon: Pencil, onSelect: () => router.push(editHref(actionsAssessment)) }] : []),
         ...(canDelete ? [{ label: "Apagar avaliação", icon: Trash2, destructive: true, onSelect: () => setAssessmentToDelete(actionsAssessment) }] : []),
       ]
     : [];
@@ -71,13 +65,41 @@ export function AssessmentsManager({ assessments, lookups, defaultStudentId, can
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href={newHref}>
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
 
-      {assessments.length === 0 && (
+      {drafts.length > 0 && (
+        <section className="flex flex-col gap-2 rounded-sm border border-dashed p-4">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <FilePen className="size-4 text-brand" aria-hidden="true" /> Rascunhos ({drafts.length})
+          </h2>
+          {drafts.map((draft) => (
+            <div key={draft.id} className="flex flex-wrap items-center justify-between gap-2 rounded-sm bg-muted/30 px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{draft.name || "Sem nome"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {draft.studentId ? <StudentLink students={lookups.students} studentId={draft.studentId} /> : "Sem aluno"} · salvo em {new Date(draft.updatedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                </p>
+              </div>
+              <div className="flex gap-1">
+                <Button asChild size="sm">
+                  <Link href={draftHref(draft)}>Continuar</Link>
+                </Button>
+                <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Descartar rascunho ${draft.name ?? ""}`} onClick={() => void discard(draft)}>
+                  <Trash2 />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {assessments.length === 0 && drafts.length === 0 && (
         <div className="rounded-sm border bg-card">
           <EmptyState icon={Activity} title="Nenhuma avaliação encontrada" />
         </div>
@@ -97,7 +119,7 @@ export function AssessmentsManager({ assessments, lookups, defaultStudentId, can
           <TableBody>
             {visible.map((assessment) => (
               <TableRow key={assessment.id}>
-                {!defaultStudentId && <TableCell className="font-medium">{optionName(lookups.students, assessment.studentId)}</TableCell>}
+                {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={assessment.studentId} /></TableCell>}
                 <TableCell className="max-w-xs truncate text-muted-foreground">{assessment.name ?? "-"}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatIsoDate(assessment.startDate)} a {formatIsoDate(assessment.endDate)}
@@ -108,8 +130,10 @@ export function AssessmentsManager({ assessments, lookups, defaultStudentId, can
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar avaliação ${assessment.id}`} disabled={isLoading} onClick={() => void openEdit(assessment)}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(assessment)} aria-label={`Editar avaliação ${assessment.id}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -132,7 +156,7 @@ export function AssessmentsManager({ assessments, lookups, defaultStudentId, can
               <Card key={assessment.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 truncate font-semibold">{optionName(lookups.students, assessment.studentId)}</p>
+                    <p className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, assessment.studentId) : <StudentLink students={lookups.students} studentId={assessment.studentId} />}</p>
                     {(canUpdate || canDelete) && (
                       <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da avaliação ${assessment.id}`} onClick={() => setActionsAssessment(assessment)}>
                         <EllipsisVertical />
@@ -155,8 +179,6 @@ export function AssessmentsManager({ assessments, lookups, defaultStudentId, can
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsAssessment ? label(actionsAssessment) : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsAssessment(null)} />
-
-      {dialog && <AssessmentFormDialog key={dialogKey} defaultStudentId={defaultStudentId} full={dialog.kind === "edit" ? dialog.full : null} options={lookups} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={assessmentToDelete ? label(assessmentToDelete) : null}

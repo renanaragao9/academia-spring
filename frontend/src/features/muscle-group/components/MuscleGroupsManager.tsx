@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, ListChecks, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { MuscleGroupFormDialog } from "@/features/muscle-group/components/MuscleGroupFormDialog";
 import { muscleGroupService } from "@/features/muscle-group/services/muscleGroupService";
 import type { MuscleGroup } from "@/features/muscle-group/types/muscleGroupTypes";
 
@@ -25,35 +25,30 @@ interface MuscleGroupsManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; muscleGroup: MuscleGroup };
-
 export function MuscleGroupsManager({ muscleGroups, canCreate, canUpdate, canDelete, search }: MuscleGroupsManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(muscleGroups);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [muscleGroupToDelete, setMuscleGroupToDelete] = useState<MuscleGroup | null>(null);
   const [actionsMuscleGroup, setActionsMuscleGroup] = useState<MuscleGroup | null>(null);
 
+  const editHref = (muscleGroup: MuscleGroup) => `/app/grupos-musculares/${muscleGroup.id}/editar`;
+
   const drawerOptions = actionsMuscleGroup
     ? [
-        ...(canUpdate ? [{ label: "Editar grupo", icon: Pencil, onSelect: () => open({ kind: "edit", muscleGroup: actionsMuscleGroup }) }] : []),
+        ...(canUpdate ? [{ label: "Editar grupo", icon: Pencil, onSelect: () => router.push(editHref(actionsMuscleGroup)) }] : []),
         ...(canDelete ? [{ label: "Apagar grupo", icon: Trash2, destructive: true, onSelect: () => setMuscleGroupToDelete(actionsMuscleGroup) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/grupos-musculares/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -85,8 +80,10 @@ export function MuscleGroupsManager({ muscleGroups, canCreate, canUpdate, canDel
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${muscleGroup.name}`} onClick={() => open({ kind: "edit", muscleGroup })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(muscleGroup)} aria-label={`Editar ${muscleGroup.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -130,8 +127,6 @@ export function MuscleGroupsManager({ muscleGroups, canCreate, canUpdate, canDel
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsMuscleGroup?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsMuscleGroup(null)} />
-
-      {dialog && <MuscleGroupFormDialog key={dialogKey} muscleGroup={dialog.kind === "edit" ? dialog.muscleGroup : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={muscleGroupToDelete?.name ?? null}

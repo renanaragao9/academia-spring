@@ -13,8 +13,8 @@ export function ExpenseStatsCards({ stats, active, search }: { stats: ExpenseSta
       <Stat icon={CalendarClock} tone="warning" label="Vencem em 7 dias" value={String(stats.dueSoonCount)} hint="Pagar em breve" {...card("vencendo")} />
       <Stat icon={Clock} label="Pendentes" value={String(stats.pendingCount)} hint="Aguardando pagamento" {...card("pendentes")} />
       <Stat icon={Wallet} label="A pagar" value={formatBrl(stats.toPayAmount)} hint="Pendentes + atrasadas" {...card("pendentes")} />
-      <Stat icon={CheckCircle2} label="Pagas no mês" value={String(stats.paidMonthCount)} hint="Vencimento no mês" {...card("pagas-mes")} />
-      <Stat icon={HandCoins} label="Pago no mês" value={formatBrl(stats.paidMonthAmount)} hint="Vencimento no mês" {...card("pagas-mes")} />
+      <Stat icon={CheckCircle2} label="Pagas no mês" value={String(stats.paidMonthCount)} hint="Mês atual" {...card("pagas-mes")} />
+      <Stat icon={HandCoins} label="Pago no mês" value={formatBrl(stats.paidMonthAmount)} hint="Mês atual" {...card("pagas-mes")} />
     </div>
   );
 }

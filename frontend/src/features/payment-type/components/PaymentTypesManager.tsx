@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, ListChecks, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { PaymentTypeFormDialog } from "@/features/payment-type/components/PaymentTypeFormDialog";
 import { paymentTypeService } from "@/features/payment-type/services/paymentTypeService";
 import type { PaymentType } from "@/features/payment-type/types/paymentTypeTypes";
 
@@ -25,35 +25,30 @@ interface PaymentTypesManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; paymentType: PaymentType };
-
 export function PaymentTypesManager({ paymentTypes, canCreate, canUpdate, canDelete, search }: PaymentTypesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(paymentTypes);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [paymentTypeToDelete, setPaymentTypeToDelete] = useState<PaymentType | null>(null);
   const [actionsPaymentType, setActionsPaymentType] = useState<PaymentType | null>(null);
 
+  const editHref = (paymentType: PaymentType) => `/app/formas-pagamento/${paymentType.id}/editar`;
+
   const drawerOptions = actionsPaymentType
     ? [
-        ...(canUpdate ? [{ label: "Editar forma", icon: Pencil, onSelect: () => open({ kind: "edit", paymentType: actionsPaymentType }) }] : []),
+        ...(canUpdate ? [{ label: "Editar forma", icon: Pencil, onSelect: () => router.push(editHref(actionsPaymentType)) }] : []),
         ...(canDelete ? [{ label: "Apagar forma", icon: Trash2, destructive: true, onSelect: () => setPaymentTypeToDelete(actionsPaymentType) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/formas-pagamento/nova">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -85,8 +80,10 @@ export function PaymentTypesManager({ paymentTypes, canCreate, canUpdate, canDel
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${paymentType.name}`} onClick={() => open({ kind: "edit", paymentType })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(paymentType)} aria-label={`Editar ${paymentType.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -130,8 +127,6 @@ export function PaymentTypesManager({ paymentTypes, canCreate, canUpdate, canDel
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsPaymentType?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsPaymentType(null)} />
-
-      {dialog && <PaymentTypeFormDialog key={dialogKey} paymentType={dialog.kind === "edit" ? dialog.paymentType : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={paymentTypeToDelete?.name ?? null}

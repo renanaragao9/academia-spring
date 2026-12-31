@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, ListChecks, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { MeasurementTypeFormDialog } from "@/features/measurement-type/components/MeasurementTypeFormDialog";
 import { measurementTypeService } from "@/features/measurement-type/services/measurementTypeService";
 import type { MeasurementType } from "@/features/measurement-type/types/measurementTypeTypes";
 
@@ -25,35 +25,30 @@ interface MeasurementTypesManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; measurementType: MeasurementType };
-
 export function MeasurementTypesManager({ measurementTypes, canCreate, canUpdate, canDelete, search }: MeasurementTypesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(measurementTypes);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [measurementTypeToDelete, setMeasurementTypeToDelete] = useState<MeasurementType | null>(null);
   const [actionsMeasurementType, setActionsMeasurementType] = useState<MeasurementType | null>(null);
 
+  const editHref = (measurementType: MeasurementType) => `/app/tipos-medida/${measurementType.id}/editar`;
+
   const drawerOptions = actionsMeasurementType
     ? [
-        ...(canUpdate ? [{ label: "Editar tipo", icon: Pencil, onSelect: () => open({ kind: "edit", measurementType: actionsMeasurementType }) }] : []),
+        ...(canUpdate ? [{ label: "Editar tipo", icon: Pencil, onSelect: () => router.push(editHref(actionsMeasurementType)) }] : []),
         ...(canDelete ? [{ label: "Apagar tipo", icon: Trash2, destructive: true, onSelect: () => setMeasurementTypeToDelete(actionsMeasurementType) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/tipos-medida/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -85,8 +80,10 @@ export function MeasurementTypesManager({ measurementTypes, canCreate, canUpdate
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${measurementType.name}`} onClick={() => open({ kind: "edit", measurementType })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(measurementType)} aria-label={`Editar ${measurementType.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -130,8 +127,6 @@ export function MeasurementTypesManager({ measurementTypes, canCreate, canUpdate
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsMeasurementType?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsMeasurementType(null)} />
-
-      {dialog && <MeasurementTypeFormDialog key={dialogKey} measurementType={dialog.kind === "edit" ? dialog.measurementType : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={measurementTypeToDelete?.name ?? null}

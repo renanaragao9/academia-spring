@@ -1,5 +1,7 @@
 package br.com.academia.backend.service.expense;
 
+import java.time.LocalDate;
+
 import br.com.academia.backend.dto.requests.ExpenseRequest;
 import br.com.academia.backend.dto.resources.ExpenseResponse;
 import br.com.academia.backend.entity.Company;
@@ -10,8 +12,10 @@ import br.com.academia.backend.repository.ExpenseRepository;
 import br.com.academia.backend.service.company.ShowCompanyService;
 import br.com.academia.backend.service.expensetype.ShowExpenseTypeService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UpdateExpenseService {
@@ -53,6 +57,24 @@ public class UpdateExpenseService {
 		ExpenseType expenseType,
 		User user
 	) {
+		boolean isPaid = "paid".equals(expenseRequest.status());
+		boolean wasPaid = "paid".equals(expense.getStatus());
+		if (!isPaid && (expenseRequest.datePayment() != null || expenseRequest.amountPaid() != null)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pagamento só pode ser informado em despesa paga.");
+		}
+
+		if (!isPaid) {
+			expense.setDatePayment(null);
+			expense.setAmountPaid(null);
+		} else {
+			if (expenseRequest.datePayment() != null) {
+				expense.setDatePayment(expenseRequest.datePayment());
+			} else if (!wasPaid) {
+				expense.setDatePayment(LocalDate.now());
+			}
+			expense.setAmountPaid(expenseRequest.amountPaid() != null ? expenseRequest.amountPaid() : expenseRequest.totalAmount());
+		}
+
 		expense.setType(expenseRequest.type());
 		expense.setStatus(expenseRequest.status());
 		expense.setDescription(expenseRequest.description());

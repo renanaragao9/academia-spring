@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,50 +14,51 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { ExpenseFormDialog } from "@/features/expense/components/ExpenseFormDialog";
 import { expenseService } from "@/features/expense/services/expenseService";
 import type { Expense, Option } from "@/features/expense/types/expenseTypes";
-import { formatIsoDate, kindLabel, optionName, statusLabel } from "@/features/expense/utils/expenseDisplay";
+import { expenseStatus, formatIsoDate, kindLabel, optionName } from "@/features/expense/utils/expenseDisplay";
 import { formatBrl } from "@/lib/numbers";
+import { statusColor } from "@/lib/paymentStatus";
 
 interface ExpensesManagerProps {
   expenses: Expense[];
   expenseTypes: Option[];
+  today: string;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; expense: Expense };
-
-export function ExpensesManager({ expenses, expenseTypes, canCreate, canUpdate, canDelete, search }: ExpensesManagerProps) {
+export function ExpensesManager({ expenses, expenseTypes, today, canCreate, canUpdate, canDelete, search }: ExpensesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(expenses);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
   const [actionsExpense, setActionsExpense] = useState<Expense | null>(null);
 
+  const editHref = (expense: Expense) => `/app/despesas/${expense.id}/editar`;
+
+  function statusBadge(expense: Expense): ReactNode {
+    const status = expenseStatus(expense, today);
+    return <Badge className={statusColor(status)}>{status.label}</Badge>;
+  }
+
   const drawerOptions = actionsExpense
     ? [
-        ...(canUpdate ? [{ label: "Editar despesa", icon: Pencil, onSelect: () => open({ kind: "edit", expense: actionsExpense }) }] : []),
+        ...(canUpdate ? [{ label: "Editar despesa", icon: Pencil, onSelect: () => router.push(editHref(actionsExpense)) }] : []),
         ...(canDelete ? [{ label: "Apagar despesa", icon: Trash2, destructive: true, onSelect: () => setExpenseToDelete(actionsExpense) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/despesas/nova">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -76,6 +78,8 @@ export function ExpensesManager({ expenses, expenseTypes, canCreate, canUpdate, 
               <TableHead>Vencimento</TableHead>
               <TableHead>Valor</TableHead>
               <TableHead>Situação</TableHead>
+              <TableHead>Pago em</TableHead>
+              <TableHead>Valor pago</TableHead>
               <TableHead className="w-24" />
             </TableRow>
           </TableHeader>
@@ -86,14 +90,16 @@ export function ExpensesManager({ expenses, expenseTypes, canCreate, canUpdate, 
                 <TableCell className="text-muted-foreground">{optionName(expenseTypes, expense.expenseTypeId)}</TableCell>
                 <TableCell className="text-muted-foreground">{formatIsoDate(expense.dateMaturity)}</TableCell>
                 <TableCell>{formatBrl(expense.totalAmount)}</TableCell>
-                <TableCell>
-                  <Badge variant={expense.status === "paid" ? "default" : "secondary"}>{statusLabel(expense.status)}</Badge>
-                </TableCell>
+                <TableCell>{statusBadge(expense)}</TableCell>
+                <TableCell className="text-muted-foreground">{expense.datePayment ? formatIsoDate(expense.datePayment) : "-"}</TableCell>
+                <TableCell>{expense.amountPaid === null ? "-" : formatBrl(expense.amountPaid)}</TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar despesa ${expense.id}`} onClick={() => open({ kind: "edit", expense })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(expense)} aria-label={`Editar despesa ${expense.id}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -128,7 +134,9 @@ export function ExpensesManager({ expenses, expenseTypes, canCreate, canUpdate, 
                     <CardStat label="Natureza" value={kindLabel(expense.type)} />
                     <CardStat label="Vencimento" value={formatIsoDate(expense.dateMaturity)} />
                     <CardStat label="Valor" value={formatBrl(expense.totalAmount)} />
-                    <CardStat label="Situação" value={statusLabel(expense.status)} />
+                    <CardStat label="Situação" value={statusBadge(expense)} />
+                    {expense.status === "paid" && <CardStat label="Pago em" value={expense.datePayment ? formatIsoDate(expense.datePayment) : "-"} />}
+                    {expense.status === "paid" && <CardStat label="Valor pago" value={expense.amountPaid === null ? "-" : formatBrl(expense.amountPaid)} />}
                   </CardStatGrid>
                 </CardContent>
               </Card>
@@ -140,8 +148,6 @@ export function ExpensesManager({ expenses, expenseTypes, canCreate, canUpdate, 
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsExpense ? `Despesa ${actionsExpense.id}` : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExpense(null)} />
-
-      {dialog && <ExpenseFormDialog key={dialogKey} expense={dialog.kind === "edit" ? dialog.expense : null} expenseTypes={expenseTypes} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={expenseToDelete ? (expenseToDelete.description ?? formatBrl(expenseToDelete.totalAmount)) : null}

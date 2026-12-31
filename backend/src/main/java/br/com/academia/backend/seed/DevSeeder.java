@@ -236,6 +236,10 @@ public class DevSeeder implements ApplicationRunner {
 			expense.setDescription(expenseType.getName() + " do mês");
 			expense.setDateMaturity(today.plusDays(i * 3L - 12));
 			expense.setTotalAmount(BigDecimal.valueOf(150 + i * 120L));
+			if ("paid".equals(expense.getStatus())) {
+				expense.setDatePayment(expense.getDateMaturity());
+				expense.setAmountPaid(expense.getTotalAmount());
+			}
 			expense.setExpenseType(expenseType);
 			expense.setUser(admin);
 			expense.setCompany(company);

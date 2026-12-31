@@ -5,7 +5,7 @@ import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AssessmentStatsCards } from "@/features/assessment/components/AssessmentStatsCards";
 import { AssessmentsManager } from "@/features/assessment/components/AssessmentsManager";
-import { getAssessmentOptions, getAssessments } from "@/features/assessment/server/assessmentServer";
+import { getAssessmentDrafts, getAssessmentOptions, getAssessments } from "@/features/assessment/server/assessmentServer";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { assessmentStats, filterAssessments, isAssessmentStatFilter, matchesAssessmentStat } from "@/features/assessment/utils/assessmentDisplay";
 import { can } from "@/lib/auth/permissions";
@@ -21,7 +21,7 @@ async function AssessmentsContent({ searchParams }: { searchParams: Promise<RawS
   if (!can(permissions, "assessments.view")) redirect("/app");
 
   const lookups = await getAssessmentOptions();
-  const allAssessments = await getAssessments({ search: "", students: lookups.students });
+  const [allAssessments, drafts] = await Promise.all([getAssessments({ search: "", students: lookups.students }), getAssessmentDrafts()]);
   const today = new Date().toISOString().slice(0, 10);
   const filterParam = readParam(params.filtro);
   const active = isAssessmentStatFilter(filterParam) ? filterParam : null;
@@ -32,6 +32,7 @@ async function AssessmentsContent({ searchParams }: { searchParams: Promise<RawS
       <AssessmentStatsCards stats={assessmentStats(allAssessments, today)} active={active} search={search} />
       <AssessmentsManager
         assessments={assessments}
+        drafts={drafts}
         lookups={lookups}
         canCreate={can(permissions, "assessments.create")}
         canUpdate={can(permissions, "assessments.update")}

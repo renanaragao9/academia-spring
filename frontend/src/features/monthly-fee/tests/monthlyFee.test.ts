@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { EMPTY_MONTHLY_FEE_FORM, type MonthlyFee } from "@/features/monthly-fee/types/monthlyFeeTypes";
-import { filterMonthlyFees, formatIsoDate, monthlyFeeStats, monthlyFeeToForm, statusLabel } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
+import { filterMonthlyFees, formatIsoDate, monthlyFeeStats, monthlyFeeToForm, statusLabel, withNetPaid, withPlanAmount, withPlanDates } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
 import { toMonthlyFeePayload, validateMonthlyFee } from "@/features/monthly-fee/validators/monthlyFeeValidators";
+import { statusColor } from "@/lib/paymentStatus";
 
 const valid = { ...EMPTY_MONTHLY_FEE_FORM, studentId: "1", planTypeId: "2", paymentTypeId: "3", startDate: "2026-12-01" };
 const fee: MonthlyFee = { id: 1, status: "pending", overdue: false, datePayment: null, startDate: "2026-12-01", endDate: "2026-12-31", dueDate: "2026-12-01", fullPayment: 120, discountPayment: 20, amountPaid: null, studentId: 1, paymentTypeId: 3, planTypeId: 2 };
@@ -42,11 +43,60 @@ describe("toMonthlyFeePayload", () => {
   });
 });
 
+describe("withPlanDates", () => {
+  const plans = [{ id: 2, name: "Mensal", periodDays: 30, amountBase: 99.9 }, { id: 5, name: "Avulso", periodDays: null, amountBase: null }];
+
+  it("começa hoje e calcula o fim pelos dias do plano", () => {
+    expect(withPlanDates({ ...valid, startDate: "" }, plans, "2026-12-31")).toMatchObject({ startDate: "2026-12-31", endDate: "2027-01-30" });
+  });
+
+  it("mantém o início escolhido e recalcula o fim", () => {
+    expect(withPlanDates({ ...valid, endDate: "2026-12-05" }, plans, "2026-12-31")).toMatchObject({ startDate: "2026-12-01", endDate: "2026-12-31" });
+  });
+
+  it("usa o valor do plano e mantém o digitado quando o plano não tem valor", () => {
+    expect(withPlanAmount({ ...valid, fullPayment: "50" }, plans).fullPayment).toBe("99,9");
+    expect(withPlanAmount({ ...valid, planTypeId: "5", fullPayment: "50" }, plans).fullPayment).toBe("50");
+  });
+
+  it("não mexe no fim quando o plano não tem dias ou não foi escolhido", () => {
+    expect(withPlanDates({ ...valid, planTypeId: "5", endDate: "2026-12-05" }, plans, "2026-12-31").endDate).toBe("2026-12-05");
+    expect(withPlanDates({ ...valid, planTypeId: "", startDate: "" }, plans, "2026-12-31").startDate).toBe("");
+  });
+});
+
+describe("withNetPaid", () => {
+  const pending = { ...valid, fullPayment: "100", discountPayment: "20,50" };
+  const paid = { ...pending, status: "paid", amountPaid: "79,5" };
+
+  it("preenche o líquido só quando está paga", () => {
+    expect(withNetPaid(pending, { ...pending, status: "paid" }).amountPaid).toBe("79,5");
+    expect(withNetPaid(pending, pending).amountPaid).toBe("");
+  });
+
+  it("acompanha valor e desconto, mas preserva o valor digitado", () => {
+    expect(withNetPaid(paid, { ...paid, discountPayment: "" }).amountPaid).toBe("100");
+    const typed = { ...paid, amountPaid: "90" };
+    expect(withNetPaid(typed, { ...typed, discountPayment: "" }).amountPaid).toBe("90");
+  });
+
+  it("limpa o automático quando a mensalidade volta a ficar sem pagamento", () => {
+    expect(withNetPaid(paid, { ...paid, status: "pending" }).amountPaid).toBe("");
+  });
+});
+
 describe("monthlyFeeDisplay", () => {
   it("mostra atrasada só se não paga", () => {
     expect(statusLabel({ status: "pending", overdue: true })).toBe("Atrasada");
     expect(statusLabel({ status: "paid", overdue: true })).toBe("Paga");
     expect(statusLabel({ status: "pending", overdue: false })).toBe("Pendente");
+  });
+
+  it("pinta paga de verde, pendente de amarelo, cancelada e atrasada de vermelho", () => {
+    expect(statusColor({ status: "paid", overdue: false })).toContain("emerald");
+    expect(statusColor({ status: "pending", overdue: false })).toContain("yellow");
+    expect(statusColor({ status: "canceled", overdue: false })).toContain("destructive");
+    expect(statusColor({ status: "pending", overdue: true })).toContain("destructive");
   });
 
   it("formata data e volta ao formulário", () => {

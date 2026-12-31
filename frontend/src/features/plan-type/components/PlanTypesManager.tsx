@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, ListChecks, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -14,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { PlanTypeFormDialog } from "@/features/plan-type/components/PlanTypeFormDialog";
 import { planTypeService } from "@/features/plan-type/services/planTypeService";
 import type { PlanType } from "@/features/plan-type/types/planTypeTypes";
 
@@ -26,35 +26,30 @@ interface PlanTypesManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; planType: PlanType };
-
 export function PlanTypesManager({ planTypes, canCreate, canUpdate, canDelete, search }: PlanTypesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(planTypes);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [planTypeToDelete, setPlanTypeToDelete] = useState<PlanType | null>(null);
   const [actionsPlanType, setActionsPlanType] = useState<PlanType | null>(null);
 
+  const editHref = (planType: PlanType) => `/app/tipos-plano/${planType.id}/editar`;
+
   const drawerOptions = actionsPlanType
     ? [
-        ...(canUpdate ? [{ label: "Editar plano", icon: Pencil, onSelect: () => open({ kind: "edit", planType: actionsPlanType }) }] : []),
+        ...(canUpdate ? [{ label: "Editar plano", icon: Pencil, onSelect: () => router.push(editHref(actionsPlanType)) }] : []),
         ...(canDelete ? [{ label: "Apagar plano", icon: Trash2, destructive: true, onSelect: () => setPlanTypeToDelete(actionsPlanType) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/tipos-plano/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -90,8 +85,10 @@ export function PlanTypesManager({ planTypes, canCreate, canUpdate, canDelete, s
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${planType.name}`} onClick={() => open({ kind: "edit", planType })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(planType)} aria-label={`Editar ${planType.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -137,8 +134,6 @@ export function PlanTypesManager({ planTypes, canCreate, canUpdate, canDelete, s
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsPlanType?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsPlanType(null)} />
-
-      {dialog && <PlanTypeFormDialog key={dialogKey} planType={dialog.kind === "edit" ? dialog.planType : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={planTypeToDelete?.name ?? null}

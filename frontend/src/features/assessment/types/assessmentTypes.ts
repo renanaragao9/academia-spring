@@ -1,3 +1,17 @@
+export const MEASUREMENT_UNITS = [
+  { value: "kg", label: "kg (quilos)" },
+  { value: "g", label: "g (gramas)" },
+  { value: "m", label: "m (metros)" },
+  { value: "cm", label: "cm (centímetros)" },
+  { value: "mm", label: "mm (milímetros)" },
+  { value: "%", label: "% (percentual)" },
+  { value: "kg/m²", label: "kg/m² (IMC)" },
+  { value: "bpm", label: "bpm (batimentos)" },
+  { value: "mmHg", label: "mmHg (pressão)" },
+] as const;
+
+export const NO_UNIT = "none";
+
 export interface Assessment {
   id: number;
   name: string | null;
@@ -71,4 +85,12 @@ export interface AssessmentPayload {
 
 export interface ItemWithId extends ItemPayload {
   id: number | null;
+}
+
+export interface AssessmentDraft {
+  id: number;
+  name: string | null;
+  studentId: number | null;
+  payload: string;
+  updatedAt: string;
 }

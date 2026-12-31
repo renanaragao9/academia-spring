@@ -10,12 +10,12 @@ import {
   ListChecks,
   Package,
   Receipt,
-  Ruler,
   Settings,
   ShieldCheck,
   Tag,
   UserCog,
   Users,
+  Weight,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -50,7 +50,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
     label: "Avaliações",
     items: [
       { label: "Avaliações", href: "/app/avaliacoes", icon: Activity, permission: "assessments.view" },
-      { label: "Tipos de medida", href: "/app/tipos-medida", icon: Ruler, permission: "measurement-types.view" },
+      { label: "Tipos de medida", href: "/app/tipos-medida", icon: Weight, permission: "measurement-types.view" },
     ],
   },
   {

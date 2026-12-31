@@ -5,6 +5,8 @@ export interface Expense {
   description: string | null;
   dateMaturity: string;
   totalAmount: number;
+  datePayment: string | null;
+  amountPaid: number | null;
   expenseTypeId: number;
 }
 
@@ -19,10 +21,12 @@ export interface ExpenseFormValues {
   description: string;
   dateMaturity: string;
   totalAmount: string;
+  datePayment: string;
+  amountPaid: string;
   expenseTypeId: string;
 }
 
-export const EMPTY_EXPENSE_FORM: ExpenseFormValues = { type: "fixed", status: "pending", description: "", dateMaturity: "", totalAmount: "", expenseTypeId: "" };
+export const EMPTY_EXPENSE_FORM: ExpenseFormValues = { type: "fixed", status: "pending", description: "", dateMaturity: "", totalAmount: "", datePayment: "", amountPaid: "", expenseTypeId: "" };
 
 export interface ExpensePayload {
   type: string;
@@ -30,6 +34,8 @@ export interface ExpensePayload {
   description: string | null;
   dateMaturity: string;
   totalAmount: number;
+  datePayment: string | null;
+  amountPaid: number | null;
   expenseTypeId: number;
 }
 

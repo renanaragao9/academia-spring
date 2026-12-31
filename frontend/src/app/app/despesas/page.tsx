@@ -33,6 +33,7 @@ async function ExpensesContent({ searchParams }: { searchParams: Promise<RawSear
       <ExpensesManager
         expenses={expenses}
         expenseTypes={expenseTypes}
+        today={today}
         canCreate={can(permissions, "expenses.create")}
         canUpdate={can(permissions, "expenses.update")}
         canDelete={can(permissions, "expenses.delete")}

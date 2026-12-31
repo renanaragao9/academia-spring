@@ -1,6 +1,7 @@
 "use client";
 
 import { Users, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,7 +14,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { UserFormDialog } from "@/features/user/components/UserFormDialog";
 import { userService } from "@/features/user/services/userService";
 import type { RoleOption, UserRecord } from "@/features/user/types/userTypes";
 import { formatLastLogin, isUserActive, roleName } from "@/features/user/utils/userDisplay";
@@ -28,35 +28,30 @@ interface UsersManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; user: UserRecord };
-
 export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate, canDelete, search }: UsersManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(users);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [userToDelete, setUserToDelete] = useState<UserRecord | null>(null);
   const [actionsUser, setActionsUser] = useState<UserRecord | null>(null);
 
+  const editHref = (user: UserRecord) => `/app/usuarios/${user.id}/editar`;
+
   const drawerOptions = actionsUser
     ? [
-        ...(canUpdate ? [{ label: "Editar usuário", icon: Pencil, onSelect: () => open({ kind: "edit", user: actionsUser }) }] : []),
+        ...(canUpdate ? [{ label: "Editar usuário", icon: Pencil, onSelect: () => router.push(editHref(actionsUser)) }] : []),
         ...(canDelete && actionsUser.id !== currentUserId ? [{ label: "Apagar usuário", icon: Trash2, destructive: true, onSelect: () => setUserToDelete(actionsUser) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/usuarios/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -92,8 +87,10 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${user.name}`} onClick={() => open({ kind: "edit", user })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(user)} aria-label={`Editar ${user.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && user.id !== currentUserId && (
@@ -139,8 +136,6 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsUser?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsUser(null)} />
-
-      {dialog && <UserFormDialog key={dialogKey} roles={roles} user={dialog.kind === "edit" ? dialog.user : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={userToDelete?.name ?? null}

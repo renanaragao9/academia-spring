@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Assessment, FullAssessment } from "@/features/assessment/types/assessmentTypes";
-import { assessmentStats, assessmentToForm, emptyAssessmentForm, filterAssessments, formatIsoDate, newItem } from "@/features/assessment/utils/assessmentDisplay";
+import { assessmentStats, assessmentToForm, draftToForm, emptyAssessmentForm, filterAssessments, formatIsoDate, newItem, unitChoices } from "@/features/assessment/utils/assessmentDisplay";
 import { hasErrors, toAssessmentPayload, toItemPayloads, validateAssessment } from "@/features/assessment/validators/assessmentValidators";
 
 function filled() {
@@ -58,6 +58,34 @@ describe("assessmentDisplay", () => {
     expect(filterAssessments([assessment], [{ id: 1, name: "Maria" }], "mar")).toHaveLength(1);
     expect(filterAssessments([assessment], [{ id: 1, name: "Maria" }], "inic")).toHaveLength(1);
     expect(filterAssessments([assessment], [{ id: 1, name: "Maria" }], "xyz")).toHaveLength(0);
+  });
+});
+
+describe("unitChoices", () => {
+  it("oferece as unidades padrão e mantém uma unidade antiga fora da lista", () => {
+    const standard = unitChoices("kg").map((choice) => choice.value);
+    expect(standard).toEqual(["none", "kg", "g", "m", "cm", "mm", "%", "kg/m²", "bpm", "mmHg"]);
+    expect(unitChoices("").map((choice) => choice.value)).toEqual(standard);
+    expect(unitChoices(" lb ").map((choice) => choice.value)).toEqual([...standard, "lb"]);
+  });
+});
+
+describe("draftToForm", () => {
+  const draft = (payload: string) => ({ id: 1, name: null, studentId: null, payload, updatedAt: "2026-12-31T10:00:00" });
+
+  it("recupera medidas incompletas com chaves novas", () => {
+    const saved = filled();
+    saved.items = [saved.items[0], { ...newItem(), value: "90" }];
+    const form = draftToForm(draft(JSON.stringify(saved)));
+
+    expect(form.items.map((item) => item.value)).toEqual(["72,5", "90"]);
+    const keys = [...form.items, newItem()].map((item) => item.key);
+    expect(new Set(keys).size).toBe(3);
+    expect(keys).not.toContain(saved.items[0].key);
+  });
+
+  it("volta ao formulário vazio quando o conteúdo é inválido", () => {
+    expect(draftToForm(draft("{"))).toMatchObject({ studentId: "", items: [{ value: "" }] });
   });
 });
 

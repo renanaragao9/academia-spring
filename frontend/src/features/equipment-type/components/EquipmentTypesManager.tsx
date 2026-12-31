@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, ListChecks, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { EquipmentTypeFormDialog } from "@/features/equipment-type/components/EquipmentTypeFormDialog";
 import { equipmentTypeService } from "@/features/equipment-type/services/equipmentTypeService";
 import type { EquipmentType } from "@/features/equipment-type/types/equipmentTypeTypes";
 
@@ -25,35 +25,30 @@ interface EquipmentTypesManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; equipmentType: EquipmentType };
-
 export function EquipmentTypesManager({ equipmentTypes, canCreate, canUpdate, canDelete, search }: EquipmentTypesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(equipmentTypes);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [equipmentTypeToDelete, setEquipmentTypeToDelete] = useState<EquipmentType | null>(null);
   const [actionsEquipmentType, setActionsEquipmentType] = useState<EquipmentType | null>(null);
 
+  const editHref = (equipmentType: EquipmentType) => `/app/tipos-equipamento/${equipmentType.id}/editar`;
+
   const drawerOptions = actionsEquipmentType
     ? [
-        ...(canUpdate ? [{ label: "Editar tipo", icon: Pencil, onSelect: () => open({ kind: "edit", equipmentType: actionsEquipmentType }) }] : []),
+        ...(canUpdate ? [{ label: "Editar tipo", icon: Pencil, onSelect: () => router.push(editHref(actionsEquipmentType)) }] : []),
         ...(canDelete ? [{ label: "Apagar tipo", icon: Trash2, destructive: true, onSelect: () => setEquipmentTypeToDelete(actionsEquipmentType) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/tipos-equipamento/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -85,8 +80,10 @@ export function EquipmentTypesManager({ equipmentTypes, canCreate, canUpdate, ca
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${equipmentType.name}`} onClick={() => open({ kind: "edit", equipmentType })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(equipmentType)} aria-label={`Editar ${equipmentType.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -130,8 +127,6 @@ export function EquipmentTypesManager({ equipmentTypes, canCreate, canUpdate, ca
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsEquipmentType?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsEquipmentType(null)} />
-
-      {dialog && <EquipmentTypeFormDialog key={dialogKey} equipmentType={dialog.kind === "edit" ? dialog.equipmentType : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={equipmentTypeToDelete?.name ?? null}

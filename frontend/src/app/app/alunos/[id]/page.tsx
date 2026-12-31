@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AssessmentsManager } from "@/features/assessment/components/AssessmentsManager";
 import type { FullAssessment } from "@/features/assessment/types/assessmentTypes";
-import { getAssessmentOptions, getAssessments } from "@/features/assessment/server/assessmentServer";
+import { getAssessmentDrafts, getAssessmentOptions, getAssessments } from "@/features/assessment/server/assessmentServer";
 import { MonthlyFeesManager } from "@/features/monthly-fee/components/MonthlyFeesManager";
 import { getMonthlyFeeOptions, getMonthlyFees } from "@/features/monthly-fee/server/monthlyFeeServer";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -47,7 +47,7 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
   const showFees = can(permissions, "monthly-fees.view");
   const showAssessments = can(permissions, "assessments.view");
 
-  const [sheetLookups, sheets, sheetDrafts, feeLookups, fees, assessmentLookups, assessments] = await Promise.all([
+  const [sheetLookups, sheets, sheetDrafts, feeLookups, fees, assessmentLookups, assessments, assessmentDrafts] = await Promise.all([
     showSheets ? getTrainingSheetOptions() : null,
     showSheets ? getTrainingSheets({ search: "", students: [] }) : [],
     showSheets ? getTrainingSheetDrafts() : [],
@@ -55,6 +55,7 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
     showFees ? getMonthlyFees({ search: "", students: [] }) : [],
     showAssessments ? getAssessmentOptions() : null,
     showAssessments ? getAssessments({ search: "", students: [] }) : [],
+    showAssessments ? getAssessmentDrafts() : [],
   ]);
 
   const ofStudent = <T extends { studentId: number }>(records: T[]) => records.filter((record) => record.studentId === student.id);
@@ -102,7 +103,7 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
           {assessmentLookups && (
             <TabsContent value="avaliacoes" className="flex flex-col gap-6">
               <StudentEvolution series={series} />
-              <AssessmentsManager assessments={studentAssessments} lookups={assessmentLookups} defaultStudentId={student.id} canCreate={can(permissions, "assessments.create")} canUpdate={can(permissions, "assessments.update")} canDelete={can(permissions, "assessments.delete")} />
+              <AssessmentsManager assessments={studentAssessments} drafts={assessmentDrafts} lookups={assessmentLookups} defaultStudentId={student.id} canCreate={can(permissions, "assessments.create")} canUpdate={can(permissions, "assessments.update")} canDelete={can(permissions, "assessments.delete")} />
             </TabsContent>
           )}
         </Tabs>

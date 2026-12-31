@@ -1,6 +1,6 @@
-import { MONTHLY_FEE_STATUSES, type MonthlyFee, type MonthlyFeeFormValues, type Option } from "@/features/monthly-fee/types/monthlyFeeTypes";
-import { addDaysIso } from "@/lib/dates";
-import { toDecimalInput } from "@/lib/numbers";
+import { MONTHLY_FEE_STATUSES, type MonthlyFee, type MonthlyFeeFormValues, type Option, type PlanOption } from "@/features/monthly-fee/types/monthlyFeeTypes";
+import { addDaysIso, isIsoDate } from "@/lib/dates";
+import { parseDecimal, toDecimalInput } from "@/lib/numbers";
 
 export function optionName(options: readonly Option[], id: number): string {
   return options.find((option) => option.id === id)?.name ?? "-";
@@ -35,6 +35,36 @@ export function monthlyFeeToForm(fee: MonthlyFee): MonthlyFeeFormValues {
     amountPaid: decimal(fee.amountPaid),
     status: fee.status,
   };
+}
+
+export function withPlanDates(values: MonthlyFeeFormValues, plans: readonly PlanOption[], today: string): MonthlyFeeFormValues {
+  const plan = plans.find((option) => String(option.id) === values.planTypeId);
+  if (!plan) return values;
+
+  const startDate = values.startDate || today;
+  if (!plan.periodDays || !isIsoDate(startDate)) return { ...values, startDate };
+
+  return { ...values, startDate, endDate: addDaysIso(startDate, plan.periodDays) };
+}
+
+export function withPlanAmount(values: MonthlyFeeFormValues, plans: readonly PlanOption[]): MonthlyFeeFormValues {
+  const amount = plans.find((option) => String(option.id) === values.planTypeId)?.amountBase ?? null;
+  return amount === null ? values : { ...values, fullPayment: decimal(amount) };
+}
+
+function netInput(values: MonthlyFeeFormValues): string {
+  const full = parseDecimal(values.fullPayment);
+  const discount = values.discountPayment.trim() ? parseDecimal(values.discountPayment) : 0;
+  if (full === null || discount === null || discount > full) return "";
+
+  return toDecimalInput(Math.round((full - discount) * 100) / 100);
+}
+
+export function withNetPaid(previous: MonthlyFeeFormValues, next: MonthlyFeeFormValues): MonthlyFeeFormValues {
+  const isAutomatic = !next.amountPaid.trim() || parseDecimal(next.amountPaid) === parseDecimal(netInput(previous));
+  if (!isAutomatic) return next;
+
+  return { ...next, amountPaid: next.status === "paid" ? netInput(next) : "" };
 }
 
 export function filterMonthlyFees(fees: readonly MonthlyFee[], students: readonly Option[], search: string): MonthlyFee[] {

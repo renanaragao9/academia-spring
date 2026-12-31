@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, ListChecks, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { TrainingDivisionFormDialog } from "@/features/training-division/components/TrainingDivisionFormDialog";
 import { trainingDivisionService } from "@/features/training-division/services/trainingDivisionService";
 import type { TrainingDivision } from "@/features/training-division/types/trainingDivisionTypes";
 
@@ -25,35 +25,30 @@ interface TrainingDivisionsManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; division: TrainingDivision };
-
 export function TrainingDivisionsManager({ divisions, canCreate, canUpdate, canDelete, search }: TrainingDivisionsManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(divisions);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [divisionToDelete, setDivisionToDelete] = useState<TrainingDivision | null>(null);
   const [actionsDivision, setActionsDivision] = useState<TrainingDivision | null>(null);
 
+  const editHref = (division: TrainingDivision) => `/app/divisoes-treino/${division.id}/editar`;
+
   const drawerOptions = actionsDivision
     ? [
-        ...(canUpdate ? [{ label: "Editar divisão", icon: Pencil, onSelect: () => open({ kind: "edit", division: actionsDivision }) }] : []),
+        ...(canUpdate ? [{ label: "Editar divisão", icon: Pencil, onSelect: () => router.push(editHref(actionsDivision)) }] : []),
         ...(canDelete ? [{ label: "Apagar divisão", icon: Trash2, destructive: true, onSelect: () => setDivisionToDelete(actionsDivision) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/divisoes-treino/nova">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -85,8 +80,10 @@ export function TrainingDivisionsManager({ divisions, canCreate, canUpdate, canD
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${division.name}`} onClick={() => open({ kind: "edit", division })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(division)} aria-label={`Editar ${division.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -130,8 +127,6 @@ export function TrainingDivisionsManager({ divisions, canCreate, canUpdate, canD
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsDivision?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsDivision(null)} />
-
-      {dialog && <TrainingDivisionFormDialog key={dialogKey} division={dialog.kind === "edit" ? dialog.division : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={divisionToDelete?.name ?? null}

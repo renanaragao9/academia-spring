@@ -14,16 +14,26 @@ export function validateExpense(values: ExpenseFormValues): ExpenseFormErrors {
   if (amount === null) errors.totalAmount = "Informe o valor.";
   else if (amount >= 100_000_000) errors.totalAmount = "Valor acima do permitido.";
 
+  if (values.status === "paid") {
+    if (values.datePayment && !isIsoDate(values.datePayment)) errors.datePayment = "Data inválida.";
+    const paid = parseDecimal(values.amountPaid);
+    if (values.amountPaid.trim() && (paid === null || paid >= 100_000_000)) errors.amountPaid = "Informe um valor válido.";
+  }
+
   return errors;
 }
 
 export function toExpensePayload(values: ExpenseFormValues): ExpensePayload {
+  const isPaid = values.status === "paid";
+
   return {
     type: values.type,
     status: values.status,
     description: values.description.trim() || null,
     dateMaturity: values.dateMaturity,
     totalAmount: parseDecimal(values.totalAmount) ?? 0,
+    datePayment: isPaid ? values.datePayment || null : null,
+    amountPaid: isPaid ? parseDecimal(values.amountPaid) : null,
     expenseTypeId: Number(values.expenseTypeId),
   };
 }

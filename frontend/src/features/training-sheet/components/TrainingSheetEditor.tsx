@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Save, Send } from "lucide-react";
+import { ClipboardList, Dumbbell, Loader2, Save, Send } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { BackLink } from "@/components/BackLink";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { DateField, TextField } from "@/components/FormFields";
+import { FormBox, FormHeading } from "@/components/RecordFormPage";
 import { Button } from "@/components/ui/button";
 import { FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
@@ -22,6 +23,7 @@ import { mergeDivisions } from "@/features/training-sheet/utils/sheetTemplate";
 import { draftToForm, emptyTrainingSheetForm, trainingSheetToForm } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { hasErrors, toDivisionPayloads, toSheetPayload, validateTrainingSheet, type TrainingSheetFormErrors } from "@/features/training-sheet/validators/trainingSheetValidators";
 import { ApiError } from "@/lib/api/errors";
+import { useSavingState } from "@/lib/useSavingState";
 
 interface TrainingSheetEditorProps {
   full: FullTrainingSheet | null;
@@ -44,7 +46,7 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState<TrainingSheetFormErrors>(NO_ERRORS);
   const [formError, setFormError] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] = useSavingState();
 
   function persistDraft(next: TrainingSheetFormValues): Promise<unknown> {
     saving.current = saving.current
@@ -100,6 +102,7 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
 
       await saving.current.catch(() => undefined);
       if (draftId.current !== null) await trainingSheetService.removeDraft(draftId.current).catch(() => undefined);
+      setDirty(false);
       toast.success(isEdit ? "Ficha atualizada." : "Ficha criada.");
       router.push(backHref);
       router.refresh();
@@ -121,8 +124,7 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
 
       {formError && <FormErrorAlert message={formError} />}
 
-      <section className="flex flex-col gap-4 rounded-sm border p-4">
-        <h2 className="text-sm font-semibold">Dados da ficha</h2>
+      <FormBox title="Dados da ficha" icon={ClipboardList}>
         <div className="grid gap-4 sm:grid-cols-2">
           <StudentSelect id="sheet-student" students={options.students} value={values.studentId} onChange={(value) => set("studentId", value)} error={errors.studentId} disabled={isSaving} />
           <TextField id="sheet-name" label="Nome" required placeholder="Ex.: Hipertrofia" value={values.name} onChange={(value) => set("name", value)} error={errors.name} disabled={isSaving} />
@@ -135,16 +137,13 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
           <Switch id="sheet-active" checked={values.isActive} onCheckedChange={(checked) => set("isActive", checked)} disabled={isSaving} />
           <FieldLabel htmlFor="sheet-active">Ativa</FieldLabel>
         </div>
-      </section>
+      </FormBox>
 
       <SelectedStudentHealth studentId={values.studentId} />
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
-            <h2 className="text-sm font-semibold">Treinos</h2>
-            <p className="text-xs text-muted-foreground">Cada divisão (A, B, C...) tem seus exercícios.</p>
-          </div>
+          <FormHeading title="Treinos" description="Cada divisão (A, B, C...) tem seus exercícios." icon={Dumbbell} />
           <TemplateActions
             divisions={values.divisions}
             options={options}

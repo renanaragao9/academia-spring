@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { StudentFormDialog } from "@/features/student/components/StudentFormDialog";
 import { studentService } from "@/features/student/services/studentService";
 import { StudentAvatar } from "@/features/student/components/StudentAvatar";
 import type { Student } from "@/features/student/types/studentTypes";
@@ -26,35 +25,30 @@ interface StudentsManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; student: Student };
-
 export function StudentsManager({ students, canCreate, canUpdate, canDelete, search }: StudentsManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(students);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
   const [actionsStudent, setActionsStudent] = useState<Student | null>(null);
 
+  const editHref = (student: Student) => `/app/alunos/${student.id}/editar`;
+
   const drawerOptions = actionsStudent
     ? [
-        ...(canUpdate ? [{ label: "Editar aluno", icon: Pencil, onSelect: () => open({ kind: "edit", student: actionsStudent }) }] : []),
+        ...(canUpdate ? [{ label: "Editar aluno", icon: Pencil, onSelect: () => router.push(editHref(actionsStudent)) }] : []),
         ...(canDelete ? [{ label: "Apagar aluno", icon: Trash2, destructive: true, onSelect: () => setStudentToDelete(actionsStudent) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/alunos/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -103,8 +97,10 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
                 {(canUpdate || canDelete) && (
                   <div className="relative z-10 hidden w-full gap-2 md:flex">
                     {canUpdate && (
-                      <Button variant="outline" size="sm" className="flex-1" onClick={() => open({ kind: "edit", student })}>
-                        <Pencil /> Editar
+                      <Button asChild variant="outline" size="sm" className="flex-1">
+                        <Link href={editHref(student)}>
+                          <Pencil /> Editar
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -133,8 +129,6 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsStudent?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsStudent(null)} />
-
-      {dialog && <StudentFormDialog key={dialogKey} student={dialog.kind === "edit" ? dialog.student : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={studentToDelete?.name ?? null}

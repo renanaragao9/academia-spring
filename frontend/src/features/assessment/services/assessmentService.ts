@@ -1,8 +1,13 @@
-import type { AssessmentPayload, FullAssessment, ItemWithId } from "@/features/assessment/types/assessmentTypes";
+import type { AssessmentDraft, AssessmentFormValues, AssessmentPayload, FullAssessment, ItemWithId } from "@/features/assessment/types/assessmentTypes";
 import { api } from "@/lib/api/client";
 
+const draftBody = (values: AssessmentFormValues) => ({ name: values.name.trim() || null, studentId: values.studentId ? Number(values.studentId) : null, payload: JSON.stringify(values) });
+
 export const assessmentService = {
-  full: (id: number) => api<FullAssessment>(`assessments/${id}/full`),
+  saveDraft: (values: AssessmentFormValues, id: number | null) =>
+    id === null ? api<AssessmentDraft>("assessments/drafts", { method: "POST", json: draftBody(values) }) : api<AssessmentDraft>(`assessments/drafts/${id}`, { method: "PUT", json: draftBody(values) }),
+
+  removeDraft: (id: number) => api<null>(`assessments/drafts/${id}`, { method: "DELETE" }),
 
   store: (header: AssessmentPayload, items: ItemWithId[]) =>
     api<FullAssessment>("assessments/full", { method: "POST", json: { ...header, items: items.map(({ id, ...item }) => { void id; return item; }) } }),

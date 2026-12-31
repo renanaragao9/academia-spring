@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, EllipsisVertical, Pencil, Plus, Dumbbell, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -14,7 +15,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { ExerciseMedia } from "@/features/exercise/components/ExerciseMedia";
-import { ExerciseFormDialog } from "@/features/exercise/components/ExerciseFormDialog";
 import { ImportCatalogDialog } from "@/features/exercise/components/ImportCatalogDialog";
 import { exerciseService } from "@/features/exercise/services/exerciseService";
 import type { Exercise, Option } from "@/features/exercise/types/exerciseTypes";
@@ -32,29 +32,22 @@ interface ExercisesManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; exercise: Exercise };
-
 export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canCreate, canUpdate, canDelete, canImport, suggestImport, search }: ExercisesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(exercises);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise | null>(null);
   const [actionsExercise, setActionsExercise] = useState<Exercise | null>(null);
 
   const [importOpen, setImportOpen] = useState(canImport && suggestImport);
 
+  const editHref = (exercise: Exercise) => `/app/exercicios/${exercise.id}/editar`;
+
   const drawerOptions = actionsExercise
     ? [
-        ...(canUpdate ? [{ label: "Editar exercício", icon: Pencil, onSelect: () => open({ kind: "edit", exercise: actionsExercise }) }] : []),
+        ...(canUpdate ? [{ label: "Editar exercício", icon: Pencil, onSelect: () => router.push(editHref(actionsExercise)) }] : []),
         ...(canDelete ? [{ label: "Apagar exercício", icon: Trash2, destructive: true, onSelect: () => setExerciseToDelete(actionsExercise) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   function closeImport(): void {
     setImportOpen(false);
@@ -71,8 +64,10 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
           </Button>
         )}
         {canCreate && (
-          <Button className={canImport ? "h-10 w-full px-4 text-sm sm:w-auto" : "ml-auto h-10 w-full px-4 text-sm sm:w-auto"} onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className={canImport ? "h-10 w-full px-4 text-sm sm:w-auto" : "ml-auto h-10 w-full px-4 text-sm sm:w-auto"}>
+            <Link href="/app/exercicios/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -111,8 +106,10 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${exercise.name}`} onClick={() => open({ kind: "edit", exercise })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(exercise)} aria-label={`Editar ${exercise.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -178,8 +175,6 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
       )}
 
       <ActionsDrawer title={actionsExercise?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExercise(null)} />
-
-      {dialog && <ExerciseFormDialog key={dialogKey} exercise={dialog.kind === "edit" ? dialog.exercise : null} muscleGroups={muscleGroups} equipmentTypes={equipmentTypes} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <ImportCatalogDialog open={importOpen} onImported={() => router.refresh()} onClose={closeImport} />
 

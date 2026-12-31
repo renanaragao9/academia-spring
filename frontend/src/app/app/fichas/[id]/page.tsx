@@ -9,7 +9,6 @@ import { TrainingSheetDetail } from "@/features/training-sheet/components/Traini
 import { getTrainingSheetOptions } from "@/features/training-sheet/server/trainingSheetServer";
 import type { FullTrainingSheet } from "@/features/training-sheet/types/trainingSheetTypes";
 import { buildSheetDetail, periodStatus } from "@/features/training-sheet/utils/sheetDetail";
-import { optionName } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { ApiError } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
 import { can } from "@/lib/auth/permissions";
@@ -48,7 +47,7 @@ async function SheetContent({ params, searchParams }: { params: Promise<{ id: st
   return (
     <TrainingSheetDetail
       sheet={full.sheet}
-      studentName={optionName(options.students, full.sheet.studentId)}
+      students={options.students}
       detail={buildSheetDetail(full, { exercises, muscleGroups, equipmentTypes, trainingDivisions: options.trainingDivisions })}
       status={periodStatus(full.sheet.endDate, new Date().toISOString().slice(0, 10))}
       healthRestrictions={health?.restrictions ?? null}

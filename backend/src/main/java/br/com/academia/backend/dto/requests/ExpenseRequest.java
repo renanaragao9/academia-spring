@@ -14,6 +14,8 @@ public record ExpenseRequest(
 	String description,
 	@NotNull LocalDate dateMaturity,
 	@NotNull @PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal totalAmount,
+	LocalDate datePayment,
+	@PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal amountPaid,
 	@NotNull Long expenseTypeId,
 	Long companyId
 ) {

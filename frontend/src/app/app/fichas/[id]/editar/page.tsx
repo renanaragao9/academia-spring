@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { FreshOnVisit } from "@/components/FreshOnVisit";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { TrainingSheetEditor } from "@/features/training-sheet/components/TrainingSheetEditor";
@@ -28,7 +29,11 @@ async function EditSheet({ params, searchParams }: { params: Promise<{ id: strin
 
   const back = readParam((await searchParams).voltar);
 
-  return <TrainingSheetEditor canSaveTemplate={can(permissions, "training-sheets.create")} canDeleteTemplate={can(permissions, "training-sheets.delete")} full={full} options={await getTrainingSheetOptions()} backHref={back.startsWith("/app/") ? back : "/app/fichas"} />;
+  return (
+    <FreshOnVisit>
+      <TrainingSheetEditor canSaveTemplate={can(permissions, "training-sheets.create")} canDeleteTemplate={can(permissions, "training-sheets.delete")} full={full} options={await getTrainingSheetOptions()} backHref={back.startsWith("/app/") ? back : "/app/fichas"} />
+    </FreshOnVisit>
+  );
 }
 
 export default function EditTrainingSheetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<RawSearchParams> }) {

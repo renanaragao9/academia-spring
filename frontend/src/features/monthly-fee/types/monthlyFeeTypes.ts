@@ -20,6 +20,11 @@ export interface Option {
   imagePath?: string | null;
 }
 
+export interface PlanOption extends Option {
+  periodDays: number | null;
+  amountBase: number | null;
+}
+
 export interface MonthlyFeeFormValues {
   studentId: string;
   planTypeId: string;
@@ -70,6 +75,6 @@ export const MONTHLY_FEE_STATUSES = [
 
 export interface MonthlyFeeOptions {
   students: Option[];
-  planTypes: Option[];
+  planTypes: PlanOption[];
   paymentTypes: Option[];
 }

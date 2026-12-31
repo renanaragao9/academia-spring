@@ -1,6 +1,6 @@
 import { EXPENSE_KINDS, EXPENSE_STATUSES, type Expense, type ExpenseFormValues, type Option } from "@/features/expense/types/expenseTypes";
 import { addDaysIso } from "@/lib/dates";
-import { toDecimalInput } from "@/lib/numbers";
+import { parseDecimal, toDecimalInput } from "@/lib/numbers";
 
 export function optionName(options: readonly Option[], id: number): string {
   return options.find((option) => option.id === id)?.name ?? "-";
@@ -10,8 +10,11 @@ export function kindLabel(value: string): string {
   return EXPENSE_KINDS.find((kind) => kind.value === value)?.label ?? value;
 }
 
-export function statusLabel(value: string): string {
-  return EXPENSE_STATUSES.find((status) => status.value === value)?.label ?? value;
+export function expenseStatus(expense: Pick<Expense, "status" | "dateMaturity">, today: string): { status: string; overdue: boolean; label: string } {
+  const overdue = expense.status === "pending" && expense.dateMaturity < today;
+  const label = overdue ? "Atrasada" : (EXPENSE_STATUSES.find((status) => status.value === expense.status)?.label ?? expense.status);
+
+  return { status: expense.status, overdue, label };
 }
 
 export function formatIsoDate(value: string): string {
@@ -26,8 +29,17 @@ export function expenseToForm(expense: Expense): ExpenseFormValues {
     description: expense.description ?? "",
     dateMaturity: expense.dateMaturity,
     totalAmount: toDecimalInput(expense.totalAmount),
+    datePayment: expense.datePayment ?? "",
+    amountPaid: expense.amountPaid === null ? "" : toDecimalInput(expense.amountPaid),
     expenseTypeId: String(expense.expenseTypeId),
   };
+}
+
+export function withPaidAmount(previous: ExpenseFormValues, next: ExpenseFormValues): ExpenseFormValues {
+  if (next.status !== "paid") return { ...next, datePayment: "", amountPaid: "" };
+
+  const isAutomatic = !next.amountPaid.trim() || parseDecimal(next.amountPaid) === parseDecimal(previous.totalAmount);
+  return isAutomatic ? { ...next, amountPaid: next.totalAmount } : next;
 }
 
 export function filterExpenses(expenses: readonly Expense[], expenseTypes: readonly Option[], search: string): Expense[] {
@@ -52,7 +64,7 @@ export function matchesExpenseStat(expense: Expense, filter: ExpenseStatFilter, 
     case "pendentes":
       return open;
     case "pagas-mes":
-      return expense.status === "paid" && expense.dateMaturity.startsWith(today.slice(0, 7));
+      return expense.status === "paid" && (expense.datePayment ?? expense.dateMaturity).startsWith(today.slice(0, 7));
   }
 }
 
@@ -77,6 +89,6 @@ export function expenseStats(expenses: readonly Expense[], today: string): Expen
     pendingCount: pick("pendentes").length,
     toPayAmount: total(pick("pendentes")),
     paidMonthCount: pick("pagas-mes").length,
-    paidMonthAmount: total(pick("pagas-mes")),
+    paidMonthAmount: pick("pagas-mes").reduce((sum, expense) => sum + (expense.amountPaid ?? expense.totalAmount), 0),
   };
 }

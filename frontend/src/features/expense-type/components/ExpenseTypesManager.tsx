@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, ListChecks, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { ExpenseTypeFormDialog } from "@/features/expense-type/components/ExpenseTypeFormDialog";
 import { expenseTypeService } from "@/features/expense-type/services/expenseTypeService";
 import type { ExpenseType } from "@/features/expense-type/types/expenseTypeTypes";
 
@@ -25,35 +25,30 @@ interface ExpenseTypesManagerProps {
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; expenseType: ExpenseType };
-
 export function ExpenseTypesManager({ expenseTypes, canCreate, canUpdate, canDelete, search }: ExpenseTypesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(expenseTypes);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [expenseTypeToDelete, setExpenseTypeToDelete] = useState<ExpenseType | null>(null);
   const [actionsExpenseType, setActionsExpenseType] = useState<ExpenseType | null>(null);
 
+  const editHref = (expenseType: ExpenseType) => `/app/tipos-despesa/${expenseType.id}/editar`;
+
   const drawerOptions = actionsExpenseType
     ? [
-        ...(canUpdate ? [{ label: "Editar tipo", icon: Pencil, onSelect: () => open({ kind: "edit", expenseType: actionsExpenseType }) }] : []),
+        ...(canUpdate ? [{ label: "Editar tipo", icon: Pencil, onSelect: () => router.push(editHref(actionsExpenseType)) }] : []),
         ...(canDelete ? [{ label: "Apagar tipo", icon: Trash2, destructive: true, onSelect: () => setExpenseTypeToDelete(actionsExpenseType) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/tipos-despesa/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -85,8 +80,10 @@ export function ExpenseTypesManager({ expenseTypes, canCreate, canUpdate, canDel
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${expenseType.name}`} onClick={() => open({ kind: "edit", expenseType })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(expenseType)} aria-label={`Editar ${expenseType.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -130,8 +127,6 @@ export function ExpenseTypesManager({ expenseTypes, canCreate, canUpdate, canDel
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsExpenseType?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExpenseType(null)} />
-
-      {dialog && <ExpenseTypeFormDialog key={dialogKey} expenseType={dialog.kind === "edit" ? dialog.expenseType : null} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={expenseTypeToDelete?.name ?? null}

@@ -1,4 +1,4 @@
-import type { Assessment, AssessmentFormValues, FullAssessment, ItemFormValues, Option } from "@/features/assessment/types/assessmentTypes";
+import { MEASUREMENT_UNITS, NO_UNIT, type Assessment, type AssessmentDraft, type AssessmentFormValues, type FullAssessment, type ItemFormValues, type Option } from "@/features/assessment/types/assessmentTypes";
 import { addDaysIso } from "@/lib/dates";
 import { toDecimalInput } from "@/lib/numbers";
 
@@ -10,6 +10,13 @@ export function newItem(): ItemFormValues {
 }
 
 export const emptyAssessmentForm = (): AssessmentFormValues => ({ studentId: "", name: "", startDate: "", endDate: "", observations: "", isActive: true, items: [newItem()] });
+
+export function unitChoices(current: string): { value: string; label: string }[] {
+  const unit = current.trim();
+  const isCustom = unit !== "" && !MEASUREMENT_UNITS.some((option) => option.value === unit);
+
+  return [{ value: NO_UNIT, label: "Sem unidade" }, ...MEASUREMENT_UNITS, ...(isCustom ? [{ value: unit, label: unit }] : [])];
+}
 
 export function optionName(options: readonly Option[], id: number): string {
   return options.find((option) => option.id === id)?.name ?? "-";
@@ -37,6 +44,15 @@ export function assessmentToForm(full: FullAssessment): AssessmentFormValues {
           .map((item) => ({ ...newItem(), id: item.id, measurementTypeId: String(item.measurementTypeId), value: toDecimalInput(item.value), unit: item.unit ?? "", notes: item.notes ?? "" }))
       : [newItem()],
   };
+}
+
+export function draftToForm(draft: AssessmentDraft): AssessmentFormValues {
+  try {
+    const saved = JSON.parse(draft.payload) as AssessmentFormValues;
+    return { ...emptyAssessmentForm(), ...saved, items: saved.items.map((item) => ({ ...item, key: newItem().key })) };
+  } catch {
+    return emptyAssessmentForm();
+  }
 }
 
 export function filterAssessments(assessments: readonly Assessment[], students: readonly Option[], search: string): Assessment[] {

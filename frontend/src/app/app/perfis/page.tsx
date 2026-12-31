@@ -5,7 +5,7 @@ import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { RolesManager } from "@/features/role/components/RolesManager";
-import { getPermissions, getRoles } from "@/features/role/server/roleServer";
+import { getRoles } from "@/features/role/server/roleServer";
 import { can } from "@/lib/auth/permissions";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
@@ -18,13 +18,12 @@ async function RolesContent({ searchParams }: { searchParams: Promise<RawSearchP
 
   if (!can(granted, "roles.view")) redirect("/app");
 
-  const [roles, permissions] = await Promise.all([getRoles({ search }), getPermissions()]);
+  const roles = await getRoles({ search });
 
   return (
     <>
       <RolesManager
         roles={roles}
-        permissions={permissions}
         canCreate={can(granted, "roles.create")}
         canUpdate={can(granted, "roles.update")}
         canDelete={can(granted, "roles.delete")}

@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -12,48 +13,41 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
-import { RoleFormDialog } from "@/features/role/components/RoleFormDialog";
 import { roleService } from "@/features/role/services/roleService";
-import type { Permission, Role } from "@/features/role/types/roleTypes";
+import type { Role } from "@/features/role/types/roleTypes";
 
 interface RolesManagerProps {
   roles: Role[];
-  permissions: Permission[];
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   search?: ReactNode;
 }
 
-type DialogState = { kind: "create" } | { kind: "edit"; role: Role };
-
-export function RolesManager({ roles, permissions, canCreate, canUpdate, canDelete, search }: RolesManagerProps) {
+export function RolesManager({ roles, canCreate, canUpdate, canDelete, search }: RolesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(roles);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [dialogKey, setDialogKey] = useState(0);
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
   const [actionsRole, setActionsRole] = useState<Role | null>(null);
 
+  const editHref = (role: Role) => `/app/perfis/${role.id}/editar`;
+
   const drawerOptions = actionsRole
     ? [
-        ...(canUpdate ? [{ label: "Editar perfil", icon: Pencil, onSelect: () => open({ kind: "edit", role: actionsRole }) }] : []),
+        ...(canUpdate ? [{ label: "Editar perfil", icon: Pencil, onSelect: () => router.push(editHref(actionsRole)) }] : []),
         ...(canDelete ? [{ label: "Apagar perfil", icon: Trash2, destructive: true, onSelect: () => setRoleToDelete(actionsRole) }] : []),
       ]
     : [];
-
-  function open(state: DialogState): void {
-    setDialogKey((current) => current + 1);
-    setDialog(state);
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
-            <Plus className="size-4" /> Incluir
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
+            <Link href="/app/perfis/novo">
+              <Plus className="size-4" /> Incluir
+            </Link>
           </Button>
         )}
       </div>
@@ -83,8 +77,10 @@ export function RolesManager({ roles, permissions, canCreate, canUpdate, canDele
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${role.name}`} onClick={() => open({ kind: "edit", role })}>
-                        <Pencil />
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={editHref(role)} aria-label={`Editar ${role.name}`}>
+                          <Pencil />
+                        </Link>
                       </Button>
                     )}
                     {canDelete && (
@@ -128,8 +124,6 @@ export function RolesManager({ roles, permissions, canCreate, canUpdate, canDele
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsRole?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsRole(null)} />
-
-      {dialog && <RoleFormDialog key={dialogKey} role={dialog.kind === "edit" ? dialog.role : null} permissions={permissions} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
 
       <DeleteDialog
         name={roleToDelete?.name ?? null}

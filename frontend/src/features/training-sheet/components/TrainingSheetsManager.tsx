@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
+import { StudentLink } from "@/features/student/components/StudentLink";
 import { trainingSheetService } from "@/features/training-sheet/services/trainingSheetService";
 import type { SheetDraft, TrainingSheet, TrainingSheetOptions } from "@/features/training-sheet/types/trainingSheetTypes";
 import { formatIsoDate, optionName } from "@/features/training-sheet/utils/trainingSheetDisplay";
@@ -85,7 +86,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{draft.name || "Sem nome"}</p>
                 <p className="text-xs text-muted-foreground">
-                  {draft.studentId ? optionName(lookups.students, draft.studentId) : "Sem aluno"} · salvo em {new Date(draft.updatedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                  {draft.studentId ? <StudentLink students={lookups.students} studentId={draft.studentId} /> : "Sem aluno"} · salvo em {new Date(draft.updatedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
                 </p>
               </div>
               <div className="flex gap-1">
@@ -121,7 +122,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
           <TableBody>
             {visible.map((sheet) => (
               <TableRow key={sheet.id}>
-                {!defaultStudentId && <TableCell className="font-medium">{optionName(lookups.students, sheet.studentId)}</TableCell>}
+                {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={sheet.studentId} /></TableCell>}
                 <TableCell className="max-w-xs truncate">
                   <Link href={viewHref(sheet)} className="text-brand hover:underline">
                     {sheet.name}
@@ -167,7 +168,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
               <Card key={sheet.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 truncate font-semibold">{optionName(lookups.students, sheet.studentId)}</p>
+                    <p className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, sheet.studentId) : <StudentLink students={lookups.students} studentId={sheet.studentId} />}</p>
                     <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da ficha ${sheet.id}`} onClick={() => setActionsSheet(sheet)}>
                       <EllipsisVertical />
                     </Button>

@@ -67,6 +67,12 @@ public class Expense implements TenantRoot {
 	@Column(nullable = false, precision = 10, scale = 2)
 	private BigDecimal totalAmount;
 
+	@Column(nullable = true)
+	private LocalDate datePayment;
+
+	@Column(nullable = true, precision = 10, scale = 2)
+	private BigDecimal amountPaid;
+
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "expense_type_id", nullable = false)
 	@OnDelete(action = OnDeleteAction.RESTRICT)

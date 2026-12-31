@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { FreshOnVisit } from "@/components/FreshOnVisit";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { TemplateEditor } from "@/features/training-sheet/components/TemplateEditor";
@@ -13,7 +14,11 @@ async function NewTemplate() {
   const { permissions } = await getPanelContext();
   if (!can(permissions, "training-sheets.create")) redirect("/app/modelos-ficha");
 
-  return <TemplateEditor template={null} options={await getTrainingSheetOptions()} />;
+  return (
+    <FreshOnVisit>
+      <TemplateEditor template={null} options={await getTrainingSheetOptions()} />
+    </FreshOnVisit>
+  );
 }
 
 export default function NewTemplatePage() {
