@@ -28,6 +28,7 @@ export function monthlyFeeToForm(fee: MonthlyFee): MonthlyFeeFormValues {
     paymentTypeId: String(fee.paymentTypeId),
     startDate: fee.startDate,
     endDate: fee.endDate,
+    dueDate: fee.dueDate,
     fullPayment: decimal(fee.fullPayment),
     discountPayment: decimal(fee.discountPayment),
     datePayment: fee.datePayment ?? "",
@@ -66,7 +67,7 @@ export function matchesFeeStat(fee: MonthlyFee, filter: FeeStatFilter, today: st
     case "atrasadas":
       return open && fee.overdue;
     case "vencendo":
-      return open && !fee.overdue && fee.endDate >= today && fee.endDate <= addDaysIso(today, 7);
+      return open && !fee.overdue && fee.dueDate >= today && fee.dueDate <= addDaysIso(today, 7);
     case "pendentes":
       return open;
     case "pagas-mes":

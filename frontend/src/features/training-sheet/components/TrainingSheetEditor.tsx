@@ -97,11 +97,11 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
 
     setIsSaving(true);
     try {
-      if (full) await trainingSheetService.update(full.sheet.id, toSheetPayload(values), toDivisionPayloads(values), full);
+      if (full) await trainingSheetService.update(full.sheet.id, toSheetPayload(values), toDivisionPayloads(values));
       else await trainingSheetService.store(toSheetPayload(values), toDivisionPayloads(values));
 
       await saving.current.catch(() => undefined);
-      if (draftId.current !== null) await trainingSheetService.removeDraft(draftId.current);
+      if (draftId.current !== null) await trainingSheetService.removeDraft(draftId.current).catch(() => undefined);
       toast.success(isEdit ? "Ficha atualizada." : "Ficha criada.");
       router.push(backHref);
       router.refresh();

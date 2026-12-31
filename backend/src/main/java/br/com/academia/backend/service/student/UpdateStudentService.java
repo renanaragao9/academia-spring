@@ -1,5 +1,8 @@
 package br.com.academia.backend.service.student;
 
+import java.util.Objects;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import br.com.academia.backend.dto.requests.StudentRequest;
 import br.com.academia.backend.dto.resources.StudentResponse;
 import br.com.academia.backend.entity.Company;
@@ -46,8 +49,8 @@ public class UpdateStudentService {
 		Company company = studentRequest.companyId() == null ? null : showCompanyService.find(studentRequest.companyId());
 		User responsible = studentRequest.responsibleId() == null ? null : showUserService.find(studentRequest.responsibleId());
 
+		ensureUniqueCode(studentRepository, studentRequest.code(), student.getCompany() == null ? null : student.getCompany().getId(), id);
 		fill(student, studentRequest, company, responsible);
-
 		if (studentRequest.password() != null && !studentRequest.password().isBlank()) {
 			student.setPassword(passwordEncoder.encode(studentRequest.password()));
 		}
@@ -55,14 +58,27 @@ public class UpdateStudentService {
 		return StudentResponse.from(studentRepository.saveAndFlush(student));
 	}
 
+	static void ensureUniqueCode(StudentRepository studentRepository, String code, Long companyId, Long ignoreId) {
+		boolean taken = studentRepository.findByCodeIgnoreCase(code).stream()
+				.anyMatch(other -> !other.getId().equals(ignoreId)
+						&& Objects.equals(other.getCompany() == null ? null : other.getCompany().getId(), companyId));
+		if (taken) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um aluno com esse código.");
+		}
+	}
+
 	static void fill(Student student, StudentRequest studentRequest, Company company, User responsible) {
 		student.setName(studentRequest.name());
 		student.setCode(studentRequest.code());
 		student.setEmail(studentRequest.email());
 		student.setPhone(studentRequest.phone());
-		student.setImagePath(studentRequest.imagePath());
+		if (studentRequest.imagePath() != null) {
+			student.setImagePath(studentRequest.imagePath());
+		}
 		student.setGender(studentRequest.gender());
-		student.setColor(studentRequest.color());
+		if (studentRequest.color() != null) {
+			student.setColor(studentRequest.color());
+		}
 
 		if (studentRequest.status() != null) {
 			student.setStatus(studentRequest.status());
@@ -77,7 +93,9 @@ public class UpdateStudentService {
 			student.setActive(studentRequest.isActive());
 		}
 
-		student.setResponsible(responsible);
+		if (responsible != null) {
+			student.setResponsible(responsible);
+		}
 		if (company != null) {
 			student.setCompany(company);
 		}

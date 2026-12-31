@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface AssessmentItemRepository extends JpaRepository<AssessmentItem, Long> {
 
 	List<AssessmentItem> findByAssessmentId(Long assessmentId);
+
+	boolean existsByMeasurementTypeId(Long measurementTypeId);
 }

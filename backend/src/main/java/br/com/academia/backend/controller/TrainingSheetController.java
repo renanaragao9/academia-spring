@@ -1,5 +1,6 @@
 package br.com.academia.backend.controller;
 
+import br.com.academia.backend.service.trainingsheet.UpdateFullTrainingSheetService;
 import java.net.URI;
 import java.util.List;
 
@@ -35,18 +36,13 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class TrainingSheetController {
 
 	private final IndexTrainingSheetService indexTrainingSheetService;
-
 	private final ShowTrainingSheetService showTrainingSheetService;
-
 	private final StoreTrainingSheetService storeTrainingSheetService;
-
 	private final UpdateTrainingSheetService updateTrainingSheetService;
-
 	private final DeleteTrainingSheetService deleteTrainingSheetService;
-
 	private final ShowFullTrainingSheetService showFullTrainingSheetService;
-
 	private final StoreFullTrainingSheetService storeFullTrainingSheetService;
+	private final UpdateFullTrainingSheetService updateFullTrainingSheetService;
 
 	public TrainingSheetController(
 			IndexTrainingSheetService indexTrainingSheetService,
@@ -55,16 +51,18 @@ public class TrainingSheetController {
 			UpdateTrainingSheetService updateTrainingSheetService,
 			DeleteTrainingSheetService deleteTrainingSheetService,
 			ShowFullTrainingSheetService showFullTrainingSheetService,
-			StoreFullTrainingSheetService storeFullTrainingSheetService
-		) {
-			this.indexTrainingSheetService = indexTrainingSheetService;
-			this.showTrainingSheetService = showTrainingSheetService;
-			this.storeTrainingSheetService = storeTrainingSheetService;
-			this.updateTrainingSheetService = updateTrainingSheetService;
-			this.deleteTrainingSheetService = deleteTrainingSheetService;
-			this.showFullTrainingSheetService = showFullTrainingSheetService;
-			this.storeFullTrainingSheetService = storeFullTrainingSheetService;
-		}
+			StoreFullTrainingSheetService storeFullTrainingSheetService,
+			UpdateFullTrainingSheetService updateFullTrainingSheetService
+	) {
+		this.indexTrainingSheetService = indexTrainingSheetService;
+		this.showTrainingSheetService = showTrainingSheetService;
+		this.storeTrainingSheetService = storeTrainingSheetService;
+		this.updateTrainingSheetService = updateTrainingSheetService;
+		this.deleteTrainingSheetService = deleteTrainingSheetService;
+		this.showFullTrainingSheetService = showFullTrainingSheetService;
+		this.storeFullTrainingSheetService = storeFullTrainingSheetService;
+		this.updateFullTrainingSheetService = updateFullTrainingSheetService;
+	}
 
 	@GetMapping
 	public List<TrainingSheetResponse> index(@RequestParam(required = false) Long studentId) {
@@ -120,6 +118,15 @@ public class TrainingSheetController {
 		TrainingSheetRequest trainingSheetRequest
 	) {
 		return updateTrainingSheetService.run(id, trainingSheetRequest);
+	}
+
+	@PutMapping("/{id}/full")
+	public FullTrainingSheetResponse updateFull(
+		@PathVariable Long id,
+		@Valid @RequestBody
+		FullTrainingSheetRequest fullTrainingSheetRequest
+	) {
+		return updateFullTrainingSheetService.run(id, fullTrainingSheetRequest);
 	}
 
 	@DeleteMapping("/{id}")

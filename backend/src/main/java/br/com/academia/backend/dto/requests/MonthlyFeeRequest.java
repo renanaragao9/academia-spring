@@ -19,6 +19,7 @@ public record MonthlyFeeRequest(
 	@NotNull Long studentId,
 	@NotNull Long paymentTypeId,
 	@NotNull Long planTypeId,
-	Long companyId
+	Long companyId,
+	LocalDate dueDate
 ) {
 }

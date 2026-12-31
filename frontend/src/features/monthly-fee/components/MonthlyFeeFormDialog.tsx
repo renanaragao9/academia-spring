@@ -31,7 +31,10 @@ export function MonthlyFeeFormDialog({ fee, options, defaultStudentId, onOpenCha
   const isEdit = fee !== null;
 
   function set<Key extends keyof MonthlyFeeFormValues>(key: Key, value: MonthlyFeeFormValues[Key]): void {
-    setValues((current) => ({ ...current, [key]: value }));
+    setValues((current) => {
+      const next = { ...current, [key]: value };
+      return key === "status" && value !== "paid" ? { ...next, datePayment: "", amountPaid: "" } : next;
+    });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -68,7 +71,7 @@ export function MonthlyFeeFormDialog({ fee, options, defaultStudentId, onOpenCha
       wide
       onOpenChange={onOpenChange}
       title={isEdit ? "Editar mensalidade" : "Incluir mensalidade"}
-      description="Se o fim e o valor ficarem vazios, saem do plano escolhido."
+      description="Se o fim e o valor ficarem vazios, saem do plano escolhido. Sem vencimento, vale o início."
       submitLabel="Salvar"
       isSaving={isSaving}
       formError={formError}
@@ -83,6 +86,7 @@ export function MonthlyFeeFormDialog({ fee, options, defaultStudentId, onOpenCha
         <DateField id="fee-start" label="Início" required value={values.startDate} onChange={(value) => set("startDate", value)} error={errors.startDate} disabled={isSaving} />
         <DateField id="fee-end" label="Fim" value={values.endDate} onChange={(value) => set("endDate", value)} error={errors.endDate} disabled={isSaving} />
       </div>
+      <DateField id="fee-due" label="Vencimento" value={values.dueDate} onChange={(value) => set("dueDate", value)} error={errors.dueDate} disabled={isSaving} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField id="fee-full" label="Valor (R$)" placeholder="Do plano, se vazio" value={values.fullPayment} onChange={(value) => set("fullPayment", value)} error={errors.fullPayment} disabled={isSaving} />
         <TextField id="fee-discount" label="Desconto (R$)" placeholder="Ex.: 20,00" value={values.discountPayment} onChange={(value) => set("discountPayment", value)} error={errors.discountPayment} disabled={isSaving} />

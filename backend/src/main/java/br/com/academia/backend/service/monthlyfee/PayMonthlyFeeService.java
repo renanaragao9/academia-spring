@@ -1,6 +1,5 @@
 package br.com.academia.backend.service.monthlyfee;
 
-import java.time.LocalDate;
 
 import br.com.academia.backend.dto.requests.PayMonthlyFeeRequest;
 import br.com.academia.backend.dto.resources.MonthlyFeeResponse;
@@ -28,16 +27,14 @@ public class PayMonthlyFeeService {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Mensalidade já está paga.");
 		}
 
-		LocalDate datePayment = payMonthlyFeeRequest == null || payMonthlyFeeRequest.datePayment() == null
-				? LocalDate.now()
-				: payMonthlyFeeRequest.datePayment();
+		if ("canceled".equals(monthlyFee.getStatus())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Mensalidade cancelada não pode ser paga.");
+		}
 
-		monthlyFee.setDatePayment(datePayment);
-		monthlyFee.setAmountPaid(payMonthlyFeeRequest == null || payMonthlyFeeRequest.amountPaid() == null
-				? UpdateMonthlyFeeService.netAmount(monthlyFee)
-				: payMonthlyFeeRequest.amountPaid());
-
-		monthlyFee.setStatus("paid");
+		UpdateMonthlyFeeService.registerPayment(
+				monthlyFee,
+				payMonthlyFeeRequest == null ? null : payMonthlyFeeRequest.datePayment(),
+				payMonthlyFeeRequest == null ? null : payMonthlyFeeRequest.amountPaid());
 
 		return MonthlyFeeResponse.from(monthlyFee);
 	}

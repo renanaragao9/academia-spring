@@ -71,6 +71,9 @@ public class MonthlyFee implements TenantRoot {
 	@Column(nullable = false)
 	private LocalDate endDate;
 
+	@Column(nullable = false)
+	private LocalDate dueDate;
+
 	@Column(nullable = false, precision = 8, scale = 2)
 	private BigDecimal fullPayment;
 

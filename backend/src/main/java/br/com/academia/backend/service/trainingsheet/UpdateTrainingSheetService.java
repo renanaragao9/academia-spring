@@ -1,5 +1,7 @@
 package br.com.academia.backend.service.trainingsheet;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import br.com.academia.backend.dto.requests.TrainingSheetRequest;
 import br.com.academia.backend.dto.resources.TrainingSheetResponse;
 import br.com.academia.backend.entity.Company;
@@ -60,6 +62,10 @@ public class UpdateTrainingSheetService {
 		Student student,
 		User updatedBy
 	) {
+		if (trainingSheetRequest.startDate() != null && trainingSheetRequest.endDate() != null
+				&& trainingSheetRequest.endDate().isBefore(trainingSheetRequest.startDate())) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O fim da ficha não pode ser antes do início.");
+		}
 		trainingSheet.setName(trainingSheetRequest.name());
 		trainingSheet.setStartDate(trainingSheetRequest.startDate());
 		trainingSheet.setEndDate(trainingSheetRequest.endDate());

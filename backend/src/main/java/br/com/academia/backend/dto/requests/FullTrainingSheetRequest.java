@@ -22,6 +22,7 @@ public record FullTrainingSheetRequest(
 ) {
 
 	public record Division(
+		Long id,
 		@PositiveOrZero Short order,
 		@NotNull Long trainingDivisionId,
 		@Valid List<Exercise> exercises
@@ -29,6 +30,7 @@ public record FullTrainingSheetRequest(
 	}
 
 	public record Exercise(
+		Long id,
 		String repetitions,
 		String observation,
 		@PositiveOrZero @Digits(integer = 4, fraction = 2) BigDecimal load,

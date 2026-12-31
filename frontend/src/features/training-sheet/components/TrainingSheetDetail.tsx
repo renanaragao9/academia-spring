@@ -124,10 +124,10 @@ export function TrainingSheetDetail({ sheet, studentName, detail, status, backHr
                 <TableRow>
                   <TableHead className="w-10 px-4">#</TableHead>
                   <TableHead>Exercício</TableHead>
-                  <TableHead>Séries</TableHead>
-                  <TableHead>Repetições</TableHead>
-                  <TableHead>Carga</TableHead>
-                  <TableHead className="pr-4">Descanso</TableHead>
+                  <TableHead className="text-center">Séries</TableHead>
+                  <TableHead className="text-center">Repetições</TableHead>
+                  <TableHead className="text-center">Carga</TableHead>
+                  <TableHead className="pr-4 text-center">Descanso</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -147,10 +147,10 @@ export function TrainingSheetDetail({ sheet, studentName, detail, status, backHr
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{series(exercise.series)}</TableCell>
-                    <TableCell>{exercise.repetitions || "-"}</TableCell>
-                    <TableCell>{load(exercise.load)}</TableCell>
-                    <TableCell className="pr-4">{rest(exercise.restSeconds)}</TableCell>
+                    <TableCell className="text-center">{series(exercise.series)}</TableCell>
+                    <TableCell className="text-center">{exercise.repetitions || "-"}</TableCell>
+                    <TableCell className="text-center">{load(exercise.load)}</TableCell>
+                    <TableCell className="pr-4 text-center">{rest(exercise.restSeconds)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

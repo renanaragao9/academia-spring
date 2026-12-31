@@ -69,7 +69,9 @@ public class SecurityConfig {
 
 		String[] segments = context.getRequest().getRequestURI().split("/");
 		String resource = segments.length > 2 ? segments[2] : "";
-		String action = Resources.action(HttpMethod.valueOf(context.getRequest().getMethod()));
+		String action = context.getRequest().getRequestURI().endsWith("/pay")
+				? "update"
+				: Resources.action(HttpMethod.valueOf(context.getRequest().getMethod()));
 
 		return new AuthorizationDecision(Resources.ALL.contains(resource) && user.permissions().contains(Resources.code(resource, action)));
 	}

@@ -1,5 +1,9 @@
 package br.com.academia.backend.service.user;
 
+import br.com.academia.backend.security.CurrentUser;
+import java.util.Objects;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import br.com.academia.backend.security.PermissionGuard;
 import br.com.academia.backend.dto.requests.UserRequest;
 import br.com.academia.backend.dto.resources.UserResponse;
@@ -48,6 +52,12 @@ public class UpdateUserService {
 		Company company = userRequest.companyId() == null ? null : showCompanyService.find(userRequest.companyId());
 		Role role = userRequest.roleId() == null ? null : showRoleService.find(userRequest.roleId());
 		PermissionGuard.ensureCanManage(role);
+		if (CurrentUser.get().map(actor -> actor.id().equals(user.getId())).orElse(false)) {
+			Long currentRole = user.getRole() == null ? null : user.getRole().getId();
+			if ("inactive".equals(userRequest.status()) || !Objects.equals(currentRole, userRequest.roleId())) {
+				throw new ResponseStatusException(HttpStatus.CONFLICT, "Você não pode desativar o próprio usuário nem trocar o próprio perfil.");
+			}
+		}
 
 		fill(user, userRequest, company, role);
 
@@ -62,9 +72,13 @@ public class UpdateUserService {
 		user.setName(userRequest.name());
 		user.setEmail(userRequest.email());
 		user.setPhone(userRequest.phone());
-		user.setStatus(userRequest.status());
-		user.setImagePath(userRequest.imagePath());
-		if (br.com.academia.backend.security.CurrentUser.isSuperAdmin()) {
+		if (userRequest.status() != null) {
+			user.setStatus(userRequest.status());
+		}
+		if (userRequest.imagePath() != null) {
+			user.setImagePath(userRequest.imagePath());
+		}
+		if (CurrentUser.isSuperAdmin() && userRequest.isSuperAdmin() != null) {
 			user.setSuperAdmin(Boolean.TRUE.equals(userRequest.isSuperAdmin()));
 		}
 

@@ -1,5 +1,7 @@
 package br.com.academia.backend.service.student;
 
+import br.com.academia.backend.security.AuthenticatedUser;
+import br.com.academia.backend.security.CurrentUser;
 import br.com.academia.backend.dto.requests.StudentRequest;
 import br.com.academia.backend.dto.resources.StudentResponse;
 import br.com.academia.backend.entity.Company;
@@ -47,6 +49,8 @@ public class StoreStudentService {
 		Company company = studentRequest.companyId() == null ? null : showCompanyService.find(studentRequest.companyId());
 		User responsible = studentRequest.responsibleId() == null ? null : showUserService.find(studentRequest.responsibleId());
 
+		Long companyId = company != null ? company.getId() : CurrentUser.get().map(AuthenticatedUser::companyId).orElse(null);
+		UpdateStudentService.ensureUniqueCode(studentRepository, studentRequest.code(), companyId, null);
 		Student student = new Student();
 		UpdateStudentService.fill(student, studentRequest, company, responsible);
 		student.setPassword(passwordEncoder.encode(studentRequest.password()));

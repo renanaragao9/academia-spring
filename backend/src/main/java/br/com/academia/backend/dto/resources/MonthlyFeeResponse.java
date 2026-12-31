@@ -24,7 +24,8 @@ public record MonthlyFeeResponse(
 	Long userId,
 	Long companyId,
 	LocalDateTime createdAt,
-	LocalDateTime updatedAt
+	LocalDateTime updatedAt,
+	LocalDate dueDate
 ) {
 
 	public static MonthlyFeeResponse from(MonthlyFee monthlyFee) {
@@ -32,7 +33,7 @@ public record MonthlyFeeResponse(
 				monthlyFee.getId(),
 				monthlyFee.getUuid(),
 				monthlyFee.getStatus(),
-				"pending".equals(monthlyFee.getStatus()) && monthlyFee.getEndDate().isBefore(LocalDate.now()),
+				"pending".equals(monthlyFee.getStatus()) && monthlyFee.getDueDate().isBefore(LocalDate.now()),
 				monthlyFee.getDatePayment(),
 				monthlyFee.getStartDate(),
 				monthlyFee.getEndDate(),
@@ -45,6 +46,7 @@ public record MonthlyFeeResponse(
 				monthlyFee.getUser() == null ? null : monthlyFee.getUser().getId(),
 				monthlyFee.getCompany() == null ? null : monthlyFee.getCompany().getId(),
 				monthlyFee.getCreatedAt(),
-				monthlyFee.getUpdatedAt());
+				monthlyFee.getUpdatedAt(),
+				monthlyFee.getDueDate());
 	}
 }

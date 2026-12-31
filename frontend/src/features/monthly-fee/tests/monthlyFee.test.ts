@@ -5,7 +5,7 @@ import { filterMonthlyFees, formatIsoDate, monthlyFeeStats, monthlyFeeToForm, st
 import { toMonthlyFeePayload, validateMonthlyFee } from "@/features/monthly-fee/validators/monthlyFeeValidators";
 
 const valid = { ...EMPTY_MONTHLY_FEE_FORM, studentId: "1", planTypeId: "2", paymentTypeId: "3", startDate: "2026-12-01" };
-const fee: MonthlyFee = { id: 1, status: "pending", overdue: false, datePayment: null, startDate: "2026-12-01", endDate: "2026-12-31", fullPayment: 120, discountPayment: 20, amountPaid: null, studentId: 1, paymentTypeId: 3, planTypeId: 2 };
+const fee: MonthlyFee = { id: 1, status: "pending", overdue: false, datePayment: null, startDate: "2026-12-01", endDate: "2026-12-31", dueDate: "2026-12-01", fullPayment: 120, discountPayment: 20, amountPaid: null, studentId: 1, paymentTypeId: 3, planTypeId: 2 };
 
 describe("validateMonthlyFee", () => {
   it("aceita só os obrigatórios", () => {
@@ -31,6 +31,10 @@ describe("toMonthlyFeePayload", () => {
   it("com data de pagamento e situação pendente, marca como paga", () => {
     expect(toMonthlyFeePayload({ ...valid, datePayment: "2026-12-10" }).status).toBe("paid");
     expect(toMonthlyFeePayload({ ...valid, datePayment: "2026-12-10", status: "canceled" }).status).toBe("canceled");
+  });
+
+  it("recusa desconto maior que o valor", () => {
+    expect(validateMonthlyFee({ ...valid, fullPayment: "50", discountPayment: "80" }).discountPayment).toBeDefined();
   });
 
   it("converte valores", () => {
@@ -61,9 +65,9 @@ describe("monthlyFeeDisplay", () => {
 describe("monthlyFeeStats", () => {
   it("agrupa atrasadas, a vencer, pendentes e recebidas do mês", () => {
     const fees: MonthlyFee[] = [
-      { ...fee, id: 1, overdue: true, endDate: "2026-12-01" },
-      { ...fee, id: 2, endDate: "2026-12-15" },
-      { ...fee, id: 3, endDate: "2027-02-01" },
+      { ...fee, id: 1, overdue: true, endDate: "2026-12-01", dueDate: "2026-12-01" },
+      { ...fee, id: 2, dueDate: "2026-12-15" },
+      { ...fee, id: 3, dueDate: "2027-02-01" },
       { ...fee, id: 4, status: "paid", datePayment: "2026-12-05", amountPaid: 100 },
       { ...fee, id: 5, status: "paid", datePayment: "2026-11-05", amountPaid: 100 },
       { ...fee, id: 6, status: "canceled" },

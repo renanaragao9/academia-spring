@@ -6,10 +6,6 @@ const withoutId = ({ id, ...rest }: ExercisePayload) => {
   return rest;
 };
 
-interface Created {
-  id: number;
-}
-
 const draftBody = (values: TrainingSheetFormValues) => ({ name: values.name.trim() || null, studentId: values.studentId ? Number(values.studentId) : null, payload: JSON.stringify(values) });
 
 export const trainingSheetService = {
@@ -26,34 +22,8 @@ export const trainingSheetService = {
       json: { ...header, divisions: divisions.map((division) => ({ order: division.order, trainingDivisionId: division.trainingDivisionId, exercises: division.exercises.map(withoutId) })) },
     }),
 
-  async update(id: number, header: SheetPayload, divisions: DivisionPayload[], previous: FullTrainingSheet): Promise<void> {
-    await api(`training-sheets/${id}`, { method: "PUT", json: header });
-
-    const keptDivisionIds = divisions.flatMap((division) => (division.id === null ? [] : [division.id]));
-    for (const removed of previous.divisions.filter((division) => !keptDivisionIds.includes(division.id))) {
-      for (const exercise of removed.exercises) await api(`training-exercises/${exercise.id}`, { method: "DELETE" });
-      await api(`training-sheet-divisions/${removed.id}`, { method: "DELETE" });
-    }
-
-    for (const division of divisions) {
-      const body = { order: division.order, trainingDivisionId: division.trainingDivisionId, trainingSheetId: id };
-      let divisionId = division.id;
-      if (divisionId === null) divisionId = (await api<Created>("training-sheet-divisions", { method: "POST", json: body })).id;
-      else await api(`training-sheet-divisions/${divisionId}`, { method: "PUT", json: body });
-
-      const keptExerciseIds = division.exercises.flatMap((exercise) => (exercise.id === null ? [] : [exercise.id]));
-      const previousExercises = previous.divisions.find((item) => item.id === division.id)?.exercises ?? [];
-      for (const removed of previousExercises.filter((exercise) => !keptExerciseIds.includes(exercise.id))) {
-        await api(`training-exercises/${removed.id}`, { method: "DELETE" });
-      }
-
-      for (const exercise of division.exercises) {
-        const exerciseBody = { ...withoutId(exercise), trainingSheetDivisionId: divisionId };
-        if (exercise.id === null) await api("training-exercises", { method: "POST", json: exerciseBody });
-        else await api(`training-exercises/${exercise.id}`, { method: "PUT", json: exerciseBody });
-      }
-    }
-  },
+  update: (id: number, header: SheetPayload, divisions: DivisionPayload[]) =>
+    api<FullTrainingSheet>(`training-sheets/${id}/full`, { method: "PUT", json: { ...header, divisions } }),
 
   remove: (id: number) => api<null>(`training-sheets/${id}`, { method: "DELETE" }),
 };

@@ -5,6 +5,7 @@ export interface MonthlyFee {
   datePayment: string | null;
   startDate: string;
   endDate: string;
+  dueDate: string;
   fullPayment: number;
   discountPayment: number | null;
   amountPaid: number | null;
@@ -24,6 +25,7 @@ export interface MonthlyFeeFormValues {
   paymentTypeId: string;
   startDate: string;
   endDate: string;
+  dueDate: string;
   fullPayment: string;
   discountPayment: string;
   datePayment: string;
@@ -37,6 +39,7 @@ export const EMPTY_MONTHLY_FEE_FORM: MonthlyFeeFormValues = {
   paymentTypeId: "",
   startDate: "",
   endDate: "",
+  dueDate: "",
   fullPayment: "",
   discountPayment: "",
   datePayment: "",
@@ -50,6 +53,7 @@ export interface MonthlyFeePayload {
   paymentTypeId: number;
   startDate: string;
   endDate: string | null;
+  dueDate: string | null;
   fullPayment: number | null;
   discountPayment: number | null;
   datePayment: string | null;

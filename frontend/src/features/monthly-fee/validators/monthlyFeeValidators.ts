@@ -33,6 +33,12 @@ export function validateMonthlyFee(values: MonthlyFeeFormValues): MonthlyFeeForm
   errors.discountPayment = checkAmount(values.discountPayment, invalid);
   errors.amountPaid = checkAmount(values.amountPaid, invalid);
 
+  if (values.dueDate && !isIsoDate(values.dueDate)) errors.dueDate = "Data inválida.";
+
+  const full = optionalNumber(values.fullPayment);
+  const discount = optionalNumber(values.discountPayment);
+  if (!errors.discountPayment && full !== null && discount !== null && discount > full) errors.discountPayment = "O desconto não pode ser maior que o valor.";
+
   return Object.fromEntries(Object.entries(errors).filter(([, message]) => message)) as MonthlyFeeFormErrors;
 }
 
@@ -43,6 +49,7 @@ export function toMonthlyFeePayload(values: MonthlyFeeFormValues): MonthlyFeePay
     paymentTypeId: Number(values.paymentTypeId),
     startDate: values.startDate,
     endDate: values.endDate || null,
+    dueDate: values.dueDate || null,
     fullPayment: optionalNumber(values.fullPayment),
     discountPayment: optionalNumber(values.discountPayment),
     datePayment: values.datePayment || null,

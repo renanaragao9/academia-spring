@@ -9,4 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface MonthlyFeeRepository extends JpaRepository<MonthlyFee, Long> {
 
 	List<MonthlyFee> findByStudentId(Long studentId);
+
+	boolean existsByPlanTypeId(Long planTypeId);
+
+	boolean existsByPaymentTypeId(Long paymentTypeId);
+
+	boolean existsByStudentIdAndStatus(Long studentId, String status);
 }

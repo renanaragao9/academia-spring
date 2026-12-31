@@ -1,5 +1,13 @@
 package br.com.academia.backend.service.auth;
 
+import java.util.List;
+import java.util.Map;
+import br.com.academia.backend.entity.PaymentType;
+import br.com.academia.backend.entity.PlanType;
+import br.com.academia.backend.entity.TrainingDivision;
+import br.com.academia.backend.repository.TrainingDivisionRepository;
+import br.com.academia.backend.repository.PlanTypeRepository;
+import br.com.academia.backend.repository.PaymentTypeRepository;
 import java.text.Normalizer;
 import java.util.HashSet;
 import java.util.UUID;
@@ -24,16 +32,14 @@ import org.springframework.web.server.ResponseStatusException;
 public class RegisterService {
 
 	private final CompanyRepository companyRepository;
-
 	private final UserRepository userRepository;
-
 	private final RoleRepository roleRepository;
-
 	private final PermissionRepository permissionRepository;
-
 	private final PasswordEncoder passwordEncoder;
-
 	private final AuthTokenService authTokenService;
+	private final PaymentTypeRepository paymentTypeRepository;
+	private final PlanTypeRepository planTypeRepository;
+	private final TrainingDivisionRepository trainingDivisionRepository;
 
 	public RegisterService(
 			CompanyRepository companyRepository,
@@ -41,15 +47,21 @@ public class RegisterService {
 			RoleRepository roleRepository,
 			PermissionRepository permissionRepository,
 			PasswordEncoder passwordEncoder,
-			AuthTokenService authTokenService
-		) {
-			this.companyRepository = companyRepository;
-			this.userRepository = userRepository;
-			this.roleRepository = roleRepository;
-			this.permissionRepository = permissionRepository;
-			this.passwordEncoder = passwordEncoder;
-			this.authTokenService = authTokenService;
-		}
+			AuthTokenService authTokenService,
+			PaymentTypeRepository paymentTypeRepository,
+			PlanTypeRepository planTypeRepository,
+			TrainingDivisionRepository trainingDivisionRepository
+	) {
+		this.companyRepository = companyRepository;
+		this.userRepository = userRepository;
+		this.roleRepository = roleRepository;
+		this.permissionRepository = permissionRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.authTokenService = authTokenService;
+		this.paymentTypeRepository = paymentTypeRepository;
+		this.planTypeRepository = planTypeRepository;
+		this.trainingDivisionRepository = trainingDivisionRepository;
+	}
 
 	@Transactional
 	public AuthResponse run(RegisterRequest registerRequest) {
@@ -80,7 +92,33 @@ public class RegisterService {
 		user.setRole(adminRole);
 		userRepository.saveAndFlush(user);
 
+		createDefaults(company);
+
 		return AuthResponse.from(authTokenService.issue(user), user);
+	}
+
+	private void createDefaults(Company company) {
+		for (String name : List.of("Dinheiro", "Pix", "Cartão de crédito", "Cartão de débito")) {
+			PaymentType paymentType = new PaymentType();
+			paymentType.setName(name);
+			paymentType.setCompany(company);
+			paymentTypeRepository.save(paymentType);
+		}
+		Map.of("Mensal", 30, "Trimestral", 90, "Semestral", 180, "Anual", 365).entrySet().stream()
+				.sorted(Map.Entry.comparingByValue())
+				.forEach(plan -> {
+					PlanType planType = new PlanType();
+					planType.setName(plan.getKey());
+					planType.setPeriodDays(plan.getValue().shortValue());
+					planType.setCompany(company);
+					planTypeRepository.save(planType);
+				});
+		for (String name : List.of("Treino A", "Treino B", "Treino C", "Treino D")) {
+			TrainingDivision division = new TrainingDivision();
+			division.setName(name);
+			division.setCompany(company);
+			trainingDivisionRepository.save(division);
+		}
 	}
 
 	private String uniqueSlug(String name) {

@@ -10,4 +10,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface TrainingExerciseRepository extends JpaRepository<TrainingExercise, Long> {
 
 	List<TrainingExercise> findByTrainingSheetDivisionIdIn(Collection<Long> trainingSheetDivisionIds);
+
+	boolean existsByExerciseIdAndTrainingSheetDivisionTrainingSheetDeletedAtIsNull(Long exerciseId);
 }

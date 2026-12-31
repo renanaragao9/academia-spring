@@ -60,6 +60,7 @@ public class StoreMonthlyFeeService {
 		MonthlyFee monthlyFee = new MonthlyFee();
 		UpdateMonthlyFeeService.fill(monthlyFee, monthlyFeeRequest, company, student, paymentType, planType, user);
 
+		UpdateMonthlyFeeService.ensureNoOverlap(monthlyFeeRepository, monthlyFee);
 		return MonthlyFeeResponse.from(monthlyFeeRepository.saveAndFlush(monthlyFee));
 	}
 }
