@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Cake, CalendarDays, ChartNoAxesColumn, Check, CircleCheck, Dumbbell, MapPin, Package, TriangleAlert, type LucideIcon } from "lucide-react";
+import { ArrowRight, BadgeCheck, Cake, CalendarDays, ChartNoAxesColumn, Check, CircleCheck, Dumbbell, MapPin, Package, TriangleAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 import { useAppStudent } from "@/features/AppStudent/components/AppStudentProvider";
@@ -91,7 +91,8 @@ export function HomeScreen() {
       </section>
 
       <Shortcut href="/aluno/evolucao" icon={ChartNoAxesColumn} title="Evolução" description="Presenças e medidas" />
-      <Shortcut href={plan ? "/aluno/perfil" : "/aluno/planos"} icon={Package} title={plan ? "Meu plano" : "Planos"} description={plan ? `${plan.name} · ${planProgress(plan, today).label}` : "Veja as opções da academia"} />
+      {plan && <Shortcut href="/aluno/perfil" icon={BadgeCheck} title="Meu plano" description={`${plan.name} · ${planProgress(plan, today).label}`} />}
+      <Shortcut href="/aluno/planos" icon={Package} title="Planos" description="Veja as opções da academia" />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartNoAxesColumn, Dumbbell, House, Package, UserRound } from "lucide-react";
+import { ChartNoAxesColumn, Dumbbell, House, MessagesSquare, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,7 +10,7 @@ const ITEMS = [
   { href: "/aluno", label: "Início", icon: House },
   { href: "/aluno/treino", label: "Treino", icon: Dumbbell },
   { href: "/aluno/evolucao", label: "Evolução", icon: ChartNoAxesColumn },
-  { href: "/aluno/planos", label: "Planos", icon: Package },
+  { href: "/aluno/comunidade", label: "Comunidade", icon: MessagesSquare },
   { href: "/aluno/perfil", label: "Perfil", icon: UserRound },
 ];
 

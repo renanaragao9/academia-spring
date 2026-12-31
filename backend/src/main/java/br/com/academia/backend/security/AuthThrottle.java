@@ -26,6 +26,11 @@ public class AuthThrottle {
 	static final int TABLET_PER_DEVICE = 30;
 
 	static final int REGISTER_PER_IP = 5;
+
+	static final int POSTS_PER_STUDENT = 10;
+
+	static final int COMMENTS_PER_STUDENT = 60;
+
 	private static final Duration LOGIN_WINDOW = Duration.ofMinutes(15);
 	private static final Duration REGISTER_WINDOW = Duration.ofHours(1);
 	private static final int PURGE_SIZE = 10_000;
@@ -88,6 +93,14 @@ public class AuthThrottle {
 
 	public void register(HttpServletRequest request) {
 		acquire("register-ip:" + clientIp(request), REGISTER_PER_IP, REGISTER_WINDOW);
+	}
+
+	public void publish(Long studentId) {
+		acquire("community-post:" + studentId, POSTS_PER_STUDENT, REGISTER_WINDOW);
+	}
+
+	public void comment(Long studentId) {
+		acquire("community-comment:" + studentId, COMMENTS_PER_STUDENT, REGISTER_WINDOW);
 	}
 
 	private void acquire(String key, int max, Duration duration) {

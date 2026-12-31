@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppStudentHeader } from "@/features/AppStudent/components/AppStudentHeader";
+import { AppStudentMain } from "@/features/AppStudent/components/AppStudentMain";
 import { AppStudentNav } from "@/features/AppStudent/components/AppStudentNav";
 import { AppStudentProvider } from "@/features/AppStudent/components/AppStudentProvider";
 import { getAppStudent } from "@/features/AppStudent/server/appStudentServer";
@@ -22,7 +23,7 @@ async function AppStudentFrame({ children }: { children: ReactNode }) {
     <AppStudentProvider data={data} today={brazilTodayIso(new Date())}>
       {css && <BrandStyle css={css} />}
       <AppStudentHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))]">{children}</main>
+      <AppStudentMain>{children}</AppStudentMain>
       <AppStudentNav />
     </AppStudentProvider>
   );
