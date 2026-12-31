@@ -4,6 +4,7 @@ import { Camera } from "lucide-react";
 import { useState } from "react";
 
 import { PhotoDialog } from "@/components/PhotoDialog";
+import { PhotoZoom } from "@/components/PhotoZoom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { initials } from "@/features/panel/utils/format";
@@ -15,10 +16,12 @@ export function ProfilePhotoEditor({ profile }: { profile: Profile }) {
 
   return (
     <div className="flex shrink-0 flex-col items-center gap-2">
-      <Avatar className="size-20">
-        {profile.imagePath && <AvatarImage src={profile.imagePath} alt="Sua foto" />}
-        <AvatarFallback className="bg-brand-soft text-2xl font-semibold text-brand-deep">{initials(profile.name)}</AvatarFallback>
-      </Avatar>
+      <PhotoZoom name={profile.name} imagePath={profile.imagePath}>
+        <Avatar className="size-20">
+          {profile.imagePath && <AvatarImage src={profile.imagePath} alt="Sua foto" />}
+          <AvatarFallback className="bg-brand-soft text-2xl font-semibold text-brand-deep">{initials(profile.name)}</AvatarFallback>
+        </Avatar>
+      </PhotoZoom>
       <Button type="button" variant="outline" size="sm" onClick={() => setIsOpen(true)}>
         <Camera /> {profile.imagePath ? "Trocar foto" : "Colocar foto"}
       </Button>

@@ -23,10 +23,10 @@ public class MeService {
 	@Transactional
 	public SessionResponse run(String authorization) {
 		User user = authTokenService.authenticate(authorization);
-		String primaryColor = user.getCompany() == null
+		Configuration configuration = user.getCompany() == null
 				? null
-				: configurationRepository.findFirstByCompanyIdOrderById(user.getCompany().getId()).map(Configuration::getPrimaryColor).orElse(null);
+				: configurationRepository.findFirstByCompanyIdOrderById(user.getCompany().getId()).orElse(null);
 
-		return SessionResponse.from(user, primaryColor);
+		return SessionResponse.from(user, configuration);
 	}
 }

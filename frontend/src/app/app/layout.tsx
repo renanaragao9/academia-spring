@@ -5,10 +5,11 @@ import { AppSidebar } from "@/features/panel/components/AppSidebar";
 import { BrandStyle } from "@/features/panel/components/BrandStyle";
 import { PanelHeader } from "@/features/panel/components/PanelHeader";
 import { getPanelContext } from "@/features/panel/server/panelServer";
+import { CityWeather } from "@/features/weather/components/CityWeather";
 import { brandCss } from "@/lib/brandTheme";
 
 async function PanelFrame({ children }: { children: ReactNode }) {
-  const { user, company, primaryColor, permissions } = await getPanelContext();
+  const { user, company, primaryColor, city, state, permissions } = await getPanelContext();
   const css = brandCss(primaryColor);
 
   return (
@@ -16,7 +17,15 @@ async function PanelFrame({ children }: { children: ReactNode }) {
       {css && <BrandStyle css={css} />}
       <AppSidebar permissions={permissions} />
       <SidebarInset className="min-w-0">
-        <PanelHeader user={user} company={company} />
+        <PanelHeader
+          user={user}
+          company={company}
+          weather={
+            <Suspense fallback={null}>
+              <CityWeather city={city} state={state} />
+            </Suspense>
+          }
+        />
         <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">{children}</div>
       </SidebarInset>
     </SidebarProvider>

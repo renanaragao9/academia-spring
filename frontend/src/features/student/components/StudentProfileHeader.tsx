@@ -2,6 +2,7 @@ import { Activity, CalendarCheck, Cake, CircleCheck, CircleX, Hash, Mail, Messag
 
 import { BackLink } from "@/components/BackLink";
 import { IconCircle } from "@/components/IconCircle";
+import { PhotoZoom } from "@/components/PhotoZoom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -57,7 +58,13 @@ export function StudentProfileHeader({ student, canUpdate, today, isLate }: Stud
       <Card className="rounded-sm">
         <CardContent className="flex flex-col gap-6 sm:px-8">
           <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:flex-wrap sm:gap-6 sm:text-left">
-            {canUpdate ? <StudentPhotoEditor student={student} /> : <StudentAvatar name={student.name} imagePath={student.imagePath} className="size-28 text-3xl ring-4 ring-brand/20" />}
+            {canUpdate ? (
+              <StudentPhotoEditor student={student} />
+            ) : (
+              <PhotoZoom name={student.name} imagePath={student.imagePath}>
+                <StudentAvatar name={student.name} imagePath={student.imagePath} className="size-28 text-3xl ring-4 ring-brand/20" />
+              </PhotoZoom>
+            )}
             <div className="flex min-w-0 flex-col items-center gap-2 sm:flex-1 sm:basis-80 sm:items-start">
               <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                 <h1 className="text-3xl font-bold tracking-tight wrap-break-word">{student.name}</h1>

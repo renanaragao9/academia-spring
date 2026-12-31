@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatPeriod } from "@/lib/dates";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { StudentLink } from "@/features/student/components/StudentLink";
+import { StudentThumbnail } from "@/features/student/components/StudentThumbnail";
 import { assessmentService } from "@/features/assessment/services/assessmentService";
 import type { Assessment, AssessmentDraft, AssessmentOptions } from "@/features/assessment/types/assessmentTypes";
 import { formatIsoDate, optionName } from "@/features/assessment/utils/assessmentDisplay";
@@ -81,11 +82,14 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
           </h2>
           {drafts.map((draft) => (
             <div key={draft.id} className="flex flex-wrap items-center justify-between gap-2 rounded-sm bg-muted/30 px-3 py-2">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{draft.name || "Sem nome"}</p>
-                <p className="text-xs text-muted-foreground">
-                  {draft.studentId ? <StudentLink students={lookups.students} studentId={draft.studentId} /> : "Sem aluno"} · salvo em {new Date(draft.updatedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                <StudentThumbnail students={lookups.students} studentId={draft.studentId} />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{draft.name || "Sem nome"}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {draft.studentId ? <StudentLink students={lookups.students} studentId={draft.studentId} /> : "Sem aluno"} · salvo em {new Date(draft.updatedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                  </p>
+                </div>
               </div>
               <div className="flex gap-1">
                 <Button asChild size="sm">
@@ -120,7 +124,7 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
           <TableBody>
             {visible.map((assessment) => (
               <TableRow key={assessment.id}>
-                {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={assessment.studentId} /></TableCell>}
+                {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={assessment.studentId} hasAvatar /></TableCell>}
                 <TableCell className="max-w-xs truncate text-muted-foreground">{assessment.name ?? "-"}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatPeriod(assessment.startDate, assessment.endDate)}
@@ -157,7 +161,7 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
               <Card key={assessment.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, assessment.studentId) : <StudentLink students={lookups.students} studentId={assessment.studentId} />}</p>
+                    <div className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, assessment.studentId) : <StudentLink students={lookups.students} studentId={assessment.studentId} hasAvatar />}</div>
                     {(canUpdate || canDelete) && (
                       <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da avaliação ${assessment.id}`} onClick={() => setActionsAssessment(assessment)}>
                         <EllipsisVertical />

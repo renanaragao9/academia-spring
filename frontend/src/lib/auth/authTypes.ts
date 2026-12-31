@@ -16,6 +16,8 @@ export interface Session {
   user: AuthUser;
   company: Company | null;
   primaryColor: string | null;
+  city: string | null;
+  state: string | null;
   superAdmin: boolean;
   permissions: string[];
 }

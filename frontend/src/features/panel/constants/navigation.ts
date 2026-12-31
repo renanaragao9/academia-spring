@@ -58,8 +58,8 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
     items: [
       { label: "Mensalidades", href: "/app/mensalidades", icon: Banknote, permission: "monthly-fees.view" },
       { label: "Despesas", href: "/app/despesas", icon: Receipt, permission: "expenses.view" },
-      { label: "Tipos de despesa", href: "/app/tipos-despesa", icon: Tag, permission: "expense-types.view" },
       { label: "Formas de pagamento", href: "/app/formas-pagamento", icon: CreditCard, permission: "payment-types.view" },
+      { label: "Tipos de despesa", href: "/app/tipos-despesa", icon: Tag, permission: "expense-types.view" },
       { label: "Tipos de plano", href: "/app/tipos-plano", icon: Package, permission: "plan-types.view" },
     ],
   },

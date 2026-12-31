@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { ActionsDrawer } from "@/components/ActionsDrawer";
 import { CardStat, CardStatGrid } from "@/components/CardStat";
 import { DeleteDialog } from "@/components/DeleteDialog";
+import { PhotoZoom } from "@/components/PhotoZoom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,7 +81,7 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
               <TableRow key={user.id}>
                 <TableCell className="font-medium">
                   <div className="flex items-center gap-3">
-                    <UserAvatar name={user.name} imagePath={user.imagePath} className="size-9" />
+                    <PhotoZoom name={user.name} imagePath={user.imagePath}><UserAvatar name={user.name} imagePath={user.imagePath} className="size-9" /></PhotoZoom>
                     {user.name}
                   </div>
                 </TableCell>
@@ -120,7 +121,7 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <UserAvatar name={user.name} imagePath={user.imagePath} className="size-10" />
+                      <PhotoZoom name={user.name} imagePath={user.imagePath}><UserAvatar name={user.name} imagePath={user.imagePath} className="size-10" /></PhotoZoom>
                       <p className="min-w-0 truncate font-semibold">{user.name}</p>
                     </div>
                     {(canUpdate || canDelete) && (

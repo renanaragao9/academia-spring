@@ -119,7 +119,7 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
           <TableBody>
             {visible.map((fee) => (
               <TableRow key={fee.id}>
-                {!defaultStudentId && <TableCell className="max-w-xs truncate font-medium"><StudentLink students={lookups.students} studentId={fee.studentId} /></TableCell>}
+                {!defaultStudentId && <TableCell className="max-w-xs truncate font-medium"><StudentLink students={lookups.students} studentId={fee.studentId} hasAvatar /></TableCell>}
                 <TableCell className="text-muted-foreground">{optionName(lookups.planTypes, fee.planTypeId)}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatPeriod(fee.startDate, fee.endDate)}
@@ -170,7 +170,7 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
               <Card key={fee.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, fee.studentId) : <StudentLink students={lookups.students} studentId={fee.studentId} />}</p>
+                    <div className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, fee.studentId) : <StudentLink students={lookups.students} studentId={fee.studentId} hasAvatar />}</div>
                     {(canUpdate || canDelete) && (
                       <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da mensalidade ${fee.id}`} onClick={() => setActionsFee(fee)}>
                         <EllipsisVertical />

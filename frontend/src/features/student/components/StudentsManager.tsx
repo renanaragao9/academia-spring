@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 
 import { ActionsDrawer } from "@/components/ActionsDrawer";
 import { DeleteDialog } from "@/components/DeleteDialog";
+import { PhotoZoom } from "@/components/PhotoZoom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -64,7 +65,9 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
           {visible.map((student) => (
             <Card key={student.id} className="group relative rounded-lg transition-colors hover:border-brand">
               <CardContent className="flex flex-col items-center gap-3 text-center">
-                <StudentAvatar name={student.name} imagePath={student.imagePath} className="size-20 text-2xl ring-4 ring-brand/20" />
+                <PhotoZoom name={student.name} imagePath={student.imagePath}>
+                  <StudentAvatar name={student.name} imagePath={student.imagePath} className="size-20 text-2xl ring-4 ring-brand/20" />
+                </PhotoZoom>
                 <div className="flex w-full min-w-0 flex-col items-center gap-1">
                   <Link href={`/app/alunos/${student.id}`} className="w-full truncate text-lg font-semibold after:absolute after:inset-0 after:content-['']">
                     {student.name}
