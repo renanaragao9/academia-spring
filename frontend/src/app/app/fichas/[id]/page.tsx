@@ -12,6 +12,7 @@ import { buildSheetDetail, periodStatus } from "@/features/training-sheet/utils/
 import { ApiError } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
 import { can } from "@/lib/auth/permissions";
+import { brazilTodayIso } from "@/lib/dates";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
 export const metadata = { title: "Ficha de treino" };
@@ -49,7 +50,7 @@ async function SheetContent({ params, searchParams }: { params: Promise<{ id: st
       sheet={full.sheet}
       students={options.students}
       detail={buildSheetDetail(full, { exercises, muscleGroups, equipmentTypes, trainingDivisions: options.trainingDivisions })}
-      status={periodStatus(full.sheet.endDate, new Date().toISOString().slice(0, 10))}
+      status={periodStatus(full.sheet.endDate, brazilTodayIso(new Date()))}
       healthRestrictions={health?.restrictions ?? null}
       backHref={backHref}
       editHref={can(permissions, "training-sheets.update") ? `/app/fichas/${full.sheet.id}/editar${editQuery}` : null}

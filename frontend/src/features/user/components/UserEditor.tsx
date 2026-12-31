@@ -91,6 +91,7 @@ export function UserEditor({ user, roles }: UserEditorProps) {
             value={values.password}
             onChange={(value) => set("password", value)}
             error={errors.password}
+            hint={isEdit ? undefined : "Usuário ativo recebe a senha no e-mail de boas-vindas."}
             disabled={isSaving}
           />
         </div>

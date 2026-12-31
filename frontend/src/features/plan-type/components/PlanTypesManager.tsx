@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { plural } from "@/lib/plural";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { planTypeService } from "@/features/plan-type/services/planTypeService";
 import type { PlanType } from "@/features/plan-type/types/planTypeTypes";
@@ -78,7 +79,7 @@ export function PlanTypesManager({ planTypes, canCreate, canUpdate, canDelete, s
                 <TableCell className="font-medium">{planType.name}</TableCell>
                 <TableCell className="max-w-xs truncate text-muted-foreground">{planType.description ?? "-"}</TableCell>
                 <TableCell className="text-muted-foreground">{formatBrl(planType.amountBase) || "-"}</TableCell>
-                <TableCell className="text-muted-foreground">{planType.periodDays === null ? "-" : `${planType.periodDays} dias`}</TableCell>
+                <TableCell className="text-muted-foreground">{planType.periodDays === null ? "-" : plural(planType.periodDays, "dia")}</TableCell>
                 <TableCell>
                   <Badge variant={planType.isActive ? "default" : "secondary"}>{planType.isActive ? "Sim" : "Não"}</Badge>
                 </TableCell>
@@ -120,7 +121,7 @@ export function PlanTypesManager({ planTypes, canCreate, canUpdate, canDelete, s
                   </div>
                   <CardStatGrid>
                     <CardStat label="Valor" value={formatBrl(planType.amountBase) || "-"} />
-                    <CardStat label="Duração" value={planType.periodDays === null ? "-" : `${planType.periodDays} dias`} />
+                    <CardStat label="Duração" value={planType.periodDays === null ? "-" : plural(planType.periodDays, "dia")} />
                     <CardStat label="Ativo" value={planType.isActive ? "Sim" : "Não"} />
                     <CardStat label="Descrição" value={planType.description ?? "-"} />
                   </CardStatGrid>

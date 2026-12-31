@@ -27,7 +27,7 @@ public record UserResponse(
 				user.getEmail(),
 				user.getPhone(),
 				user.getStatus(),
-				user.getImagePath(),
+				photoUrl(user),
 				user.getLastLoginAt(),
 				user.getEmailVerifiedAt(),
 				user.isSuperAdmin(),
@@ -35,5 +35,15 @@ public record UserResponse(
 				user.getCompany() == null ? null : user.getCompany().getId(),
 				user.getCreatedAt(),
 				user.getUpdatedAt());
+	}
+
+	private static String photoUrl(User user) {
+		String path = user.getImagePath();
+
+		if (path == null || path.startsWith("/") || path.startsWith("http")) {
+			return path;
+		}
+
+		return "/bff/users/" + user.getId() + "/photo?v=" + Integer.toHexString(path.hashCode());
 	}
 }

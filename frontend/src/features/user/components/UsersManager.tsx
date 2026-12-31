@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
+import { UserAvatar } from "@/features/user/components/UserAvatar";
 import { userService } from "@/features/user/services/userService";
 import type { RoleOption, UserRecord } from "@/features/user/types/userTypes";
 import { formatLastLogin, isUserActive, roleName } from "@/features/user/utils/userDisplay";
@@ -77,7 +78,12 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
           <TableBody>
             {visible.map((user) => (
               <TableRow key={user.id}>
-                <TableCell className="font-medium">{user.name}</TableCell>
+                <TableCell className="font-medium">
+                  <div className="flex items-center gap-3">
+                    <UserAvatar name={user.name} imagePath={user.imagePath} className="size-9" />
+                    {user.name}
+                  </div>
+                </TableCell>
                 <TableCell className="text-muted-foreground">{user.email}</TableCell>
                 <TableCell className="text-muted-foreground">{user.isSuperAdmin ? "Super admin" : roleName(roles, user.roleId)}</TableCell>
                 <TableCell className="text-muted-foreground">{formatLastLogin(user.lastLoginAt)}</TableCell>
@@ -113,7 +119,10 @@ export function UsersManager({ users, roles, currentUserId, canCreate, canUpdate
               <Card key={user.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 truncate font-semibold">{user.name}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <UserAvatar name={user.name} imagePath={user.imagePath} className="size-10" />
+                      <p className="min-w-0 truncate font-semibold">{user.name}</p>
+                    </div>
                     {(canUpdate || canDelete) && (
                       <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações de ${user.name}`} onClick={() => setActionsUser(user)}>
                         <EllipsisVertical />

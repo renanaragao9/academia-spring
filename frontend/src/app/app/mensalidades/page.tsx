@@ -9,6 +9,7 @@ import { getMonthlyFeeOptions, getMonthlyFees } from "@/features/monthly-fee/ser
 import { filterMonthlyFees, isFeeStatFilter, matchesFeeStat, monthlyFeeStats } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { can } from "@/lib/auth/permissions";
+import { brazilTodayIso } from "@/lib/dates";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
 export const metadata = { title: "Mensalidades" };
@@ -22,7 +23,7 @@ async function MonthlyFeesContent({ searchParams }: { searchParams: Promise<RawS
 
   const lookups = await getMonthlyFeeOptions();
   const allFees = await getMonthlyFees({ search: "", students: lookups.students });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isFeeStatFilter(filterParam) ? filterParam : null;
   const fees = filterMonthlyFees(allFees, lookups.students, search).filter((fee) => !active || matchesFeeStat(fee, active, today));

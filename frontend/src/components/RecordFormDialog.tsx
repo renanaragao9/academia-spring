@@ -7,13 +7,15 @@ import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 
 interface RecordFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
-  submitLabel: string;
+  submitLabel?: string;
+  className?: string;
   savingLabel?: string;
   isSaving: boolean;
   formError: string | null;
@@ -21,7 +23,7 @@ interface RecordFormDialogProps {
   children: ReactNode;
 }
 
-export function RecordFormDialog({ open, onOpenChange, title, description, submitLabel, savingLabel = "Salvando...", isSaving, formError, onSubmit, children }: RecordFormDialogProps) {
+export function RecordFormDialog({ open, onOpenChange, title, description, submitLabel, className, savingLabel = "Salvando...", isSaving, formError, onSubmit, children }: RecordFormDialogProps) {
   const errorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export function RecordFormDialog({ open, onOpenChange, title, description, submi
 
   return (
     <Dialog open={open} onOpenChange={(next) => !isSaving && onOpenChange(next)}>
-      <DialogContent className="h-(--vvh,100dvh) max-h-(--vvh,100dvh) w-screen max-w-none rounded-none overflow-y-auto sm:h-auto sm:max-h-[92dvh] sm:w-full sm:rounded-sm sm:max-w-4xl">
+      <DialogContent className={cn("h-(--vvh,100dvh) max-h-(--vvh,100dvh) w-screen max-w-none rounded-none overflow-y-auto sm:h-auto sm:max-h-[92dvh] sm:w-full sm:rounded-sm sm:max-w-4xl", className)}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -57,10 +59,12 @@ export function RecordFormDialog({ open, onOpenChange, title, description, submi
               <X />
               Fechar
             </Button>
-            <Button type="submit" className="w-full cursor-pointer sm:w-auto" disabled={isSaving}>
-              {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
-              {isSaving ? savingLabel : submitLabel}
-            </Button>
+            {submitLabel && (
+              <Button type="submit" className="w-full cursor-pointer sm:w-auto" disabled={isSaving}>
+                {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+                {isSaving ? savingLabel : submitLabel}
+              </Button>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

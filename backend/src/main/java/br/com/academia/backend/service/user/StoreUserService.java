@@ -10,6 +10,7 @@ import br.com.academia.backend.repository.UserRepository;
 import br.com.academia.backend.service.company.ShowCompanyService;
 import br.com.academia.backend.service.role.ShowRoleService;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,16 +28,20 @@ public class StoreUserService {
 
 	private final PasswordEncoder passwordEncoder;
 
+	private final ApplicationEventPublisher events;
+
 	public StoreUserService(
 			UserRepository userRepository,
 			ShowCompanyService showCompanyService,
 			ShowRoleService showRoleService,
-			PasswordEncoder passwordEncoder
+			PasswordEncoder passwordEncoder,
+			ApplicationEventPublisher events
 		) {
 			this.userRepository = userRepository;
 			this.showCompanyService = showCompanyService;
 			this.showRoleService = showRoleService;
 			this.passwordEncoder = passwordEncoder;
+			this.events = events;
 		}
 
 	@Transactional
@@ -53,6 +58,13 @@ public class StoreUserService {
 		UpdateUserService.fill(user, userRequest, company, role);
 		user.setPassword(passwordEncoder.encode(userRequest.password()));
 
-		return UserResponse.from(userRepository.saveAndFlush(user));
+		User saved = userRepository.saveAndFlush(user);
+
+		if (!"inactive".equals(saved.getStatus())) {
+			events.publishEvent(new UserRegistered(saved.getId(), saved.getName(), saved.getEmail(),
+					saved.getCompany() == null ? null : saved.getCompany().getName(), userRequest.password()));
+		}
+
+		return UserResponse.from(saved);
 	}
 }

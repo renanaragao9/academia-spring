@@ -43,8 +43,14 @@ public class ApiExceptionHandler {
 	public ProblemDetail conflict(DataIntegrityViolationException e, HttpServletRequest request) {
 		String detail = "DELETE".equals(request.getMethod())
 				? "O seu registro não pode ser removido, pois está sendo utilizado em outro local."
-				: "Já existe um registro com esses dados.";
+				: conflictMessage(e.getMostSpecificCause().getMessage());
 
 		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail);
+	}
+
+	private static String conflictMessage(String cause) {
+		return cause != null && cause.contains("users_company_id_email_key")
+				? "Este e-mail já foi usado por outro usuário da academia."
+				: "Já existe um registro com esses dados.";
 	}
 }

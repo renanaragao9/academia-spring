@@ -14,4 +14,6 @@ public interface AuthTokenRepository extends JpaRepository<AuthToken, Long> {
 	Optional<AuthToken> findByTokenHash(@Param("tokenHash") String tokenHash);
 
 	void deleteByTokenHash(String tokenHash);
+
+	void deleteByUserIdAndTokenHashNot(Long userId, String tokenHash);
 }

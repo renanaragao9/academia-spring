@@ -3,6 +3,7 @@ export interface UserRecord {
   name: string;
   email: string;
   phone: string | null;
+  imagePath: string | null;
   status: string | null;
   roleId: number | null;
   isSuperAdmin: boolean;

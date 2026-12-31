@@ -10,6 +10,7 @@ import { StudentPhotoEditor } from "@/features/student/components/StudentPhotoEd
 import type { Student } from "@/features/student/types/studentTypes";
 import { bodyMassIndex, formatStudentDate } from "@/features/student/utils/studentDisplay";
 import { ageInYears, birthdayStatus, whatsappUrl } from "@/features/student/utils/studentInsights";
+import { plural } from "@/lib/plural";
 
 const measure = (value: number | null, unit: string, digits: number) =>
   value === null ? "-" : `${value.toLocaleString("pt-BR", { maximumFractionDigits: digits })} ${unit}`;
@@ -42,7 +43,7 @@ export function StudentProfileHeader({ student, canUpdate, today, isLate }: Stud
   ];
   const stats = [
     { icon: VenusAndMars, label: "Gênero", value: student.gender ?? "-" },
-    { icon: Cake, label: "Nascimento", value: age === null ? formatStudentDate(student.birthDate) : `${formatStudentDate(student.birthDate)} · ${age} anos` },
+    { icon: Cake, label: "Nascimento", value: formatStudentDate(student.birthDate), detail: age === null ? null : plural(age, "ano") },
     { icon: CalendarCheck, label: "Entrada", value: formatStudentDate(student.entryDate) },
     { icon: Weight, label: "Peso", value: measure(student.weight, "kg", 1) },
     { icon: Ruler, label: "Altura", value: measure(student.height, "m", 2) },
@@ -109,12 +110,13 @@ export function StudentProfileHeader({ student, canUpdate, today, isLate }: Stud
           </div>
 
           <dl className="grid grid-cols-1 gap-3 border-t pt-6 min-[26rem]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-            {stats.map(({ icon, label, value }) => (
+            {stats.map(({ icon, label, value, detail }) => (
               <div key={label} className="flex items-center gap-3 rounded-sm border bg-muted/30 p-3">
                 <IconCircle icon={icon} className="size-10 [&_svg]:size-5" />
                 <div className="min-w-0">
                   <dt className="text-xs text-muted-foreground">{label}</dt>
                   <dd className="text-base font-bold">{value}</dd>
+                  {detail && <dd className="text-sm text-muted-foreground">{detail}</dd>}
                 </div>
               </div>
             ))}

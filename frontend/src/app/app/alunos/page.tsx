@@ -9,6 +9,7 @@ import { StudentsManager } from "@/features/student/components/StudentsManager";
 import { getStudents } from "@/features/student/server/studentServer";
 import { filterStudents, isStudentStatFilter, matchesStudentStat, studentStats } from "@/features/student/utils/studentDisplay";
 import { can } from "@/lib/auth/permissions";
+import { brazilTodayIso } from "@/lib/dates";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
 export const metadata = { title: "Alunos" };
@@ -21,7 +22,7 @@ async function StudentsContent({ searchParams }: { searchParams: Promise<RawSear
   if (!can(permissions, "students.view")) redirect("/app");
 
   const allStudents = await getStudents({ search: "" });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isStudentStatFilter(filterParam) ? filterParam : null;
   const students = filterStudents(allStudents, search).filter((student) => !active || matchesStudentStat(student, active, today));

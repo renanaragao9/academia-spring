@@ -53,6 +53,15 @@ public class AuthThrottle {
 		return result;
 	}
 
+	public void changePassword(Long userId, Runnable attempt) {
+		String key = "password-user:" + userId;
+		acquire(key, LOGIN_PER_EMAIL, LOGIN_WINDOW);
+
+		attempt.run();
+
+		windows.remove(key);
+	}
+
 	public void register(HttpServletRequest request) {
 		acquire("register-ip:" + clientIp(request), REGISTER_PER_IP, REGISTER_WINDOW);
 	}

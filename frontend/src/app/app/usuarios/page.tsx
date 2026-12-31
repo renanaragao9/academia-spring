@@ -9,6 +9,7 @@ import { UsersManager } from "@/features/user/components/UsersManager";
 import { getRoleOptions, getUsers } from "@/features/user/server/userServer";
 import { filterUsers, isUserStatFilter, matchesUserStat, userStats } from "@/features/user/utils/userDisplay";
 import { can } from "@/lib/auth/permissions";
+import { brazilTodayIso } from "@/lib/dates";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
 export const metadata = { title: "Usuários" };
@@ -21,7 +22,7 @@ async function UsersContent({ searchParams }: { searchParams: Promise<RawSearchP
   if (!can(permissions, "users.view")) redirect("/app");
 
   const [allUsers, roles] = await Promise.all([getUsers({ search: "" }), getRoleOptions()]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isUserStatFilter(filterParam) ? filterParam : null;
   const users = filterUsers(allUsers, search).filter((user) => !active || matchesUserStat(user, active, today));

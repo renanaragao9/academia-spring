@@ -2,14 +2,18 @@ import { Suspense, type ReactNode } from "react";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/features/panel/components/AppSidebar";
+import { BrandStyle } from "@/features/panel/components/BrandStyle";
 import { PanelHeader } from "@/features/panel/components/PanelHeader";
 import { getPanelContext } from "@/features/panel/server/panelServer";
+import { brandCss } from "@/lib/brandTheme";
 
 async function PanelFrame({ children }: { children: ReactNode }) {
-  const { user, company, permissions } = await getPanelContext();
+  const { user, company, primaryColor, permissions } = await getPanelContext();
+  const css = brandCss(primaryColor);
 
   return (
     <SidebarProvider>
+      {css && <BrandStyle css={css} />}
       <AppSidebar permissions={permissions} />
       <SidebarInset className="min-w-0">
         <PanelHeader user={user} company={company} />

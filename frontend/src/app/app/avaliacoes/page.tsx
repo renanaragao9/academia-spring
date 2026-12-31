@@ -9,6 +9,7 @@ import { getAssessmentDrafts, getAssessmentOptions, getAssessments } from "@/fea
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { assessmentStats, filterAssessments, isAssessmentStatFilter, matchesAssessmentStat } from "@/features/assessment/utils/assessmentDisplay";
 import { can } from "@/lib/auth/permissions";
+import { brazilTodayIso } from "@/lib/dates";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
 export const metadata = { title: "Avaliações" };
@@ -22,7 +23,7 @@ async function AssessmentsContent({ searchParams }: { searchParams: Promise<RawS
 
   const lookups = await getAssessmentOptions();
   const [allAssessments, drafts] = await Promise.all([getAssessments({ search: "", students: lookups.students }), getAssessmentDrafts()]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isAssessmentStatFilter(filterParam) ? filterParam : null;
   const assessments = filterAssessments(allAssessments, lookups.students, search).filter((assessment) => !active || matchesAssessmentStat(assessment, active, today));

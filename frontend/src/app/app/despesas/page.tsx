@@ -9,6 +9,7 @@ import { getExpenseTypeOptions, getExpenses } from "@/features/expense/server/ex
 import { expenseStats, filterExpenses, isExpenseStatFilter, matchesExpenseStat } from "@/features/expense/utils/expenseDisplay";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { can } from "@/lib/auth/permissions";
+import { brazilTodayIso } from "@/lib/dates";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
 export const metadata = { title: "Despesas" };
@@ -22,7 +23,7 @@ async function ExpensesContent({ searchParams }: { searchParams: Promise<RawSear
 
   const expenseTypes = await getExpenseTypeOptions();
   const allExpenses = await getExpenses({ search: "", expenseTypes });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isExpenseStatFilter(filterParam) ? filterParam : null;
   const expenses = filterExpenses(allExpenses, expenseTypes, search).filter((expense) => !active || matchesExpenseStat(expense, active, today));

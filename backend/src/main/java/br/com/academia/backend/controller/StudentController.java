@@ -16,6 +16,7 @@ import br.com.academia.backend.service.student.NextStudentCodeService;
 import br.com.academia.backend.dto.requests.StudentHealthRequest;
 import br.com.academia.backend.dto.resources.StudentHealthResponse;
 import br.com.academia.backend.service.student.StudentHealthService;
+import br.com.academia.backend.storage.PhotoStorage;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -94,19 +95,9 @@ public class StudentController {
 		return studentHealthService.show(id);
 	}
 
-	@PutMapping("/{id}/health")
-	public StudentHealthResponse updateHealth(@PathVariable Long id, @Valid @RequestBody StudentHealthRequest request) {
-		return studentHealthService.update(id, request.restrictions());
-	}
-
-	@DeleteMapping("/{id}/photo")
-	public StudentResponse deletePhoto(@PathVariable Long id) {
-		return studentPhotoService.delete(id);
-	}
-
 	@GetMapping("/{id}/photo")
 	public ResponseEntity<byte[]> photo(@PathVariable Long id) {
-		StudentPhotoService.Photo photo = studentPhotoService.download(id);
+		PhotoStorage.Photo photo = studentPhotoService.download(id);
 
 		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
 	}
@@ -140,6 +131,17 @@ public class StudentController {
 	@PutMapping(path = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public StudentResponse uploadPhoto(@PathVariable Long id, @RequestPart MultipartFile file) {
 		return studentPhotoService.upload(id, file);
+	}
+
+
+	@PutMapping("/{id}/health")
+	public StudentHealthResponse updateHealth(@PathVariable Long id, @Valid @RequestBody StudentHealthRequest request) {
+		return studentHealthService.update(id, request.restrictions());
+	}
+
+	@DeleteMapping("/{id}/photo")
+	public StudentResponse deletePhoto(@PathVariable Long id) {
+		return studentPhotoService.delete(id);
 	}
 
 	@DeleteMapping("/{id}")

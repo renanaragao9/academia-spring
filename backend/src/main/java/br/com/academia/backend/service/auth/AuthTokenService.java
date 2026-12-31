@@ -64,6 +64,12 @@ public class AuthTokenService {
 		bearer(authorization).map(AuthTokenService::hash).ifPresent(authTokenRepository::deleteByTokenHash);
 	}
 
+	@Transactional
+	public void revokeOthers(User user, String authorization) {
+		bearer(authorization).map(AuthTokenService::hash)
+				.ifPresent(current -> authTokenRepository.deleteByUserIdAndTokenHashNot(user.getId(), current));
+	}
+
 	private Optional<AuthToken> validToken(String authorization) {
 		Optional<AuthToken> found = bearer(authorization).map(AuthTokenService::hash).flatMap(authTokenRepository::findByTokenHash);
 

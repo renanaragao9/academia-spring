@@ -9,6 +9,7 @@ import { TrainingSheetsManager } from "@/features/training-sheet/components/Trai
 import { getTrainingSheetDrafts, getTrainingSheetOptions, getTrainingSheets } from "@/features/training-sheet/server/trainingSheetServer";
 import { filterTrainingSheets, isSheetStatFilter, matchesSheetStat, sheetStats } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { can } from "@/lib/auth/permissions";
+import { brazilTodayIso } from "@/lib/dates";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
 export const metadata = { title: "Fichas de treino" };
@@ -23,7 +24,7 @@ async function TrainingSheetsContent({ searchParams }: { searchParams: Promise<R
   const lookups = await getTrainingSheetOptions();
   const [allSheets, drafts] = await Promise.all([getTrainingSheets({ search: "", students: lookups.students }), getTrainingSheetDrafts()]);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isSheetStatFilter(filterParam) ? filterParam : null;
   const sheets = filterTrainingSheets(allSheets, lookups.students, search).filter((sheet) => !active || matchesSheetStat(sheet, active, today));

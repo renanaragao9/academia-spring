@@ -11,6 +11,12 @@ export function todayIso(now: Date): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+const BRAZIL_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });
+
+export function brazilTodayIso(now: Date): string {
+  return BRAZIL_DATE.format(now);
+}
+
 export function isIsoDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00Z`);
@@ -28,4 +34,12 @@ export function addDaysIso(iso: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days);
 
   return date.toISOString().slice(0, 10);
+}
+
+const isoToBr = (iso: string) => iso.split("-").reverse().join("/");
+
+export function formatPeriod(start: string | null, end: string | null): string {
+  if (start && end) return `${isoToBr(start)} a ${isoToBr(end)}`;
+  if (start) return `A partir de ${isoToBr(start)}`;
+  return end ? `Até ${isoToBr(end)}` : "-";
 }

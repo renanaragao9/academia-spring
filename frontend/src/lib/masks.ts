@@ -10,6 +10,11 @@ export function maskPhone(value: string): string {
   return `${digits.slice(0, 2)} ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
+export function maskCep(value: string): string {
+  const digits = onlyDigits(value).slice(0, 8);
+  return digits.length <= 5 ? digits : `${digits.slice(0, 5)}-${digits.slice(5)}`;
+}
+
 export function maskCnpj(value: string): string {
   const digits = onlyDigits(value).slice(0, 14);
   return digits

@@ -10,6 +10,8 @@ import br.com.academia.backend.service.user.IndexUserService;
 import br.com.academia.backend.service.user.ShowUserService;
 import br.com.academia.backend.service.user.StoreUserService;
 import br.com.academia.backend.service.user.UpdateUserService;
+import br.com.academia.backend.service.auth.ProfilePhotoService;
+import br.com.academia.backend.storage.PhotoStorage;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -39,18 +41,22 @@ public class UserController {
 
 	private final DeleteUserService deleteUserService;
 
+	private final PhotoStorage photoStorage;
+
 	public UserController(
 			IndexUserService indexUserService,
 			ShowUserService showUserService,
 			StoreUserService storeUserService,
 			UpdateUserService updateUserService,
-			DeleteUserService deleteUserService
+			DeleteUserService deleteUserService,
+			PhotoStorage photoStorage
 		) {
 			this.indexUserService = indexUserService;
 			this.showUserService = showUserService;
 			this.storeUserService = storeUserService;
 			this.updateUserService = updateUserService;
 			this.deleteUserService = deleteUserService;
+			this.photoStorage = photoStorage;
 		}
 
 	@GetMapping
@@ -61,6 +67,13 @@ public class UserController {
 	@GetMapping("/{id}")
 	public UserResponse show(@PathVariable Long id) {
 		return showUserService.run(id);
+	}
+
+	@GetMapping("/{id}/photo")
+	public ResponseEntity<byte[]> photo(@PathVariable Long id) {
+		PhotoStorage.Photo photo = photoStorage.download(ProfilePhotoService.FOLDER, id, showUserService.find(id).getImagePath());
+
+		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
 	}
 
 	@PostMapping

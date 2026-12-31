@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { brToIso, daysBetween, isIsoDate, todayIso } from "@/lib/dates";
+import { brazilTodayIso, brToIso, daysBetween, formatPeriod, isIsoDate, todayIso } from "@/lib/dates";
 
 describe("brToIso", () => {
   it("converte dd/mm/aaaa para aaaa-mm-dd", () => {
@@ -37,5 +37,21 @@ describe("daysBetween", () => {
     expect(daysBetween("2026-10-27", "2026-11-26")).toBe(30);
     expect(daysBetween("2026-12-30", "2027-01-02")).toBe(3);
     expect(daysBetween("2026-10-27", "2026-10-20")).toBe(-7);
+  });
+});
+
+describe("brazilTodayIso", () => {
+  it("mantém o dia do Brasil depois das 21h", () => {
+    expect(brazilTodayIso(new Date("2027-01-01T02:59:00Z"))).toBe("2026-12-31");
+    expect(brazilTodayIso(new Date("2027-01-01T03:00:00Z"))).toBe("2027-01-01");
+  });
+});
+
+describe("formatPeriod", () => {
+  it("mostra só as datas informadas", () => {
+    expect(formatPeriod("2026-12-10", "2027-01-09")).toBe("10/12/2026 a 09/01/2027");
+    expect(formatPeriod("2026-12-10", null)).toBe("A partir de 10/12/2026");
+    expect(formatPeriod(null, "2027-01-09")).toBe("Até 09/01/2027");
+    expect(formatPeriod(null, null)).toBe("-");
   });
 });

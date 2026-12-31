@@ -23,7 +23,7 @@ import { getTrainingSheetDrafts, getTrainingSheetOptions, getTrainingSheets } fr
 import { ApiError } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
 import { can } from "@/lib/auth/permissions";
-import { todayIso } from "@/lib/dates";
+import { brazilTodayIso } from "@/lib/dates";
 
 export const metadata = { title: "Perfil do aluno" };
 
@@ -62,7 +62,7 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
   const studentSheets = ofStudent(sheets);
   const studentFees = ofStudent(fees);
   const studentAssessments = ofStudent(assessments);
-  const today = todayIso(new Date());
+  const today = brazilTodayIso(new Date());
   const fee = showFees ? feeSituation(studentFees, today) : null;
   const fullAssessments = await Promise.all(studentAssessments.map((assessment) => apiServer<FullAssessment>(`assessments/${assessment.id}/full`)));
   const series = measureSeries(fullAssessments, assessmentLookups?.measurementTypes ?? []);
@@ -84,10 +84,10 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
 
       {(showSheets || showFees || showAssessments) && (
         <Tabs defaultValue={firstTab} className="gap-4">
-          <TabsList variant="line" className="w-full justify-start gap-2 rounded-none border-b group-data-horizontal/tabs:h-12">
-            {showSheets && <TabsTrigger className="flex-none px-4 text-base" value="fichas"><ClipboardList />Fichas ({studentSheets.length})</TabsTrigger>}
-            {showFees && <TabsTrigger className="flex-none px-4 text-base" value="mensalidades"><Receipt />Mensalidades ({studentFees.length})</TabsTrigger>}
-            {showAssessments && <TabsTrigger className="flex-none px-4 text-base" value="avaliacoes"><Ruler />Avaliações ({studentAssessments.length})</TabsTrigger>}
+          <TabsList variant="line" className="w-full justify-start gap-0 rounded-none sm:gap-2 border-b group-data-horizontal/tabs:h-12">
+            {showSheets && <TabsTrigger className="flex-1 px-1 text-sm max-sm:[&_svg]:hidden sm:flex-none sm:px-4 sm:text-base" value="fichas"><ClipboardList />Fichas ({studentSheets.length})</TabsTrigger>}
+            {showFees && <TabsTrigger className="flex-1 px-1 text-sm max-sm:[&_svg]:hidden sm:flex-none sm:px-4 sm:text-base" value="mensalidades"><Receipt />Mensalidades ({studentFees.length})</TabsTrigger>}
+            {showAssessments && <TabsTrigger className="flex-1 px-1 text-sm max-sm:[&_svg]:hidden sm:flex-none sm:px-4 sm:text-base" value="avaliacoes"><Ruler />Avaliações ({studentAssessments.length})</TabsTrigger>}
           </TabsList>
 
           {sheetLookups && (

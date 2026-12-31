@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatPeriod } from "@/lib/dates";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { StudentLink } from "@/features/student/components/StudentLink";
 import { monthlyFeeService } from "@/features/monthly-fee/services/monthlyFeeService";
@@ -121,7 +122,7 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
                 {!defaultStudentId && <TableCell className="max-w-xs truncate font-medium"><StudentLink students={lookups.students} studentId={fee.studentId} /></TableCell>}
                 <TableCell className="text-muted-foreground">{optionName(lookups.planTypes, fee.planTypeId)}</TableCell>
                 <TableCell className="text-muted-foreground">
-                  {formatIsoDate(fee.startDate)} a {formatIsoDate(fee.endDate)}
+                  {formatPeriod(fee.startDate, fee.endDate)}
                   <span className="block text-xs">Vence {formatIsoDate(fee.dueDate)}</span>
                 </TableCell>
                 <TableCell>{formatBrl(fee.fullPayment - (fee.discountPayment ?? 0))}</TableCell>

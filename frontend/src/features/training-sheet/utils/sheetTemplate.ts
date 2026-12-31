@@ -34,13 +34,12 @@ export function mergeDivisions(current: readonly DivisionFormValues[], imported:
 
 export const hasContent = (divisions: readonly DivisionFormValues[]) => divisions.some(filled);
 
-export function templateSummary(payload: string): string {
+export function templateCounts(payload: string): { divisions: number; exercises: number } {
   try {
     const { divisions } = JSON.parse(payload) as { divisions: DivisionFormValues[] };
-    const exercises = divisions.reduce((total, division) => total + division.exercises.length, 0);
 
-    return `${divisions.length} ${divisions.length === 1 ? "treino" : "treinos"} · ${exercises} ${exercises === 1 ? "exercício" : "exercícios"}`;
+    return { divisions: divisions.length, exercises: divisions.reduce((total, division) => total + division.exercises.length, 0) };
   } catch {
-    return "Sem treinos";
+    return { divisions: 0, exercises: 0 };
   }
 }

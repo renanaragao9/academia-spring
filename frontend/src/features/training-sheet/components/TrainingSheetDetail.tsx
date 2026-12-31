@@ -15,6 +15,7 @@ import type { Option, TrainingSheet } from "@/features/training-sheet/types/trai
 import type { buildSheetDetail } from "@/features/training-sheet/utils/sheetDetail";
 import { formatIsoDate } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { toDecimalInput } from "@/lib/numbers";
+import { plural } from "@/lib/plural";
 
 interface TrainingSheetDetailProps {
   sheet: TrainingSheet;
@@ -108,7 +109,7 @@ export function TrainingSheetDetail({ sheet, students, detail, status, backHref,
               <p className="text-xs text-muted-foreground">{division.muscleGroups.join(", ") || "Sem grupo muscular"}</p>
             </div>
             <p className="text-sm text-muted-foreground">
-              {division.exercises.length} exercícios · {division.series} séries
+              {plural(division.exercises.length, "exercício")} · {plural(division.series, "série")}
             </p>
           </header>
 

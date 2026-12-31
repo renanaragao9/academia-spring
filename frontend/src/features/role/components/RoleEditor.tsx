@@ -13,6 +13,7 @@ import { EMPTY_ROLE_FORM, type Permission, type Role, type RoleFormValues } from
 import { roleToForm } from "@/features/role/utils/roleDisplay";
 import { toRolePayload, validateRole, type RoleFormErrors } from "@/features/role/validators/roleValidators";
 import { ApiError } from "@/lib/api/errors";
+import { plural } from "@/lib/plural";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface RoleEditorProps {
@@ -73,7 +74,7 @@ export function RoleEditor({ role, permissions }: RoleEditorProps) {
       <FormBox title="Permissões" icon={ListChecks}>
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">Marque o que quem tem este perfil pode fazer em cada área.</p>
-          <span className="shrink-0 text-xs text-muted-foreground">{values.permissionIds.length} selecionadas</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{plural(values.permissionIds.length, "selecionada")}</span>
         </div>
         <PermissionMatrix permissions={permissions} value={values.permissionIds} onChange={(ids) => setValues((current) => ({ ...current, permissionIds: ids }))} disabled={isSaving} />
       </FormBox>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fromTemplatePayload, mergeDivisions, templateSummary, toTemplatePayload } from "@/features/training-sheet/utils/sheetTemplate";
+import { fromTemplatePayload, mergeDivisions, templateCounts, toTemplatePayload } from "@/features/training-sheet/utils/sheetTemplate";
 import { newDivision, newExercise } from "@/features/training-sheet/utils/trainingSheetDisplay";
 
 const options = { trainingDivisions: [{ id: 5, name: "A" }], exercises: [{ id: 9, name: "Supino" }] };
@@ -25,8 +25,8 @@ describe("sheetTemplate", () => {
   });
 
   it("resume o conteúdo", () => {
-    expect(templateSummary(toTemplatePayload([division]))).toBe("1 treino · 1 exercício");
-    expect(templateSummary("x")).toBe("Sem treinos");
+    expect(templateCounts(toTemplatePayload([division]))).toEqual({ divisions: 1, exercises: 1 });
+    expect(templateCounts("x")).toEqual({ divisions: 0, exercises: 0 });
   });
 
   it("acrescenta sem apagar o que já foi preenchido", () => {

@@ -1,20 +1,23 @@
 "use client";
 
-import { ClipboardList, Pencil, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
+import { ActionsDrawer } from "@/components/ActionsDrawer";
+import { CardStat, CardStatGrid } from "@/components/CardStat";
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { IconCircle } from "@/components/IconCircle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trainingSheetService } from "@/features/training-sheet/services/trainingSheetService";
 import type { SheetTemplate } from "@/features/training-sheet/types/trainingSheetTypes";
-import { templateSummary } from "@/features/training-sheet/utils/sheetTemplate";
+import { templateCounts } from "@/features/training-sheet/utils/sheetTemplate";
 import { filterByName } from "@/lib/search";
+import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 
 interface TemplatesManagerProps {
   templates: SheetTemplate[];
@@ -27,7 +30,18 @@ export function TemplatesManager({ templates, canCreate, canUpdate, canDelete }:
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [toDelete, setToDelete] = useState<SheetTemplate | null>(null);
-  const visible = filterByName(templates, query);
+  const [actionsTemplate, setActionsTemplate] = useState<SheetTemplate | null>(null);
+  const rows = useMemo(() => filterByName(templates, query).map((template) => ({ template, counts: templateCounts(template.payload) })), [templates, query]);
+  const { visible, sentinelRef } = useInfiniteSlice(rows);
+
+  const editHref = (template: SheetTemplate) => `/app/modelos-ficha/${template.id}`;
+
+  const drawerOptions = actionsTemplate
+    ? [
+        ...(canUpdate ? [{ label: "Editar modelo", icon: Pencil, onSelect: () => router.push(editHref(actionsTemplate)) }] : []),
+        ...(canDelete ? [{ label: "Apagar modelo", icon: Trash2, destructive: true, onSelect: () => setToDelete(actionsTemplate) }] : []),
+      ]
+    : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -42,43 +56,78 @@ export function TemplatesManager({ templates, canCreate, canUpdate, canDelete }:
         )}
       </div>
 
-      {visible.length === 0 && (
+      {rows.length === 0 && (
         <div className="rounded-sm border bg-card">
           <EmptyState icon={ClipboardList} title={templates.length === 0 ? "Nenhum modelo ainda" : "Nenhum modelo encontrado"} />
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {visible.map((template) => (
-          <Card key={template.id} className="rounded-lg">
-            <CardContent className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <IconCircle icon={ClipboardList} className="size-12 [&_svg]:size-5" />
-                <div className="min-w-0">
-                  <p className="wrap-break-word text-lg font-semibold">{template.name}</p>
-                  <p className="text-sm text-muted-foreground">{templateSummary(template.payload)}</p>
-                </div>
-              </div>
-              {(canUpdate || canDelete) && (
-                <div className="flex gap-2">
-                  {canUpdate && (
-                    <Button asChild variant="outline" size="sm" className="flex-1">
-                      <Link href={`/app/modelos-ficha/${template.id}`}>
-                        <Pencil /> Editar
-                      </Link>
+      {rows.length > 0 && (
+        <div className="hidden overflow-hidden rounded-sm border bg-card md:block">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome</TableHead>
+                <TableHead>Treinos</TableHead>
+                <TableHead>Exercícios</TableHead>
+                <TableHead className="w-24" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visible.map(({ template, counts }) => (
+                <TableRow key={template.id}>
+                  <TableCell className="font-medium">{template.name}</TableCell>
+                  <TableCell className="text-muted-foreground">{counts.divisions}</TableCell>
+                  <TableCell className="text-muted-foreground">{counts.exercises}</TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
+                      {canUpdate && (
+                        <Button asChild variant="ghost" size="icon-sm">
+                          <Link href={editHref(template)} aria-label={`Editar ${template.name}`}>
+                            <Pencil />
+                          </Link>
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar ${template.name}`} onClick={() => setToDelete(template)}>
+                          <Trash2 />
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {rows.length > 0 && (
+        <div className="flex flex-col gap-3 md:hidden">
+          {visible.map(({ template, counts }) => (
+            <Card key={template.id} className="rounded-sm">
+              <CardContent className="flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 wrap-break-word font-semibold">{template.name}</p>
+                  {(canUpdate || canDelete) && (
+                    <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações de ${template.name}`} onClick={() => setActionsTemplate(template)}>
+                      <EllipsisVertical />
                     </Button>
                   )}
-                  {canDelete && (
-                    <Button variant="outline" size="sm" className="flex-1 text-destructive hover:text-destructive" onClick={() => setToDelete(template)}>
-                      <Trash2 /> Apagar
-                    </Button>
-                  )}
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                <CardStatGrid>
+                  <CardStat label="Treinos" value={String(counts.divisions)} />
+                  <CardStat label="Exercícios" value={String(counts.exercises)} />
+                </CardStatGrid>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <div ref={sentinelRef} />
+
+      <ActionsDrawer title={actionsTemplate?.name ?? null} options={drawerOptions} onOpenChange={(open) => !open && setActionsTemplate(null)} />
 
       <DeleteDialog
         name={toDelete?.name ?? null}

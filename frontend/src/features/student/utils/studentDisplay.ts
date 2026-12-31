@@ -20,8 +20,8 @@ export function studentToForm(student: Student): StudentFormValues {
     goal: student.goal ?? "",
     birthDate: student.birthDate ?? "",
     entryDate: student.entryDate ?? "",
-    weight: student.weight === null ? "" : String(student.weight),
-    height: student.height === null ? "" : String(student.height),
+    weight: student.weight === null ? "" : String(student.weight).replace(".", ","),
+    height: student.height === null ? "" : String(student.height).replace(".", ","),
     password: "",
     isActive: student.isActive,
   };

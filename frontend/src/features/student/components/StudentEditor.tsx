@@ -6,10 +6,9 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { RequiredMark } from "@/components/RequiredMark";
-import { FileDropzone } from "@/components/FileDropzone";
 import { DateField, TextField } from "@/components/FormFields";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
-import { WebcamCapture } from "@/components/WebcamCapture";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -20,7 +19,7 @@ import { studentToForm } from "@/features/student/utils/studentDisplay";
 import { toStudentPayload, validateStudent, type StudentFormErrors } from "@/features/student/validators/studentValidators";
 import { ApiError } from "@/lib/api/errors";
 import { maskPhone } from "@/lib/masks";
-import { MEDIA_TYPES, validateMedia } from "@/lib/media";
+import { usePhotoPicker } from "@/lib/usePhotoPicker";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface StudentEditorProps {
@@ -33,19 +32,13 @@ export function StudentEditor({ student }: StudentEditorProps) {
   const [errors, setErrors] = useState<StudentFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useSavingState();
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoError, setPhotoError] = useState<string | undefined>();
+  const picker = usePhotoPicker();
   const [savedId, setSavedId] = useState(student?.id ?? null);
   const [isGenerating, setIsGenerating] = useState(false);
   const isEdit = student !== null;
 
   function set<Key extends keyof StudentFormValues>(key: Key, value: StudentFormValues[Key]): void {
     setValues((current) => ({ ...current, [key]: value }));
-  }
-
-  function choosePhoto(file: File | null): void {
-    setPhoto(file);
-    setPhotoError(validateMedia("image", file));
   }
 
   async function generateCode(): Promise<void> {
@@ -67,12 +60,12 @@ export function StudentEditor({ student }: StudentEditorProps) {
 
     const found = validateStudent(values);
     setErrors(found);
-    const foundPhoto = validateMedia("image", photo);
-    setPhotoError(foundPhoto);
-    if (Object.keys(found).length > 0 || foundPhoto) return;
+    if (Object.keys(found).length > 0) return;
+    if (picker.photo && !picker.crop) return setFormError("Aguarde a foto carregar e salve de novo.");
 
     setIsSaving(true);
     try {
+      const photo = await picker.cropped();
       const payload = toStudentPayload(values);
       const saved = savedId === null ? await studentService.store(payload) : await studentService.update(savedId, payload);
       setSavedId(saved.id);
@@ -151,18 +144,7 @@ export function StudentEditor({ student }: StudentEditorProps) {
       </FormBox>
 
       <FormBox title="Foto" icon={Camera}>
-        <FileDropzone
-          id="student-photo"
-          label="Foto"
-          hint="JPG, PNG ou WEBP até 10 MB"
-          accept={MEDIA_TYPES.image}
-          file={photo}
-          currentUrl={student?.imagePath}
-          onChange={choosePhoto}
-          error={photoError}
-          disabled={isSaving}
-        />
-        <WebcamCapture onCapture={choosePhoto} disabled={isSaving} />
+        <PhotoPicker id="student-photo" picker={picker} currentUrl={student?.imagePath} disabled={isSaving} confirmedHint="Clique em Salvar no fim da página para gravar o aluno com esta foto." />
       </FormBox>
 
       <FormBox title="Contato de emergência" icon={Siren}>

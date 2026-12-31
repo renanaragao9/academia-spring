@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatPeriod } from "@/lib/dates";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { StudentLink } from "@/features/student/components/StudentLink";
 import { assessmentService } from "@/features/assessment/services/assessmentService";
@@ -122,7 +123,7 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
                 {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={assessment.studentId} /></TableCell>}
                 <TableCell className="max-w-xs truncate text-muted-foreground">{assessment.name ?? "-"}</TableCell>
                 <TableCell className="text-muted-foreground">
-                  {formatIsoDate(assessment.startDate)} a {formatIsoDate(assessment.endDate)}
+                  {formatPeriod(assessment.startDate, assessment.endDate)}
                 </TableCell>
                 <TableCell>
                   <Badge variant={assessment.isActive ? "default" : "secondary"}>{assessment.isActive ? "Sim" : "Não"}</Badge>

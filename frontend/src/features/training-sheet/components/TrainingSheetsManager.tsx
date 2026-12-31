@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatPeriod } from "@/lib/dates";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { StudentLink } from "@/features/student/components/StudentLink";
 import { trainingSheetService } from "@/features/training-sheet/services/trainingSheetService";
@@ -129,7 +130,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground">
-                  {formatIsoDate(sheet.startDate)} a {formatIsoDate(sheet.endDate)}
+                  {formatPeriod(sheet.startDate, sheet.endDate)}
                 </TableCell>
                 <TableCell>
                   <Badge variant={sheet.isActive ? "default" : "secondary"}>{sheet.isActive ? "Sim" : "Não"}</Badge>

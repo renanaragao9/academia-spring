@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CepField } from "@/components/CepField";
+import { ColorField } from "@/components/ColorField";
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { Button } from "@/components/ui/button";
 import { configurationService } from "@/features/configuration/services/configurationService";
 import type { Configuration, ConfigurationFormValues, ConfigurationTextField } from "@/features/configuration/types/configurationTypes";
-import { configurationToForm, toConfigurationPayload, validateConfiguration } from "@/features/configuration/utils/configurationDisplay";
+import { configurationToForm, toConfigurationPayload, validateConfiguration, type ConfigurationErrors } from "@/features/configuration/utils/configurationDisplay";
 import { ApiError } from "@/lib/api/errors";
+import type { CepAddress } from "@/lib/cep";
 
 function SectionTitle({ icon: Icon, children }: { icon: LucideIcon; children: string }) {
   return (
@@ -31,7 +34,7 @@ interface ConfigurationFormProps {
 export function ConfigurationForm({ configuration, canSave }: ConfigurationFormProps) {
   const router = useRouter();
   const [values, setValues] = useState<ConfigurationFormValues>(configurationToForm(configuration));
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [errors, setErrors] = useState<ConfigurationErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -42,6 +45,17 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
   const area = (field: ConfigurationTextField, label: string, placeholder?: string) => (
     <TextAreaField id={`config-${field}`} label={label} value={values[field]} onChange={(value) => setValues((current) => ({ ...current, [field]: value }))} disabled={isSaving || !canSave} placeholder={placeholder} />
   );
+
+  function fillAddress(found: CepAddress): void {
+    setValues((current) => ({
+      ...current,
+      zipCode: found.zipCode,
+      address: found.address || current.address,
+      neighborhood: found.neighborhood || current.neighborhood,
+      city: found.city,
+      state: found.state,
+    }));
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -93,7 +107,7 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
       <section className={section}>
         <SectionTitle icon={MapPin}>Endereço</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-6">
-          <div className="sm:col-span-2">{text("zipCode", "CEP", { placeholder: "00000-000" })}</div>
+          <div className="sm:col-span-2"><CepField id="config-zipCode" value={values.zipCode} state={values.state} city={values.city} onChange={(zipCode) => setValues((current) => ({ ...current, zipCode }))} onFound={fillAddress} disabled={isSaving || !canSave} /></div>
           <div className="sm:col-span-3">{text("address", "Rua", { placeholder: "Nome da rua" })}</div>
           <div className="sm:col-span-1">{text("number", "Número", { placeholder: "123" })}</div>
           <div className="sm:col-span-2">{text("complement", "Complemento", { placeholder: "Sala, bloco..." })}</div>
@@ -110,7 +124,7 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
           {text("instagram", "Instagram", { placeholder: "@academia" })}
           {text("facebook", "Facebook", { placeholder: "facebook.com/academia" })}
           {text("youtube", "YouTube", { placeholder: "youtube.com/@academia" })}
-          {text("primaryColor", "Cor principal", { placeholder: "#0f172a" })}
+          <ColorField id="config-primaryColor" label="Cor principal" value={values.primaryColor} onChange={(primaryColor) => setValues((current) => ({ ...current, primaryColor }))} error={errors.primaryColor} disabled={isSaving || !canSave} />
         </div>
       </section>
 

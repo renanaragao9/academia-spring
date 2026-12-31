@@ -33,10 +33,10 @@ export function StatLinkCard({
   return (
     <Link href={href} aria-pressed={active} className="rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <Card className={cn("h-full rounded-sm py-0 transition-colors hover:border-brand", active && "border-brand bg-brand/5")}>
-        <CardContent className="flex items-center gap-3 px-3 py-3">
+        <CardContent className="flex items-center gap-2 px-2.5 py-3 sm:gap-3 sm:px-3">
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand",
+              "flex size-8 shrink-0 sm:size-9 items-center justify-center rounded-full bg-brand/15 text-brand",
               tone === "danger" && "bg-destructive/15 text-destructive",
               tone === "warning" && "bg-amber-500/15 text-amber-500",
             )}
@@ -44,9 +44,9 @@ export function StatLinkCard({
             <Icon className="size-4" aria-hidden="true" />
           </span>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-xs text-muted-foreground">{label}</span>
-            <span className="truncate text-lg font-bold leading-tight">{value}</span>
-            <span className="truncate text-[11px] text-muted-foreground">{hint}</span>
+            <span className="text-xs text-muted-foreground sm:truncate">{label}</span>
+            <span className={cn("truncate text-lg font-bold leading-tight", value.length > 6 && "max-sm:text-sm")}>{value}</span>
+            <span className="text-[11px] text-muted-foreground sm:truncate">{hint}</span>
           </div>
         </CardContent>
       </Card>

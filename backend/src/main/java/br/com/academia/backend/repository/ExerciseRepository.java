@@ -10,4 +10,8 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long> {
 
 	List<Exercise> findAllByCompanyId(Long companyId);
 
+	boolean existsByMuscleGroupId(Long muscleGroupId);
+
+	boolean existsByEquipmentTypeId(Long equipmentTypeId);
+
 }

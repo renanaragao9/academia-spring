@@ -4,7 +4,7 @@ import { EMPTY_USER_FORM, type UserRecord } from "@/features/user/types/userType
 import { filterUsers, isUserActive, roleName, userStats } from "@/features/user/utils/userDisplay";
 import { toUserPayload, validateUser } from "@/features/user/validators/userValidators";
 
-const user = (name: string, email: string, status: string | null = "active"): UserRecord => ({ id: 1, name, email, phone: null, status, roleId: 2, isSuperAdmin: false, lastLoginAt: null });
+const user = (name: string, email: string, status: string | null = "active"): UserRecord => ({ id: 1, name, email, phone: null, imagePath: null, status, roleId: 2, isSuperAdmin: false, lastLoginAt: null });
 
 describe("validateUser", () => {
   const valid = { ...EMPTY_USER_FORM, name: "Ana", email: "ana@x.com", password: "12345678" };
@@ -52,7 +52,7 @@ describe("userDisplay", () => {
 
 describe("userStats", () => {
   it("conta ativos, inativos, admins, sem perfil e acessos", () => {
-    const base: UserRecord = { id: 1, name: "A", email: "a@a.com", phone: null, status: "active", roleId: 1, isSuperAdmin: false, lastLoginAt: null };
+    const base: UserRecord = { id: 1, name: "A", email: "a@a.com", phone: null, imagePath: null, status: "active", roleId: 1, isSuperAdmin: false, lastLoginAt: null };
     const users: UserRecord[] = [
       { ...base, id: 1, lastLoginAt: "2026-12-09T10:00:00Z" },
       { ...base, id: 2, status: "inactive", lastLoginAt: "2026-11-01T10:00:00Z" },

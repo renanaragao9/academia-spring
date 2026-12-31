@@ -2,17 +2,20 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  imagePath: string | null;
 }
 
 export interface Company {
   id: number;
   name: string;
   slug: string;
+  imagePath: string | null;
 }
 
 export interface Session {
   user: AuthUser;
   company: Company | null;
+  primaryColor: string | null;
   superAdmin: boolean;
   permissions: string[];
 }
