@@ -5,13 +5,23 @@ export interface Student {
   email: string | null;
   phone: string | null;
   imagePath: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
   gender: string | null;
+  goal: string | null;
   birthDate: string | null;
   entryDate: string | null;
   weight: number | null;
   height: number | null;
   isActive: boolean;
   createdAt: string | null;
+  lastCheckInAt: string | null;
+}
+
+export interface CheckIn {
+  id: number;
+  studentId: number;
+  createdAt: string;
 }
 
 export interface StudentFormValues {
@@ -19,7 +29,10 @@ export interface StudentFormValues {
   code: string;
   email: string;
   phone: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
   gender: string;
+  goal: string;
   birthDate: string;
   entryDate: string;
   weight: string;
@@ -33,7 +46,10 @@ export const EMPTY_STUDENT_FORM: StudentFormValues = {
   code: "",
   email: "",
   phone: "",
+  emergencyContactName: "",
+  emergencyContactPhone: "",
   gender: "",
+  goal: "",
   birthDate: "",
   entryDate: "",
   weight: "",
@@ -47,7 +63,10 @@ export interface StudentPayload {
   code: string;
   email: string | null;
   phone: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
   gender: string | null;
+  goal: string | null;
   birthDate: string | null;
   entryDate: string | null;
   weight: number | null;
@@ -57,3 +76,5 @@ export interface StudentPayload {
 }
 
 export const GENDERS = ["Masculino", "Feminino", "Outro"] as const;
+
+export const GOALS = ["Emagrecer", "Ganhar massa muscular", "Condicionamento físico", "Saúde e bem-estar", "Reabilitação"] as const;

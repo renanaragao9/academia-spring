@@ -39,6 +39,8 @@ async function SheetContent({ params, searchParams }: { params: Promise<{ id: st
 
   await connection();
 
+  const health = can(permissions, "student-health.view") ? await apiServer<{ restrictions: string | null }>(`students/${full.sheet.studentId}/health`) : null;
+
   const back = readParam((await searchParams).voltar);
   const backHref = back.startsWith("/app/") ? back : "/app/fichas";
   const editQuery = backHref === "/app/fichas" ? "" : `?voltar=${backHref}`;
@@ -49,6 +51,7 @@ async function SheetContent({ params, searchParams }: { params: Promise<{ id: st
       studentName={optionName(options.students, full.sheet.studentId)}
       detail={buildSheetDetail(full, { exercises, muscleGroups, equipmentTypes, trainingDivisions: options.trainingDivisions })}
       status={periodStatus(full.sheet.endDate, new Date().toISOString().slice(0, 10))}
+      healthRestrictions={health?.restrictions ?? null}
       backHref={backHref}
       editHref={can(permissions, "training-sheets.update") ? `/app/fichas/${full.sheet.id}/editar${editQuery}` : null}
     />

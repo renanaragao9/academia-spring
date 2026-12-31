@@ -9,6 +9,8 @@ export const ACTION_LABELS: Record<(typeof ACTIONS)[number], string> = {
 
 export const RESOURCE_LABELS: Record<string, string> = {
   students: "Alunos",
+  "check-ins": "Check-ins",
+  "student-health": "Saúde do aluno",
   users: "Usuários",
   roles: "Perfis",
   permissions: "Permissões",

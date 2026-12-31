@@ -13,6 +13,9 @@ import br.com.academia.backend.service.student.UpdateStudentService;
 import br.com.academia.backend.service.student.StudentPhotoService;
 import br.com.academia.backend.dto.resources.NextStudentCodeResponse;
 import br.com.academia.backend.service.student.NextStudentCodeService;
+import br.com.academia.backend.dto.requests.StudentHealthRequest;
+import br.com.academia.backend.dto.resources.StudentHealthResponse;
+import br.com.academia.backend.service.student.StudentHealthService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -49,6 +52,8 @@ public class StudentController {
 
 	private final NextStudentCodeService nextStudentCodeService;
 
+	private final StudentHealthService studentHealthService;
+
 	public StudentController(
 			IndexStudentService indexStudentService,
 			ShowStudentService showStudentService,
@@ -56,8 +61,10 @@ public class StudentController {
 			UpdateStudentService updateStudentService,
 			DeleteStudentService deleteStudentService,
 			StudentPhotoService studentPhotoService,
-			NextStudentCodeService nextStudentCodeService
+			NextStudentCodeService nextStudentCodeService,
+			StudentHealthService studentHealthService
 		) {
+			this.studentHealthService = studentHealthService;
 			this.nextStudentCodeService = nextStudentCodeService;
 			this.studentPhotoService = studentPhotoService;
 			this.indexStudentService = indexStudentService;
@@ -80,6 +87,16 @@ public class StudentController {
 	@GetMapping("/{id}")
 	public StudentResponse show(@PathVariable Long id) {
 		return showStudentService.run(id);
+	}
+
+	@GetMapping("/{id}/health")
+	public StudentHealthResponse health(@PathVariable Long id) {
+		return studentHealthService.show(id);
+	}
+
+	@PutMapping("/{id}/health")
+	public StudentHealthResponse updateHealth(@PathVariable Long id, @Valid @RequestBody StudentHealthRequest request) {
+		return studentHealthService.update(id, request.restrictions());
 	}
 
 	@DeleteMapping("/{id}/photo")

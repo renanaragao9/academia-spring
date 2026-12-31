@@ -10,10 +10,13 @@ import { getAssessmentOptions, getAssessments } from "@/features/assessment/serv
 import { MonthlyFeesManager } from "@/features/monthly-fee/components/MonthlyFeesManager";
 import { getMonthlyFeeOptions, getMonthlyFees } from "@/features/monthly-fee/server/monthlyFeeServer";
 import { getPanelContext } from "@/features/panel/server/panelServer";
+import { StudentHealth } from "@/features/student/components/StudentHealth";
+import { EmergencyContact } from "@/features/student/components/EmergencyContact";
+import { StudentAttendance } from "@/features/student/components/StudentAttendance";
 import { StudentEvolution } from "@/features/student/components/StudentEvolution";
 import { StudentProfileHeader } from "@/features/student/components/StudentProfileHeader";
 import { StudentSituation } from "@/features/student/components/StudentSituation";
-import type { Student } from "@/features/student/types/studentTypes";
+import type { CheckIn, Student } from "@/features/student/types/studentTypes";
 import { feeSituation, measureSeries, sheetSituation } from "@/features/student/utils/studentInsights";
 import { TrainingSheetsManager } from "@/features/training-sheet/components/TrainingSheetsManager";
 import { getTrainingSheetDrafts, getTrainingSheetOptions, getTrainingSheets } from "@/features/training-sheet/server/trainingSheetServer";
@@ -62,11 +65,19 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
   const fee = showFees ? feeSituation(studentFees, today) : null;
   const fullAssessments = await Promise.all(studentAssessments.map((assessment) => apiServer<FullAssessment>(`assessments/${assessment.id}/full`)));
   const series = measureSeries(fullAssessments, assessmentLookups?.measurementTypes ?? []);
+  const health = can(permissions, "student-health.view") ? await apiServer<{ restrictions: string | null }>(`students/${student.id}/health`) : null;
+  const checkIns = can(permissions, "check-ins.view") ? await apiServer<CheckIn[]>(`check-ins?studentId=${student.id}`) : null;
   const firstTab = showSheets ? "fichas" : showFees ? "mensalidades" : "avaliacoes";
 
   return (
     <>
       <StudentProfileHeader student={student} canUpdate={can(permissions, "students.update")} today={today} isLate={fee?.tone === "critical"} />
+
+      {checkIns && <StudentAttendance studentId={student.id} checkIns={checkIns} today={today} canCreate={student.isActive && can(permissions, "check-ins.create")} canDelete={can(permissions, "check-ins.delete")} />}
+
+      <EmergencyContact name={student.emergencyContactName} phone={student.emergencyContactPhone} />
+
+      {health && <StudentHealth studentId={student.id} restrictions={health.restrictions} canUpdate={can(permissions, "student-health.update")} />}
 
       <StudentSituation fee={fee} sheet={showSheets ? sheetSituation(studentSheets, today) : null} />
 

@@ -85,7 +85,10 @@ public class UpdateStudentService {
 		student.setCode(studentRequest.code());
 		student.setEmail(studentRequest.email());
 		student.setPhone(studentRequest.phone());
+		student.setEmergencyContactName(studentRequest.emergencyContactName());
+		student.setEmergencyContactPhone(studentRequest.emergencyContactPhone());
 		student.setGender(studentRequest.gender());
+		student.setGoal(studentRequest.goal());
 		if (studentRequest.color() != null) {
 			student.setColor(studentRequest.color());
 		}

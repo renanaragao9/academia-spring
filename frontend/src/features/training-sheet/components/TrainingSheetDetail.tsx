@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ExerciseMedia } from "@/features/exercise/components/ExerciseMedia";
+import { HealthAlert } from "@/features/student/components/HealthAlert";
 import type { TrainingSheet } from "@/features/training-sheet/types/trainingSheetTypes";
 import type { buildSheetDetail } from "@/features/training-sheet/utils/sheetDetail";
 import { formatIsoDate } from "@/features/training-sheet/utils/trainingSheetDisplay";
@@ -21,13 +22,14 @@ interface TrainingSheetDetailProps {
   status: string;
   backHref: string;
   editHref: string | null;
+  healthRestrictions: string | null;
 }
 
 const series = (value: number | null) => value ?? "-";
 const load = (value: number | null) => (value === null ? "-" : `${toDecimalInput(value)} kg`);
 const rest = (value: number | null) => (value === null ? "-" : `${value} s`);
 
-export function TrainingSheetDetail({ sheet, studentName, detail, status, backHref, editHref }: TrainingSheetDetailProps) {
+export function TrainingSheetDetail({ sheet, studentName, detail, status, backHref, editHref, healthRestrictions }: TrainingSheetDetailProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -40,6 +42,8 @@ export function TrainingSheetDetail({ sheet, studentName, detail, status, backHr
           </Button>
         )}
       </div>
+
+      {healthRestrictions && <HealthAlert text={healthRestrictions} />}
 
       <Card className="rounded-sm">
         <CardContent className="flex flex-col gap-8 py-2 sm:px-8">

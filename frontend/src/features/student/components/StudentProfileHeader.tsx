@@ -1,4 +1,4 @@
-import { Activity, CalendarCheck, Cake, CircleCheck, CircleX, Hash, Mail, MessageCircle, PartyPopper, Phone, Ruler, VenusAndMars, Weight } from "lucide-react";
+import { Activity, CalendarCheck, Cake, CircleCheck, CircleX, Hash, Mail, MessageCircle, PartyPopper, Phone, Target, Ruler, VenusAndMars, Weight } from "lucide-react";
 
 import { BackLink } from "@/components/BackLink";
 import { IconCircle } from "@/components/IconCircle";
@@ -36,6 +36,7 @@ export function StudentProfileHeader({ student, canUpdate, today, isLate }: Stud
   });
   const contacts = [
     { icon: Hash, value: `Código ${student.code}`, href: null },
+    { icon: Target, value: student.goal && `Objetivo: ${student.goal}`, href: null },
     { icon: Mail, value: student.email, href: `mailto:${student.email}` },
     { icon: Phone, value: student.phone, href: `tel:${student.phone?.replace(/\D/g, "")}` },
   ];

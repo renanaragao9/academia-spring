@@ -97,6 +97,21 @@ public class Student implements TenantRoot {
 	@Column(nullable = false)
 	private boolean isActive = true;
 
+	@Column(nullable = true, columnDefinition = "text")
+	private String healthRestrictions;
+
+	@Column(nullable = true)
+	private String emergencyContactName;
+
+	@Column(nullable = true, length = 40)
+	private String emergencyContactPhone;
+
+	@Column(nullable = true, length = 60)
+	private String goal;
+
+	@Column(nullable = true)
+	private LocalDateTime lastCheckInAt;
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "responsible_id", nullable = true)
 	@OnDelete(action = OnDeleteAction.SET_NULL)

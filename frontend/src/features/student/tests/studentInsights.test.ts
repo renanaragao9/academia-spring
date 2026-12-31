@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ageInYears, birthdayStatus, feeSituation, measureSeries, sheetSituation, whatsappUrl } from "@/features/student/utils/studentInsights";
+import type { Student } from "@/features/student/types/studentTypes";
+import { matchesStudentStat } from "@/features/student/utils/studentDisplay";
+
+import { ageInYears, attendance, birthdayStatus, feeSituation, measureSeries, sheetSituation, whatsappUrl } from "@/features/student/utils/studentInsights";
 
 const today = "2026-12-31";
 const fee = (dueDate: string, status = "pending") => ({ id: 1, status, overdue: false, datePayment: null, startDate: dueDate, endDate: dueDate, dueDate, fullPayment: 100, discountPayment: 10, amountPaid: null, studentId: 1, paymentTypeId: 1, planTypeId: 1 });
@@ -31,6 +34,23 @@ describe("studentInsights", () => {
   it("monta o link do WhatsApp com DDI do Brasil", () => {
     expect(whatsappUrl("(85) 99000-0000", "Oi")).toBe("https://wa.me/5585990000000?text=Oi");
     expect(whatsappUrl("123", "Oi")).toBeNull();
+  });
+
+ it("resume a frequência", () => {
+    const at = (date: string) => ({ createdAt: `${date}T08:00:00` });
+
+    expect(attendance([], today).title).toBe("Sem check-in");
+    expect(attendance([at("2026-12-31"), at("2026-12-20")], today)).toMatchObject({ title: "Presente hoje", detail: "2 presenças nos últimos 30 dias" });
+    expect(attendance([at("2026-12-01")], today)).toMatchObject({ tone: "critical", title: "Última visita há 30 dias" });
+  });
+
+  it("marca como sumido só o ativo sem visita há 14 dias", () => {
+    const student = (lastCheckInAt: string | null, isActive = true) => ({ lastCheckInAt, isActive }) as Student;
+
+    expect(matchesStudentStat(student("2026-12-17T08:00:00"), "sumidos", today)).toBe(true);
+    expect(matchesStudentStat(student("2026-12-18T08:00:00"), "sumidos", today)).toBe(false);
+    expect(matchesStudentStat(student("2026-11-01T08:00:00", false), "sumidos", today)).toBe(false);
+    expect(matchesStudentStat(student(null), "sumidos", today)).toBe(false);
   });
 
   it("ordena as medidas por data", () => {

@@ -1,3 +1,4 @@
+import { ABSENT_DAYS, daysAway } from "@/features/student/utils/studentInsights";
 import type { Student, StudentFormValues } from "@/features/student/types/studentTypes";
 
 export function formatStudentDate(iso: string | null): string {
@@ -13,7 +14,10 @@ export function studentToForm(student: Student): StudentFormValues {
     code: student.code,
     email: student.email ?? "",
     phone: student.phone ?? "",
+    emergencyContactName: student.emergencyContactName ?? "",
+    emergencyContactPhone: student.emergencyContactPhone ?? "",
     gender: student.gender ?? "",
+    goal: student.goal ?? "",
     birthDate: student.birthDate ?? "",
     entryDate: student.entryDate ?? "",
     weight: student.weight === null ? "" : String(student.weight),
@@ -46,9 +50,9 @@ export function bodyMassIndex(weight: number | null, height: number | null): str
   return (weight / (meters * meters)).toFixed(1).replace(".", ",");
 }
 
-export type StudentStatFilter = "ativos" | "inativos" | "novos-mes" | "aniversariantes" | "sem-contato" | "sem-medidas";
+export type StudentStatFilter = "ativos" | "inativos" | "novos-mes" | "aniversariantes" | "sem-contato" | "sem-medidas" | "sumidos";
 
-export const isStudentStatFilter = (value: string): value is StudentStatFilter => ["ativos", "inativos", "novos-mes", "aniversariantes", "sem-contato", "sem-medidas"].includes(value);
+export const isStudentStatFilter = (value: string): value is StudentStatFilter => ["ativos", "inativos", "novos-mes", "aniversariantes", "sem-contato", "sem-medidas", "sumidos"].includes(value);
 
 export function matchesStudentStat(student: Student, filter: StudentStatFilter, today: string): boolean {
   switch (filter) {
@@ -64,6 +68,8 @@ export function matchesStudentStat(student: Student, filter: StudentStatFilter, 
       return !student.phone && !student.email;
     case "sem-medidas":
       return student.weight === null || student.height === null;
+    case "sumidos":
+      return student.isActive && (daysAway(student.lastCheckInAt, today) ?? 0) >= ABSENT_DAYS;
   }
 }
 
@@ -75,10 +81,11 @@ export interface StudentStats {
   birthdays: number;
   noContact: number;
   noMeasures: number;
+  absent: number;
 }
 
 export function studentStats(students: readonly Student[], today: string): StudentStats {
   const count = (filter: StudentStatFilter) => students.filter((student) => matchesStudentStat(student, filter, today)).length;
 
-  return { total: students.length, active: count("ativos"), inactive: count("inativos"), newThisMonth: count("novos-mes"), birthdays: count("aniversariantes"), noContact: count("sem-contato"), noMeasures: count("sem-medidas") };
+  return { total: students.length, active: count("ativos"), inactive: count("inativos"), newThisMonth: count("novos-mes"), birthdays: count("aniversariantes"), noContact: count("sem-contato"), noMeasures: count("sem-medidas"), absent: count("sumidos") };
 }

@@ -114,3 +114,23 @@ export function measureSeries(assessments: readonly FullAssessment[], types: rea
 
   return [...series.values()].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }
+
+export const ABSENT_DAYS = 14;
+
+export function daysAway(lastCheckInAt: string | null, today: string): number | null {
+  return lastCheckInAt ? daysBetween(lastCheckInAt.slice(0, 10), today) : null;
+}
+
+export function attendance(checkIns: readonly { createdAt: string }[], today: string): Situation {
+  const dates = checkIns.map((checkIn) => checkIn.createdAt.slice(0, 10)).sort();
+  const last = dates.at(-1);
+  if (!last) return { tone: "neutral", title: "Sem check-in", detail: "Nenhuma presença registrada" };
+
+  const away = daysBetween(last, today);
+  const recent = dates.filter((date) => daysBetween(date, today) < 30).length;
+  const detail = `${recent} ${recent === 1 ? "presença" : "presenças"} nos últimos 30 dias`;
+
+  if (away === 0) return { tone: "good", title: "Presente hoje", detail };
+
+  return { tone: away >= ABSENT_DAYS ? "critical" : "good", title: `Última visita há ${days(away)}`, detail };
+}

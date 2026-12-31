@@ -13,6 +13,7 @@ import { DateField, TextField } from "@/components/FormFields";
 import { Button } from "@/components/ui/button";
 import { FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { SelectedStudentHealth } from "@/features/student/components/SelectedStudentHealth";
 import { trainingSheetService } from "@/features/training-sheet/services/trainingSheetService";
 import type { DivisionFormValues, ExerciseFormValues, FullTrainingSheet, Option, SheetDraft, TrainingSheetFormValues, TrainingSheetOptions } from "@/features/training-sheet/types/trainingSheetTypes";
 import { draftToForm, emptyTrainingSheetForm, newDivision, newExercise, trainingSheetToForm } from "@/features/training-sheet/utils/trainingSheetDisplay";
@@ -139,6 +140,8 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
           <FieldLabel htmlFor="sheet-active">Ativa</FieldLabel>
         </div>
       </section>
+
+      <SelectedStudentHealth studentId={values.studentId} />
 
       <section className="flex flex-col gap-4">
         <div className="flex items-end justify-between gap-3">

@@ -6,7 +6,7 @@ import { toStudentPayload, validateStudent } from "@/features/student/validators
 
 const student = (name: string, code: string, email: string | null = null): Student => ({
   id: 1, name, code, email, phone: null,
-  imagePath: null, gender: null, birthDate: null, entryDate: null, weight: null, height: null, isActive: true, createdAt: null,
+  imagePath: null, emergencyContactName: null, emergencyContactPhone: null, gender: null, goal: null, birthDate: null, entryDate: null, weight: null, height: null, isActive: true, createdAt: null, lastCheckInAt: null,
 });
 
 describe("validateStudent", () => {
@@ -55,13 +55,13 @@ describe("studentDisplay", () => {
 
 describe("studentStats", () => {
   it("conta ativos, inativos, novos, aniversariantes, sem contato e sem medidas", () => {
-    const base: Student = { id: 1, name: "A", code: "1", email: "a@a.com", phone: null, imagePath: null, gender: null, birthDate: "1990-12-20", entryDate: "2026-12-02", weight: 70, height: 1.7, isActive: true, createdAt: null };
+    const base: Student = { id: 1, name: "A", code: "1", email: "a@a.com", phone: null, imagePath: null, emergencyContactName: null, emergencyContactPhone: null, gender: null, goal: null, birthDate: "1990-12-20", entryDate: "2026-12-02", weight: 70, height: 1.7, isActive: true, createdAt: null, lastCheckInAt: null };
     const students: Student[] = [
       base,
       { ...base, id: 2, isActive: false, birthDate: "1990-05-20", entryDate: "2025-01-01", email: null },
       { ...base, id: 3, weight: null, birthDate: null, entryDate: null },
     ];
 
-    expect(studentStats(students, "2026-12-10")).toEqual({ total: 3, active: 2, inactive: 1, newThisMonth: 1, birthdays: 1, noContact: 1, noMeasures: 1 });
+    expect(studentStats(students, "2026-12-10")).toEqual({ total: 3, active: 2, inactive: 1, newThisMonth: 1, birthdays: 1, noContact: 1, noMeasures: 1, absent: 0 });
   });
 });

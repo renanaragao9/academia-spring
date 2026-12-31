@@ -15,7 +15,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { studentService } from "@/features/student/services/studentService";
-import { EMPTY_STUDENT_FORM, GENDERS, type Student, type StudentFormValues } from "@/features/student/types/studentTypes";
+import { EMPTY_STUDENT_FORM, GENDERS, GOALS, type Student, type StudentFormValues } from "@/features/student/types/studentTypes";
 import { studentToForm } from "@/features/student/utils/studentDisplay";
 import { toStudentPayload, validateStudent, type StudentFormErrors } from "@/features/student/validators/studentValidators";
 import { ApiError } from "@/lib/api/errors";
@@ -139,6 +139,10 @@ export function StudentFormDialog({ student, onOpenChange }: StudentFormDialogPr
         </Field>
         <TextField id="student-phone" label="Telefone" placeholder="(00) 00000-0000" value={values.phone} onChange={(value) => set("phone", maskPhone(value))} disabled={isSaving} />
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField id="student-emergency-name" label="Contato de emergência" placeholder="Nome e parentesco" maxLength={255} value={values.emergencyContactName} onChange={(value) => set("emergencyContactName", value)} disabled={isSaving} />
+        <TextField id="student-emergency-phone" label="Telefone de emergência" placeholder="(00) 00000-0000" value={values.emergencyContactPhone} onChange={(value) => set("emergencyContactPhone", maskPhone(value))} disabled={isSaving} />
+      </div>
       <TextField id="student-email" label="E-mail" required type="email" placeholder="aluno@email.com" value={values.email} onChange={(value) => set("email", value)} error={errors.email} disabled={isSaving} />
       <TextField
         id="student-password"
@@ -169,6 +173,22 @@ export function StudentFormDialog({ student, onOpenChange }: StudentFormDialogPr
         </Field>
         <DateField id="student-birth" label="Nascimento" value={values.birthDate} onChange={(value) => set("birthDate", value)} disabled={isSaving} />
       </div>
+      <Field>
+        <FieldLabel htmlFor="student-goal">Objetivo</FieldLabel>
+        <Select value={values.goal} onValueChange={(value) => set("goal", value === "none" ? "" : value)} disabled={isSaving}>
+          <SelectTrigger id="student-goal" className="w-full">
+            <SelectValue placeholder="Selecione" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Não informado</SelectItem>
+            {GOALS.map((goal) => (
+              <SelectItem key={goal} value={goal}>
+                {goal}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
       <div className="grid gap-4 sm:grid-cols-3">
         <DateField id="student-entry" label="Entrada" value={values.entryDate} onChange={(value) => set("entryDate", value)} disabled={isSaving} />
         <TextField id="student-weight" label="Peso (kg)" inputMode="decimal" placeholder="70,5" value={values.weight} onChange={(value) => set("weight", value)} error={errors.weight} disabled={isSaving} />
