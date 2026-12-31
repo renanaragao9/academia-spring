@@ -40,6 +40,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 
 @Component
@@ -147,7 +148,7 @@ public class DevSeeder implements ApplicationRunner {
 			return student;
 		});
 
-		List<EquipmentType> equipmentTypes = create(List.of("Barra", "Halteres", "Máquina", "Polia", "Peso corporal",
+		List<EquipmentType> equipmentTypes = create(List.of("Barra", "Haltere", "Máquina", "Cabo e Polia", "Peso corporal",
 				"Kettlebell", "Elástico", "Banco", "Anilha", "Smith"), (name, i) -> {
 			EquipmentType type = new EquipmentType();
 			type.setName(name);
@@ -163,13 +164,33 @@ public class DevSeeder implements ApplicationRunner {
 			return group;
 		});
 
-		List<String> exerciseNames = List.of("Supino reto", "Remada curvada", "Desenvolvimento", "Rosca direta",
-				"Tríceps na polia", "Agachamento livre", "Elevação pélvica", "Abdominal", "Panturrilha em pé", "Rosca de punho");
+		List<String> exerciseNames = List.of("Supino Reto Barra", "Remada curvada", "Desenvolvimento", "Rosca Direta Polia",
+				"Tríceps Barra", "Agachamento livre", "Elevação pélvica", "Abdominal", "Panturrilha em pé", "Rosca de punho");
+		List<Integer> exerciseEquipment = List.of(0, 1, 2, 3, 3, 5, 6, 7, 8, 9);
+		Map<String, String[]> exerciseMedia = Map.of(
+				"Supino Reto Barra", new String[] { "/exercises/images/5b50798513627f8cc7f73ad88a01a093supino.jpg",
+						"/exercises/gifs/0d1c95c1bb589bb59cb2ec533400cb68supino.gif" },
+				"Desenvolvimento", new String[] { "/exercises/images/3fc74e6d9496a2ba7c365b87a2183a72desenvolvimento.jpg",
+						"/exercises/gifs/3fc74e6d9496a2ba7c365b87a2183a72desenvolvimento.gif" },
+				"Rosca Direta Polia", new String[] { "/exercises/images/a278f17cd277d291e24bd66110b2caa8rosca-direta-polia.png",
+						"/exercises/gifs/6e56509f3fdc77a6df4563a9f824d962rosca-direta-polia.gif" },
+				"Tríceps Barra", new String[] { "/exercises/images/4ed8f1d19f9eb6d5b3bd55589166558ctriceps-barra.jpg",
+						"/exercises/gifs/7583fe817a320a7cb19f35b9fcc36dcatriceps-barra.gif" },
+				"Abdominal", new String[] { "/exercises/images/d7d71f6e28518f3d756ab6cf97c26936abdominal.jpg",
+						"/exercises/gifs/d7d71f6e28518f3d756ab6cf97c26936abdominal.gif" },
+				"Panturrilha em pé", new String[] { "/exercises/images/b6075c89818d48900196101882be596dpanturrilha-em-pe.jpg",
+						"/exercises/gifs/b6075c89818d48900196101882be596dpanturrilha-em-pe.gif" },
+				"Rosca de punho", new String[] { "/exercises/images/7e14cd7b74c976986f0d84570bb501d7rosca-de-punho.jpg",
+						"/exercises/gifs/7e14cd7b74c976986f0d84570bb501d7rosca-de-punho.gif" });
 		List<Exercise> exercises = create(exerciseNames, (name, i) -> {
 			Exercise exercise = new Exercise();
 			exercise.setName(name);
-			exercise.setEquipmentType(equipmentTypes.get(i));
+			exercise.setEquipmentType(equipmentTypes.get(exerciseEquipment.get(i)));
 			exercise.setMuscleGroup(muscleGroups.get(i));
+			if (exerciseMedia.containsKey(name)) {
+				exercise.setImagePath(exerciseMedia.get(name)[0]);
+				exercise.setGifPath(exerciseMedia.get(name)[1]);
+			}
 			exercise.setCompany(company);
 			return exercise;
 		});

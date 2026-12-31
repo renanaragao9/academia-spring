@@ -159,6 +159,24 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
 
       <div ref={sentinelRef} />
 
+      {exercises.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          As imagens padrão são adaptadas de{" "}
+          <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noreferrer" className="underline">
+            Open Exercises Dataset
+          </a>
+          , de Laurent Wu, sob licença{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline">
+            CC BY 4.0
+          </a>
+          , e de outras fontes abertas.{" "}
+          <a href="/exercises/CREDITS.md" target="_blank" rel="noreferrer" className="underline">
+            Ver créditos
+          </a>
+          .
+        </p>
+      )}
+
       <ActionsDrawer title={actionsExercise?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExercise(null)} />
 
       {dialog && <ExerciseFormDialog key={dialogKey} exercise={dialog.kind === "edit" ? dialog.exercise : null} muscleGroups={muscleGroups} equipmentTypes={equipmentTypes} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
