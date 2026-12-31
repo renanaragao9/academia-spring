@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { apiBaseUrl } from "@/lib/api/server";
 import { clearToken, getToken } from "@/lib/auth/session";
 
+const CHAT_FILE = /^chat\/conversations\/\d+\/attachments\/\d+$/;
 const BLOCKED = ["auth/login", "auth/register"];
 
 async function proxy(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -32,7 +33,15 @@ async function proxy(request: Request, { params }: { params: Promise<{ path: str
 
   return new Response(response.status === 204 ? null : response.body, {
     status: response.status,
-    headers: { "Content-Type": response.headers.get("content-type") ?? "application/json" },
+    headers: {
+      "Content-Type": response.headers.get("content-type") ?? "application/json",
+      ...(response.ok &&
+        CHAT_FILE.test(target) && {
+          "Content-Disposition": response.headers.get("content-disposition") ?? "attachment",
+          "Cache-Control": "private, max-age=3600",
+          "X-Content-Type-Options": "nosniff",
+        }),
+    },
   });
 }
 

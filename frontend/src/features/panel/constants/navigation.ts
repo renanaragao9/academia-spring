@@ -9,6 +9,7 @@ import {
   Layers,
   LayoutDashboard,
   ListChecks,
+  MessageCircle,
   MessagesSquare,
   Package,
   Receipt,
@@ -37,6 +38,8 @@ export interface NavGroup {
   items: readonly NavItem[];
 }
 
+export const CHAT_ROUTE = "/app/chat";
+
 export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   { label: "Geral", items: [{ label: "Visão geral", href: "/app", icon: LayoutDashboard }] },
   {
@@ -44,6 +47,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
     items: [
       { label: "Alunos", href: "/app/alunos", icon: Users, permission: "students.view" },
       { label: "Comunidade", href: "/app/comunidade", icon: MessagesSquare, permission: "community.view" },
+      { label: "Chat", href: CHAT_ROUTE, icon: MessageCircle, permission: "chat.view" },
     ],
   },
   {

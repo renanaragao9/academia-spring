@@ -11,7 +11,7 @@ public final class Resources {
 			"expenses", "expense-types", "equipment-types", "exercises", "measurement-types",
 			"monthly-fees", "muscle-groups", "payment-types", "plan-types",
 			"training-sheets", "training-sheet-divisions", "training-divisions", "training-exercises",
-			"assessments", "assessment-items", "student-health", "check-ins", "community");
+			"assessments", "assessment-items", "student-health", "check-ins", "community", "chat");
 
 	public static final List<String> ACTIONS = List.of("view", "create", "update", "delete");
 

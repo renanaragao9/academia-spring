@@ -4,13 +4,16 @@ import { Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar";
-import { NAVIGATION_GROUPS } from "@/features/panel/constants/navigation";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar";
+import { useChat } from "@/features/chat/components/ChatProvider";
+import { badgeLabel } from "@/features/chat/utils/chat";
+import { CHAT_ROUTE, NAVIGATION_GROUPS } from "@/features/panel/constants/navigation";
 import { filterGroups, isActiveRoute } from "@/features/panel/utils/navigation";
 
 export function AppSidebar({ permissions }: { permissions: string[] }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  const { unread } = useChat();
   const closeMobile = () => setOpenMobile(false);
   const groups = filterGroups(NAVIGATION_GROUPS, permissions);
 
@@ -38,6 +41,11 @@ export function AppSidebar({ permissions }: { permissions: string[] }) {
                         <span>{item.label}</span>
                       </Link>
                     </SidebarMenuButton>
+                    {item.href === CHAT_ROUTE && unread > 0 && (
+                      <SidebarMenuBadge aria-label={`${unread} mensagens não lidas`} className="top-2.5 rounded-full bg-brand px-1.5 font-bold text-brand-foreground peer-hover/menu-button:text-brand-foreground peer-data-active/menu-button:text-brand-foreground">
+                        {badgeLabel(unread)}
+                      </SidebarMenuBadge>
+                    )}
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>

@@ -3,11 +3,12 @@ import { NextResponse } from "next/server";
 import { appStudentFetch } from "@/features/AppStudent/server/appStudentServer";
 
 const SHARED_IMAGE = /^(logo|exercises\/\d+\/(image|gif)|community\/posts\/\d+\/image|community\/students\/\d+\/photo)$/;
+const CHAT_FILE = /^chat\/attachments\/\d+$/;
 const ALLOWED: Record<string, RegExp> = {
-  GET: /^(photo|logo|exercises\/\d+\/(image|gif)|community\/highlights|community\/posts(\/\d+\/(comments|image))?|community\/students\/\d+\/photo)$/,
-  POST: /^community\/posts(\/\d+\/comments)?$/,
-  PUT: /^(photo|password|community\/posts\/\d+\/like)$/,
-  DELETE: /^(photo|community\/(posts|comments)\/\d+)$/,
+  GET: /^(photo|logo|exercises\/\d+\/(image|gif)|chat\/(ticket|unread|presence|gifs|messages(\/\d+)?|attachments\/\d+)|community\/highlights|community\/posts(\/\d+\/(comments|image))?|community\/students\/\d+\/photo)$/,
+  POST: /^(chat\/(messages|gif)|community\/posts(\/\d+\/comments)?)$/,
+  PUT: /^(photo|password|chat\/(read|pin|messages\/\d+(\/reaction)?)|community\/posts\/\d+\/like)$/,
+  DELETE: /^(photo|chat\/messages\/\d+|community\/(posts|comments)\/\d+)$/,
 };
 
 async function proxy(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -25,8 +26,9 @@ async function proxy(request: Request, { params }: { params: Promise<{ path: str
     status: response.status,
     headers: {
       "Content-Type": response.headers.get("content-type") ?? "application/json",
-      "Cache-Control": response.ok && SHARED_IMAGE.test(path) ? "private, max-age=3600" : "no-store",
+      "Cache-Control": response.ok && (SHARED_IMAGE.test(path) || CHAT_FILE.test(path)) ? "private, max-age=3600" : "no-store",
       "X-Content-Type-Options": "nosniff",
+      ...(CHAT_FILE.test(path) && { "Content-Disposition": response.headers.get("content-disposition") ?? "attachment" }),
     },
   });
 }

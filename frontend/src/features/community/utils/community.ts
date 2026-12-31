@@ -8,11 +8,14 @@ export const MAX_COMMENT = 1000;
 const COLLAPSE_CHARS = 280;
 const COLLAPSE_LINES = 6;
 
-export function stampLabel(createdAt: string, today: string): string {
-  const day = createdAt.slice(0, 10);
-  const label = day === today ? "Hoje" : day === addDaysIso(today, -1) ? "Ontem" : day.split("-").reverse().join("/");
+export function dayLabel(day: string, today: string): string {
+  if (day === today) return "Hoje";
 
-  return `${label} às ${createdAt.slice(11, 16)}`;
+  return day === addDaysIso(today, -1) ? "Ontem" : day.split("-").reverse().join("/");
+}
+
+export function stampLabel(createdAt: string, today: string): string {
+  return `${dayLabel(createdAt.slice(0, 10), today)} às ${createdAt.slice(11, 16)}`;
 }
 
 export function authorIdentity(author: CommunityAuthor, company: CommunityCompany): { name: string; imagePath: string | null } {

@@ -31,6 +31,10 @@ public class AuthThrottle {
 
 	static final int COMMENTS_PER_STUDENT = 60;
 
+	static final int MESSAGES_PER_STUDENT = 200;
+
+	static final int GIFS_PER_STUDENT = 200;
+
 	private static final Duration LOGIN_WINDOW = Duration.ofMinutes(15);
 	private static final Duration REGISTER_WINDOW = Duration.ofHours(1);
 	private static final int PURGE_SIZE = 10_000;
@@ -101,6 +105,14 @@ public class AuthThrottle {
 
 	public void comment(Long studentId) {
 		acquire("community-comment:" + studentId, COMMENTS_PER_STUDENT, REGISTER_WINDOW);
+	}
+
+	public void message(Long studentId) {
+		acquire("chat-message:" + studentId, MESSAGES_PER_STUDENT, REGISTER_WINDOW);
+	}
+
+	public void gifs(Long studentId) {
+		acquire("chat-gifs:" + studentId, GIFS_PER_STUDENT, REGISTER_WINDOW);
 	}
 
 	private void acquire(String key, int max, Duration duration) {

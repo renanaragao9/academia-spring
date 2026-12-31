@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, type ReactNode } from "react";
 
+import { appStudentChatConnection } from "@/features/AppStudent/services/appStudentService";
 import type { AppStudent } from "@/features/AppStudent/types/appStudentTypes";
+import { ChatProvider, type ChatNotice } from "@/features/chat/components/ChatProvider";
+
+const describeChat = async (): Promise<ChatNotice> => ({ title: "Nova mensagem da academia", href: "/aluno/chat" });
 
 const STALE_MS = 5 * 60 * 1000;
 
@@ -40,5 +44,9 @@ export function AppStudentProvider({ data, today, children }: { data: AppStudent
     return () => document.removeEventListener("visibilitychange", handleVisibility);
   }, [router]);
 
-  return <AppStudentContext value={{ ...data, today }}>{children}</AppStudentContext>;
+  return (
+    <AppStudentContext value={{ ...data, today }}>
+      <ChatProvider api={appStudentChatConnection} side="student" describe={describeChat}>{children}</ChatProvider>
+    </AppStudentContext>
+  );
 }

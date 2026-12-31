@@ -2,6 +2,7 @@ package br.com.academia.backend.repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import br.com.academia.backend.entity.Student;
 
@@ -20,6 +21,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 			where s.company.id = :companyId and s.isActive = true and (s.birthDate is not null or s.entryDate is not null)
 			""")
 	List<Milestone> milestones(@Param("companyId") Long companyId);
+
+	Optional<Student> findByIdAndCompanyId(Long id, Long companyId);
 
 	List<Student> findByCodeIgnoreCase(String code);
 
