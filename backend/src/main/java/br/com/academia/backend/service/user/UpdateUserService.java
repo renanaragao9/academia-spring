@@ -70,7 +70,7 @@ public class UpdateUserService {
 
 	static void fill(User user, UserRequest userRequest, Company company, Role role) {
 		user.setName(userRequest.name());
-		user.setEmail(userRequest.email());
+		user.setEmail(userRequest.email().trim().toLowerCase());
 		user.setPhone(userRequest.phone());
 		if (userRequest.status() != null) {
 			user.setStatus(userRequest.status());
