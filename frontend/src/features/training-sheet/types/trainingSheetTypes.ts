@@ -33,6 +33,7 @@ export interface FullTrainingSheet {
 export interface Option {
   id: number;
   name: string;
+  imagePath?: string | null;
 }
 
 export interface TrainingSheetOptions {

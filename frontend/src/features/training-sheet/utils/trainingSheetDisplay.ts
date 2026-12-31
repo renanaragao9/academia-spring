@@ -2,11 +2,8 @@ import type { DivisionFormValues, ExerciseFormValues, FullTrainingSheet, SheetDr
 import { addDaysIso } from "@/lib/dates";
 import { toDecimalInput } from "@/lib/numbers";
 
-let counter = 0;
-
 function nextKey(prefix: string): string {
-  counter += 1;
-  return `${prefix}-${counter}`;
+  return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function newExercise(): ExerciseFormValues {

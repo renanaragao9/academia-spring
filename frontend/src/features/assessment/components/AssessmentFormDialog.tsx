@@ -11,6 +11,7 @@ import { RecordFormDialog } from "@/components/RecordFormDialog";
 import { Button } from "@/components/ui/button";
 import { FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { StudentSelect } from "@/features/student/components/StudentSelect";
 import { assessmentService } from "@/features/assessment/services/assessmentService";
 import type { AssessmentFormValues, AssessmentOptions, FullAssessment, ItemFormValues, Option } from "@/features/assessment/types/assessmentTypes";
 import { assessmentToForm, emptyAssessmentForm, newItem } from "@/features/assessment/utils/assessmentDisplay";
@@ -79,7 +80,7 @@ export function AssessmentFormDialog({ full, options, defaultStudentId, onOpenCh
     >
       <section className="flex flex-col gap-4 rounded-sm border p-4">
         <h3 className="text-sm font-semibold">Dados da avaliação</h3>
-        <ChoiceSelect id="assessment-student" label="Aluno" choices={toChoices(options.students)} value={values.studentId} onChange={(value) => set("studentId", value)} error={errors.studentId} disabled={isSaving} />
+        <StudentSelect id="assessment-student" students={options.students} value={values.studentId} onChange={(value) => set("studentId", value)} error={errors.studentId} disabled={isSaving} />
         <TextField id="assessment-name" label="Nome" placeholder="Ex.: Avaliação inicial" value={values.name} onChange={(value) => set("name", value)} disabled={isSaving} />
         <div className="grid gap-4 sm:grid-cols-2">
           <DateField id="assessment-start" label="Início" value={values.startDate} onChange={(value) => set("startDate", value)} error={errors.startDate} disabled={isSaving} />

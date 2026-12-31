@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronsUpDown, Loader2, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,12 +11,14 @@ import { cn } from "@/lib/utils";
 export interface SearchSelectOption {
   value: string;
   label: string;
+  icon?: ReactNode;
 }
 
 interface SearchSelectProps {
   id?: string;
   value: string;
   selectedLabel: string;
+  selectedIcon?: ReactNode;
   placeholder: string;
   searchPlaceholder?: string;
   emptyLabel?: string;
@@ -38,6 +40,7 @@ export function SearchSelect({
   id,
   value,
   selectedLabel,
+  selectedIcon,
   placeholder,
   searchPlaceholder = "Buscar...",
   emptyLabel = "Nada encontrado.",
@@ -108,7 +111,10 @@ export function SearchSelect({
           disabled={disabled}
           className={cn("w-full cursor-pointer justify-between font-normal", !value && "text-muted-foreground")}
         >
-          <span className="truncate">{value ? selectedLabel : placeholder}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            {value && selectedIcon}
+            <span className="truncate">{value ? selectedLabel : placeholder}</span>
+          </span>
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
@@ -143,6 +149,7 @@ export function SearchSelect({
                 className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted"
               >
                 <Check className={cn("size-4 shrink-0 text-brand", option.value === value ? "opacity-100" : "opacity-0")} aria-hidden="true" />
+                {option.icon}
                 <span className="truncate">{option.label}</span>
               </button>
             </li>

@@ -25,6 +25,7 @@ export interface FullAssessment {
 export interface Option {
   id: number;
   name: string;
+  imagePath?: string | null;
 }
 
 export interface AssessmentOptions {

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
 import { DateField, TextField } from "@/components/FormFields";
 import { RecordFormDialog } from "@/components/RecordFormDialog";
+import { StudentSelect } from "@/features/student/components/StudentSelect";
 import { monthlyFeeService } from "@/features/monthly-fee/services/monthlyFeeService";
 import { EMPTY_MONTHLY_FEE_FORM, MONTHLY_FEE_STATUSES, type MonthlyFee, type MonthlyFeeFormValues, type MonthlyFeeOptions, type Option } from "@/features/monthly-fee/types/monthlyFeeTypes";
 import { monthlyFeeToForm } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
@@ -76,7 +77,7 @@ export function MonthlyFeeFormDialog({ fee, options, defaultStudentId, onOpenCha
       formError={formError}
       onSubmit={handleSubmit}
     >
-      <ChoiceSelect id="fee-student" label="Aluno" choices={toChoices(options.students)} value={values.studentId} onChange={(value) => set("studentId", value)} error={errors.studentId} disabled={isSaving} />
+      <StudentSelect id="fee-student" students={options.students} value={values.studentId} onChange={(value) => set("studentId", value)} error={errors.studentId} disabled={isSaving} />
       <div className="grid gap-4 sm:grid-cols-2">
         <ChoiceSelect id="fee-plan" label="Plano" choices={toChoices(options.planTypes)} value={values.planTypeId} onChange={(value) => set("planTypeId", value)} error={errors.planTypeId} disabled={isSaving} />
         <ChoiceSelect id="fee-payment-type" label="Forma de pagamento" choices={toChoices(options.paymentTypes)} value={values.paymentTypeId} onChange={(value) => set("paymentTypeId", value)} error={errors.paymentTypeId} disabled={isSaving} />
