@@ -4,18 +4,20 @@ import { Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar";
 import { NAVIGATION_GROUPS } from "@/features/panel/constants/navigation";
 import { filterGroups, isActiveRoute } from "@/features/panel/utils/navigation";
 
 export function AppSidebar({ permissions }: { permissions: string[] }) {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+  const closeMobile = () => setOpenMobile(false);
   const groups = filterGroups(NAVIGATION_GROUPS, permissions);
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <Link href="/app" className="flex items-center gap-2 px-2 py-1.5">
+        <Link href="/app" onClick={closeMobile} className="flex items-center gap-2 px-2 py-1.5">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
             <Dumbbell className="size-5" aria-hidden="true" />
           </span>
@@ -31,7 +33,7 @@ export function AppSidebar({ permissions }: { permissions: string[] }) {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton asChild className="h-10 gap-3 text-base [&_svg]:size-5" isActive={isActiveRoute(pathname, item.href)} tooltip={item.label}>
-                      <Link href={item.href}>
+                      <Link href={item.href} onClick={closeMobile}>
                         <item.icon />
                         <span>{item.label}</span>
                       </Link>

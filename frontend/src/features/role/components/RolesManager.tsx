@@ -52,7 +52,7 @@ export function RolesManager({ roles, permissions, canCreate, canUpdate, canDele
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button className="ml-auto h-10 px-4 text-sm" onClick={() => open({ kind: "create" })}>
+          <Button className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => open({ kind: "create" })}>
             <Plus className="size-4" /> Incluir
           </Button>
         )}

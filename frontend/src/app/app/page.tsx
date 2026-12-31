@@ -1,8 +1,18 @@
 import { Suspense } from "react";
 
+import { ImportCatalogCard } from "@/features/exercise/components/ImportCatalogCard";
+import { canImportCatalog } from "@/features/exercise/utils/canImportCatalog";
+
 import { MonthlyFeesCard, StatCardSkeleton, StudentsCard, TrainingSheetsCard, UsersCard } from "@/features/panel/components/OverviewCards";
+import { getPanelContext } from "@/features/panel/server/panelServer";
 
 export const metadata = { title: "Visão geral" };
+
+async function CatalogContent() {
+  const { permissions } = await getPanelContext();
+
+  return canImportCatalog(permissions) ? <ImportCatalogCard /> : null;
+}
 
 export default function OverviewPage() {
   return (
@@ -19,6 +29,10 @@ export default function OverviewPage() {
           </Suspense>
         ))}
       </section>
+
+      <Suspense fallback={null}>
+        <CatalogContent />
+      </Suspense>
     </>
   );
 }

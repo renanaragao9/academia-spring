@@ -1,0 +1,809 @@
+{
+  "muscleGroups": [
+    {
+      "name": "Peito",
+      "description": "Músculo peitoral maior e menor"
+    },
+    {
+      "name": "Costas",
+      "description": "Latíssimo do dorso, romboides e trapézio"
+    },
+    {
+      "name": "Ombros",
+      "description": "Deltoides anterior, medial e posterior"
+    },
+    {
+      "name": "Bíceps",
+      "description": "Bíceps braquial e braquiorradial"
+    },
+    {
+      "name": "Tríceps",
+      "description": "Tríceps braquial — cabeças longa, lateral e medial"
+    },
+    {
+      "name": "Antebraço",
+      "description": "Flexores e extensores do antebraço"
+    },
+    {
+      "name": "Abdômen",
+      "description": "Reto abdominal, oblíquos e transverso"
+    },
+    {
+      "name": "Quadríceps",
+      "description": "Quatro cabeças da parte anterior da coxa"
+    },
+    {
+      "name": "Posterior de Coxa",
+      "description": "Isquiotibiais — bíceps femoral, semitendíneo e semimembranoso"
+    },
+    {
+      "name": "Glúteos",
+      "description": "Glúteo máximo, médio e mínimo"
+    },
+    {
+      "name": "Panturrilha",
+      "description": "Gastrocnêmio e sóleo"
+    },
+    {
+      "name": "Lombar",
+      "description": "Eretores da espinha e multífidos"
+    },
+    {
+      "name": "Trapézio",
+      "description": "Trapézio superior, médio e inferior"
+    },
+    {
+      "name": "Core",
+      "description": "Musculatura estabilizadora do tronco"
+    }
+  ],
+  "equipmentTypes": [
+    {
+      "name": "Barra",
+      "description": "Barra olímpica ou comum para exercícios com peso livre"
+    },
+    {
+      "name": "Haltere",
+      "description": "Par de pesos livres para exercícios unilaterais ou bilaterais"
+    },
+    {
+      "name": "Kettlebell",
+      "description": "Peso em formato de sino para exercícios funcionais"
+    },
+    {
+      "name": "Máquina",
+      "description": "Equipamento guiado por trilhos ou cabos"
+    },
+    {
+      "name": "Cabo e Polia",
+      "description": "Sistema de cabos e polias para exercícios variados"
+    },
+    {
+      "name": "Elástico",
+      "description": "Faixa ou tubo elástico para resistência progressiva"
+    },
+    {
+      "name": "Bola Suíça",
+      "description": "Bola de estabilidade para core e equilíbrio"
+    },
+    {
+      "name": "TRX / Suspensão",
+      "description": "Treinamento em suspensão com alças"
+    },
+    {
+      "name": "Banco",
+      "description": "Banco plano, inclinado ou declinado"
+    },
+    {
+      "name": "Esteira",
+      "description": "Equipamento de cardio para caminhada e corrida"
+    },
+    {
+      "name": "Bicicleta Ergométrica",
+      "description": "Equipamento de cardio em formato de bicicleta"
+    },
+    {
+      "name": "Remo Ergométrico",
+      "description": "Equipamento de cardio que simula o remo"
+    },
+    {
+      "name": "Peso Corporal",
+      "description": "Exercícios realizados apenas com o peso do próprio corpo"
+    }
+  ],
+  "exercises": [
+    {
+      "name": "Agachamento Livre",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/c8065810271324cdb7ef199ac8a11137agachamento-livre.jpg",
+      "gif": "/exercises/gifs/1475f8a7f48ae76f1af5f57a4b056adeagachamento-livre.gif"
+    },
+    {
+      "name": "Agachamento Terra",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/670edebf9518453c40f1fd3b475af23eagachamento-terra.jpg",
+      "gif": "/exercises/gifs/4e9465c6841f86685b9cc94b0b967b1bagachamento-terra.gif"
+    },
+    {
+      "name": "Abdução de Quadril",
+      "muscleGroup": "Glúteos",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/1858232a44b7bbf43004ed1a5d9eab8fabducao-de-quadril.png",
+      "gif": "/exercises/gifs/d18286c6c7e2abd31cf12c6d76985a28abducao-de-quadril.gif"
+    },
+    {
+      "name": "Agachamento Afundo",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/19d0c26b59832ee25bee9ab5dbbf1400agachamento-afundo-c-barra.jpg",
+      "gif": "/exercises/gifs/c64a9f8285bce9300ddd64cd119557e8agachamento-afundo-c-barra.gif"
+    },
+    {
+      "name": "Avanço",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/2828966a4b6bb8e7e5fcea5190e991b9avanco.jpg",
+      "gif": "/exercises/gifs/6aed7525f5cca5b56f7bdb56577a2081avanco.gif"
+    },
+    {
+      "name": "Avanço Guiado",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/1ed674abe2a0989e132f1763e6e35531avanco-guiado.jpg",
+      "gif": "/exercises/gifs/cc7f78539530bc61e80bd7efb06b37afavanco-guiado.gif"
+    },
+    {
+      "name": "Cadeira Extensora",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/c72beb30cfd88707ec3f46dfca641847cadeira-extensora.jpg",
+      "gif": "/exercises/gifs/e830c0eed97681bedcdd70cc7e60c296cadeira-extensora.gif"
+    },
+    {
+      "name": "Cadeira Flexora",
+      "muscleGroup": "Posterior de Coxa",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/a716e9fc3f5921719958cdc87f9ffa90cadeira-flexora.jpg",
+      "gif": "/exercises/gifs/eb6114375ee2b784b698800e71619e39cadeira-flexora.gif"
+    },
+    {
+      "name": "Extensão de Quadril",
+      "muscleGroup": "Glúteos",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/424ed188e3d1ca42cdef87a6a9f26bd6coice.jpg",
+      "gif": "/exercises/gifs/31ecf490e7526f24e2a7faeac76e11a0coice.gif"
+    },
+    {
+      "name": "Elevação Pélvica",
+      "muscleGroup": "Glúteos",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/f7a1f1d8a6b92a8c36efc6c45e6957d7elevacao-pelvica.jpg",
+      "gif": "/exercises/gifs/35b08c1bb0d4d3ff5b08ba0c25b014b9elevacao-pelvica.gif"
+    },
+    {
+      "name": "Extensão de Quadril Máquina",
+      "muscleGroup": "Glúteos",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/534eba396a8516877712811a217cef82extensao-de-quadril.jpg",
+      "gif": "/exercises/gifs/b30cccbe724f2f0be983903f4879d059extensao-de-quadril.gif"
+    },
+    {
+      "name": "Mesa Flexora",
+      "muscleGroup": "Posterior de Coxa",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/2c2bb0091318787126fb6f0c99474f0bmesa-flexora.jpg",
+      "gif": "/exercises/gifs/aed616913b0ef3c45c9a375fe4b5a378mesa-flexora.gif"
+    },
+    {
+      "name": "Panturrilha na Barra",
+      "muscleGroup": "Panturrilha",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/4fef06d9b417b13953c2ab2420ab4d98panturrilha-na-barra.png",
+      "gif": "/exercises/gifs/2b63f33d257f5a2b7afbd02a7dd9a3c2panturrilha-na-barra.gif"
+    },
+    {
+      "name": "Panturrilha Máquina",
+      "muscleGroup": "Panturrilha",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/1b906171c8e96c01be34d3d2ba562090panturrilha-maquina.jpg",
+      "gif": "/exercises/gifs/404a6954f84e1f46b317ecd0ffb6c592panturrilha-maquina.gif"
+    },
+    {
+      "name": "Passada",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/ed7a75af915d2d4c219c0b660ac664f1passada.jpg",
+      "gif": "/exercises/gifs/817de519806ee3b1a941dabf19edd08apassada.gif"
+    },
+    {
+      "name": "Stiff",
+      "muscleGroup": "Posterior de Coxa",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/8dbe0689a99c5a1aab8d3bd5912d504estiff.jpg",
+      "gif": "/exercises/gifs/cb61183b147067f1994ee01d87702885stiff.gif"
+    },
+    {
+      "name": "Sumô",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/37debb67a77ff4213525501dbc3bf267agachamento-sumo.jpg",
+      "gif": "/exercises/gifs/5b3a992ec2c340b4964516c85ccd3dffagachamento-sumo.gif"
+    },
+    {
+      "name": "Agachamento Guiado",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/50c30f5dec602e05e034a790e5a2f000agachamento-guiado.jpg",
+      "gif": "/exercises/gifs/ac9c5ac00b367c9b538eb7fd5e600435agachamento-guiado.gif"
+    },
+    {
+      "name": "Hack",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/eb736a4e8b17481c2e224ced974618bbhack.jpg",
+      "gif": "/exercises/gifs/714695805a373a4b75be0c183765db72hack.gif"
+    },
+    {
+      "name": "Hack Invertido",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/a555a9b3d04507f42d7c9700cd8de0c0hack-invertido.jpg",
+      "gif": "/exercises/gifs/26bb2554b8ad176548f1b6d76a8e3dc9hack-invertido.gif"
+    },
+    {
+      "name": "Leg 45°",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/3ca0b7f154d239eb7c1c8f55b22fda48leg-45.jpg",
+      "gif": "/exercises/gifs/dd5027744f41463458561c68ac6fa566leg-45.gif"
+    },
+    {
+      "name": "Leg Press",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/dcd49b15f84637132afac715f42313f0leg-press.jpg",
+      "gif": "/exercises/gifs/9fb84cb02b1b0623b62a787e558c297eleg-press.gif"
+    },
+    {
+      "name": "Leg 45° Unilateral",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/8204e14c77d0a8c6cbf5de7e61c12881leg-45-unilateral.jpg",
+      "gif": "/exercises/gifs/923a53458fc4c9956b7398c9df8ca793leg-45-unilateral.gif"
+    },
+    {
+      "name": "Leg Press Unilateral",
+      "muscleGroup": "Quadríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/f6a1115d0a4f373a734f77f851dc4cbcleg-press-unilateral.jpg",
+      "gif": null
+    },
+    {
+      "name": "Crossover",
+      "muscleGroup": "Peito",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/867663e5bafde393baade50659450db7crossover.jpg",
+      "gif": "/exercises/gifs/567b7574ee5be10a73c93224162db19fcrossover.gif"
+    },
+    {
+      "name": "Crossover Baixo",
+      "muscleGroup": "Peito",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/e306dd82a4e2d6d03b27978e52b949f8crossover-baixo.jpg",
+      "gif": "/exercises/gifs/56a98735ffc991f277944ba74b913ee9crossover-baixo.gif"
+    },
+    {
+      "name": "Crossover Médio",
+      "muscleGroup": "Peito",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/47e1e3b222f35b871ef72ec6e5735d2dcrossover-medio.jpg",
+      "gif": "/exercises/gifs/efdef078aee761467013b3d307ae6c5bcrossover-medio.gif"
+    },
+    {
+      "name": "Crucifixo Inclinado",
+      "muscleGroup": "Peito",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/d30ca368d68e417e543c06c5496d94d1crucifixo.jpg",
+      "gif": "/exercises/gifs/de4400509363340c5585d8d8dab7181fcrucifixo.gif"
+    },
+    {
+      "name": "Crucifixo Máquina",
+      "muscleGroup": "Peito",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/1a5eedf5f6cc4ae4949222f77ce71263crucifixo-maquina.jpg",
+      "gif": null
+    },
+    {
+      "name": "Crucifixo Reto",
+      "muscleGroup": "Peito",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/2237064b1ec8133019d2044de08a21d6crucifixo-reto.jpg",
+      "gif": "/exercises/gifs/b0ad7009f99262c3108d0eae11821448crucifixo-reto.gif"
+    },
+    {
+      "name": "Peck Deck",
+      "muscleGroup": "Peito",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/00f8e4095bfbebc50094aa1963198959peck-deck.jpg",
+      "gif": "/exercises/gifs/bcc370006e69f4877a85c8455e8dcb94peck-deck.gif"
+    },
+    {
+      "name": "Supino 45° Barra",
+      "muscleGroup": "Peito",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/fb0a9d012730500aa610e146f6f50aeesupino-45o.jpg",
+      "gif": "/exercises/gifs/2a6c390f5bb6f1ed9b50716e7cfeead5supino-45o.gif"
+    },
+    {
+      "name": "Supino 45° Máquina",
+      "muscleGroup": "Peito",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/bd9f8f2b85f28db1c84b66803d7876eesupino-45o-maquina.jpg",
+      "gif": "/exercises/gifs/0667937005a7e807cc213a0610974eb0supino-45o-maquina.gif"
+    },
+    {
+      "name": "Supino 45° Halteres",
+      "muscleGroup": "Peito",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/762fb0df56f0d45eda6ec460db68fde0supino-45o-c-halteres.jpg",
+      "gif": "/exercises/gifs/2942c0601f298e9c011158fe6c307925supino-45o-c-halteres.gif"
+    },
+    {
+      "name": "Supino 45° Guiado",
+      "muscleGroup": "Peito",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/ef76def4631baa792ab44c7e0ccda3f5supino-45-guiado.jpg",
+      "gif": "/exercises/gifs/83bc418c7d75713935df60aa55742ebcsupino-45-guiado.gif"
+    },
+    {
+      "name": "Supino Halteres",
+      "muscleGroup": "Peito",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/f017ff1eb72fa821a22900aa6e208a0asupino-c-halteres.jpg",
+      "gif": "/exercises/gifs/f15f393a240940678cd39ba8eb868ebesupino-c-halteres.gif"
+    },
+    {
+      "name": "Supino Máquina",
+      "muscleGroup": "Peito",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/dc2306c98f6963bf2889f97f24547653supino-maquina.jpg",
+      "gif": "/exercises/gifs/7822d5facd87937f4fd132893e9db183supino-maquina.gif"
+    },
+    {
+      "name": "Supino Reto Barra",
+      "muscleGroup": "Peito",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/5b50798513627f8cc7f73ad88a01a093supino.jpg",
+      "gif": "/exercises/gifs/0d1c95c1bb589bb59cb2ec533400cb68supino.gif"
+    },
+    {
+      "name": "Supino Reto Guiado",
+      "muscleGroup": "Peito",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/baf3af2e973db1ee2f81f7b1aa3bd17fsupino-guiado.jpg",
+      "gif": "/exercises/gifs/ea6539f7f4d5b70a120fa2e388529770supino-guiado.gif"
+    },
+    {
+      "name": "Supino Declinado",
+      "muscleGroup": "Peito",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/7a34dad7354f83f2b4b0d696f552337dsupino-declinado.jpg",
+      "gif": null
+    },
+    {
+      "name": "Supino Fechado",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/5a357e6906dfb8f4b4e62a71ac24f440supino-fechado.jpg",
+      "gif": null
+    },
+    {
+      "name": "Barra Fixa",
+      "muscleGroup": "Costas",
+      "equipmentType": "Peso Corporal",
+      "image": "/exercises/images/50775f5dc13983bce0c88e208a53e560barra-fixa.jpg",
+      "gif": "/exercises/gifs/576b9185c24574fdbe985c4198f29253barra-fixa.gif"
+    },
+    {
+      "name": "Barra Paralela",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Peso Corporal",
+      "image": "/exercises/images/c2f48e869b871068ce276141b89f0459barra-paralela.jpg",
+      "gif": "/exercises/gifs/56b04edfdb7307a29f645ba65dbf0661barra-paralela.gif"
+    },
+    {
+      "name": "Face Pull",
+      "muscleGroup": "Costas",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/68dd229c4fa52ef4cea3f7ded1b37a84face-pull.jpg",
+      "gif": "/exercises/gifs/994c0d3e28689ffaa0a8c978fa251e82face-pull.gif"
+    },
+    {
+      "name": "Crucifixo Invertido",
+      "muscleGroup": "Costas",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/28bf8107af3057a9170649ede1eb5af9crucifixo-invertido.jpg",
+      "gif": "/exercises/gifs/b1c58bfef35c0fe4cfc07ddb7b9d2885crucifixo-invertido.gif"
+    },
+    {
+      "name": "Peck Deck Invertido",
+      "muscleGroup": "Costas",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/773134aba019bdde84a7305249566497pack-deck-invertido.jpg",
+      "gif": "/exercises/gifs/9ef6168e30c6b7696ff734e9aa018a62pack-deck-invertido.gif"
+    },
+    {
+      "name": "Pull Down Máquina",
+      "muscleGroup": "Costas",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/0928463ca020cbcf5e2e634de3228784pull-down-maquina.jpg",
+      "gif": "/exercises/gifs/b7628147d5876cea2f65f94b55449716pull-down-maquina.gif"
+    },
+    {
+      "name": "Pull Down Polia",
+      "muscleGroup": "Costas",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/7dbfe9dcbcf110b4c9d289f2199a6a06pull-down.jpg",
+      "gif": "/exercises/gifs/d01ab182592d5ee74957a605d0ec87b6pull-down.gif"
+    },
+    {
+      "name": "Pull Down Inverso",
+      "muscleGroup": "Costas",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/2f0a72faea884d25f8ad8d8a0869e93fpull-down-inverso-maquina.png",
+      "gif": "/exercises/gifs/05440d306986174c13f60bb0ac6a7d88pull-down-inverso-maquina.gif"
+    },
+    {
+      "name": "Puxada Frontal",
+      "muscleGroup": "Costas",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/cba404231a2df95f0ec48c38beeceac6puxada-frontal.jpg",
+      "gif": "/exercises/gifs/0f138d7a0a1b6be773bfc3121bd161d5puxada-frontal.gif"
+    },
+    {
+      "name": "Remada Alta Polia",
+      "muscleGroup": "Costas",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/66317198da4efb608c65eb8d0c3de9b7remada-alta-polia.jpg",
+      "gif": "/exercises/gifs/a97618ae0b4120ffaae56b468f72760dremada-alta-polia.gif"
+    },
+    {
+      "name": "Remada Alta Barra",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/a2b72320cdb5d6d68d5da6a43d1b6bedremada-alta.png",
+      "gif": "/exercises/gifs/3b9b73141bddd8127008920f29cf38cfremada-alta.gif"
+    },
+    {
+      "name": "Remada Cavalinho",
+      "muscleGroup": "Costas",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/ab90268a44ede653e77914c0792f44deremada-cavalinho.jpg",
+      "gif": "/exercises/gifs/3da75b65081d4b348c46fbb6810b7e50remada-cavalinho.gif"
+    },
+    {
+      "name": "Remada Curvada",
+      "muscleGroup": "Costas",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/b0c5455ee4fdf4a3114315f2d6388a7bremada-curvada.jpg",
+      "gif": "/exercises/gifs/f7ebeda01cca4895c6a98f8f88f86485remada-curvada.gif"
+    },
+    {
+      "name": "Encolhimento Guiado",
+      "muscleGroup": "Trapézio",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/e3218d5953b311336785e934e671a71eencolhimento.jpg",
+      "gif": "/exercises/gifs/610fc7de7a122e15635e2cfcad067bceencolhimento.gif"
+    },
+    {
+      "name": "Encolhimento Halteres",
+      "muscleGroup": "Trapézio",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/1a81042aa94c793c0ca5e6d42c99281bencolhimento-c-halteres.jpg",
+      "gif": "/exercises/gifs/809a63ead50c8db6ebd7a75eea731a08encolhimento-c-halteres.gif"
+    },
+    {
+      "name": "Rosca 21",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/c404d284d7b390d8154eb66a0cac9633rosca-21.png",
+      "gif": null
+    },
+    {
+      "name": "Rosca Concentrada",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/fb38cb946757a665b973f49c7031259arosca-concentrada.jpg",
+      "gif": "/exercises/gifs/a466df003926172d30886fb0266bc1b0rosca-concentrada.gif"
+    },
+    {
+      "name": "Rosca Direta Barra",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/2d6d9133cd3c70b895915e61201a54e7rosca-direta-barra.png",
+      "gif": "/exercises/gifs/b037f6d44c08267a59f79e0dcb61df4frosca-direta-barra.gif"
+    },
+    {
+      "name": "Rosca Direta Barra W",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/a7089704d6614ee58287d68702913cb0rosca-direta-barra-w.png",
+      "gif": "/exercises/gifs/32f628485750f027305cef80dfd169a9rosca-direta-barra-w.gif"
+    },
+    {
+      "name": "Rosca Direta Halteres",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/b88f830e6f23826d06852903b15b83b7rosca-direta-halteres.png",
+      "gif": "/exercises/gifs/0287ba0678cce81ccbe5891b2cc3728crosca-direta-halteres.gif"
+    },
+    {
+      "name": "Rosca Direta Polia",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/a278f17cd277d291e24bd66110b2caa8rosca-direta-polia.png",
+      "gif": "/exercises/gifs/6e56509f3fdc77a6df4563a9f824d962rosca-direta-polia.gif"
+    },
+    {
+      "name": "Rosca Inclinada",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/d88064d6c063ddc48910ca3366e9ef60rosca-inclinada.png",
+      "gif": "/exercises/gifs/2f787ddc004d7f8b4ccd664930e15c03rosca-inclinada.gif"
+    },
+    {
+      "name": "Rosca Alternada",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/39e358667f5af17b12862bdfc894237drosca-alternada.jpg",
+      "gif": "/exercises/gifs/a358c7316433f649582c13e18a02a10crosca-alternada.gif"
+    },
+    {
+      "name": "Rosca Martelo Alternada",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/8493570ecf191e64188ab5a9585690e6rosca-martelo-alternada.jpg",
+      "gif": "/exercises/gifs/fab3c7b109142a8a304744241d90cd8frosca-martelo-alternada.gif"
+    },
+    {
+      "name": "Rosca Martelo",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/9f4c7306771b7836082bf3a190aededcrosca-martelo.png",
+      "gif": "/exercises/gifs/05403f4c5522130e4da5882541a0ea9crosca-martelo.gif"
+    },
+    {
+      "name": "Rosca Scott Barra",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/3adc46ed21811deef4723b568724ee7drosca-scott.png",
+      "gif": "/exercises/gifs/f5ea08f93bf91f88b2c78a042f002c59rosca-scott.gif"
+    },
+    {
+      "name": "Rosca Scott Halteres",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/259b30aaa5097a156cbf8a3cfe40c20crosca-scott-halteres.jpg",
+      "gif": "/exercises/gifs/52f30ed1ee2706579051d17633829025rosca-scott-halteres.gif"
+    },
+    {
+      "name": "Rosca Scott Unilateral",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/a2bfff19b40c17416f715db7830bcfaarosca-scott-unilateral.png",
+      "gif": "/exercises/gifs/fbf4f097d6d449c2a41849e7cc740718rosca-scott-unilateral.gif"
+    },
+    {
+      "name": "Rosca Inversa",
+      "muscleGroup": "Bíceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/e21a9e81ce7e12ac99db62b2165dc247rosca-inversa.jpg",
+      "gif": "/exercises/gifs/55af0e2e7ed82830c17eda0fc6c325c1rosca-inversa.gif"
+    },
+    {
+      "name": "Tríceps Coice",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/433deded1c050b7e13090173e3f333a0coice.jpg",
+      "gif": "/exercises/gifs/7cec10f09cc75956446e880db75d1da2coice.gif"
+    },
+    {
+      "name": "Tríceps Coice Unilateral",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/1fcb88d811c2876cd1e375ea6ee05bb8coice-unilateral.jpg",
+      "gif": "/exercises/gifs/f3a6f460a842fcb17dd25061a991eb9ccoice-unilateral.gif"
+    },
+    {
+      "name": "Frances Halteres",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/5f20b05e2fd864b19b79d4fc499b0aabfrances.png",
+      "gif": "/exercises/gifs/f49969e23088322c485bac80e8270238frances.gif"
+    },
+    {
+      "name": "Frances Unilateral",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/7f5584702bd3c23ff7f878c3ea29f280frances-unilateral.jpg",
+      "gif": "/exercises/gifs/9a35c96fcdfd68eb2024fc6b6d6e0e59frances-unilateral.gif"
+    },
+    {
+      "name": "Mergulho Banco",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Peso Corporal",
+      "image": "/exercises/images/441d5fb66617ba00798f2e86d3073fdfmergulho.jpg",
+      "gif": "/exercises/gifs/3421bc2c274606128b4233e93a18913cmergulho.gif"
+    },
+    {
+      "name": "Mergulho Paralela",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Peso Corporal",
+      "image": "/exercises/images/8798540aa28b24d58adaa852b29a1211mergulho-paralela.jpg",
+      "gif": "/exercises/gifs/6f518392d09b1a09a7e75646b6f651e6mergulho-paralela.gif"
+    },
+    {
+      "name": "Supino Pegada Fechada",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/07b7923aed23a6dd9f032ffad0913e12supino-pegada-fechada.png",
+      "gif": "/exercises/gifs/8c237003b96fc3b6427497c8dae3c122supino-pegada-fechada.gif"
+    },
+    {
+      "name": "Tríceps Barra",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/4ed8f1d19f9eb6d5b3bd55589166558ctriceps-barra.jpg",
+      "gif": "/exercises/gifs/7583fe817a320a7cb19f35b9fcc36dcatriceps-barra.gif"
+    },
+    {
+      "name": "Tríceps Corda",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/3ae55d90600fa6dc036b7189f1fa77d5triceps-corda.jpg",
+      "gif": "/exercises/gifs/ec585a6928c8c7c9edb091d3a50aebeatriceps-corda.gif"
+    },
+    {
+      "name": "Frances Polia Baixa",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/491caa5bd71bbf957f0cc2f725b75fa0frances-na-polia-baixa.jpg",
+      "gif": "/exercises/gifs/78a09ce8c69f31b3a3e72d8071bdf1b9frances-na-polia-baixa.gif"
+    },
+    {
+      "name": "Tríceps Testa Polia",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/159432a78de30b172adbe599dc626865triceps-testa-na-polia.jpg",
+      "gif": "/exercises/gifs/afb494e6f84f996ee836e5c4c4944ccbtriceps-testa-na-polia.gif"
+    },
+    {
+      "name": "Tríceps Testa Barra",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/3748ddfb475d157f50a648872f9e8eedtriceps-testa.jpg",
+      "gif": "/exercises/gifs/6e32d85999e5d6a04e5970ce4dc2f90dtriceps-testa.gif"
+    },
+    {
+      "name": "Tríceps Testa Halteres",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/777bb40a86aedac77ba218f08124dc23triceps-testa-halteres.jpg",
+      "gif": "/exercises/gifs/1ab79a7077adcac43a70fd50de56db65triceps-testa-halteres.gif"
+    },
+    {
+      "name": "Frances Sentado",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/0537dce9cea5ec38874b5eaffe6f03c0frances-sentado.jpg",
+      "gif": "/exercises/gifs/96cfe0278cb0522a71f692e302fd3e1bfrances-sentado.gif"
+    },
+    {
+      "name": "Tríceps Máquina",
+      "muscleGroup": "Tríceps",
+      "equipmentType": "Máquina",
+      "image": "/exercises/images/c00e4cb41ef76df7d31ef9847628dcadtriceps-maquina.jpg",
+      "gif": "/exercises/gifs/02c48009006aa48dcb0ed2f08da2379btriceps-maquina.gif"
+    },
+    {
+      "name": "Desenvolvimento Barra",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Barra",
+      "image": "/exercises/images/c13c2f6c6fb93cbe3f8cb1beb6a34161desenvolvimento-de-ombro-barra.jpg",
+      "gif": "/exercises/gifs/8f1fe68d15539827d91a2312791dd715desenvolvimento-de-ombro-barra.gif"
+    },
+    {
+      "name": "Desenvolvimento Sentado",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/0b13d6ebacd7411ea603b0b530e5d142desenvolvimento-de-ombro-sentado.jpg",
+      "gif": "/exercises/gifs/37df383e3832f45776b500b4d1b8b151desenvolvimento-de-ombro-sentado.gif"
+    },
+    {
+      "name": "Desenvolvimento Unilateral",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/f0ab0c607b7694f619673efeea4e8f96desenvolvimento-de-ombro-unilateral.jpg",
+      "gif": "/exercises/gifs/94ab096fc590ae3e9029abf994a6f3f9desenvolvimento-de-ombro-unilateral.gif"
+    },
+    {
+      "name": "Elevação Lateral Frontal",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/9186d848716b91044134ce8e2c167b9eelevacao-lateral-frontal-halteres.jpg",
+      "gif": "/exercises/gifs/316eb179e4819e4c9c01e43d22cafadeelevacao-lateral-frontal-halteres.gif"
+    },
+    {
+      "name": "Elevação Unilateral Inclinado",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/2ab7fd92d340c4910d3852cea67c049belevacao-unilateral-inclinado.jpg",
+      "gif": "/exercises/gifs/a66e0763a53cb02f8c217c8a09d9754celevacao-unilateral-inclinado.gif"
+    },
+    {
+      "name": "Elevação Lateral no Banco",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/4cc9ce2728a4f94aa289a4cb91232e91elevacao-lateral-no-banco.png",
+      "gif": "/exercises/gifs/971f16af20787848a3e60d0323f69382elevacao-lateral-no-banco.gif"
+    },
+    {
+      "name": "Elevação Frontal Anilha",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/4c55ba3a598046f30a89964ff497a6faelevacao-frontal-anilha.jpg",
+      "gif": "/exercises/gifs/dce9cb32c94ad20ad097509e3a5f62ddelevacao-frontal-anilha.gif"
+    },
+    {
+      "name": "Elevação Frontal Alternado",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/37cc07effba585bae9f4441bd112aab2elevacao-frontal-alternado.jpg",
+      "gif": "/exercises/gifs/35c6cccab9cc2269619ef0799caef9e3elevacao-frontal-alternado.gif"
+    },
+    {
+      "name": "Elevação Frontal Polia",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/7c4cf60ed8acf462721ec12ad462b13belevacao-frontal-polia.jpg",
+      "gif": null
+    },
+    {
+      "name": "Elevação Frontal Halteres",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/99c5e144fea296f570ba59fa5a588488elevacao-frontal.jpg",
+      "gif": "/exercises/gifs/d292590136f7cffacfa9e4e0c6dcf1d5elevacao-frontal.gif"
+    },
+    {
+      "name": "Elevação Lateral Halteres",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/39fea4b45c284d6439b2b16e4219bc57elevacao-lateral.jpg",
+      "gif": "/exercises/gifs/8ad6fa5bd2a4050da64bdc1b75b2c703elevacao-lateral.gif"
+    },
+    {
+      "name": "Elevação Lateral Polia",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Cabo e Polia",
+      "image": "/exercises/images/30358712ffa8d116a07fc51b7dcd428felevacao-lateral-na-polia.jpg",
+      "gif": "/exercises/gifs/2e0bc6c2fe3d0c51481cb9b83c3cc9dfelevacao-lateral-na-polia.gif"
+    },
+    {
+      "name": "Elevação Unilateral",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/59f564c4b55ed375c8f431287a8b4b54elevacao-unilateral.jpg",
+      "gif": null
+    },
+    {
+      "name": "Arnold Press",
+      "muscleGroup": "Ombros",
+      "equipmentType": "Haltere",
+      "image": "/exercises/images/a772812203c1d770d72f98f6768b8e81arnold-press.jpg",
+      "gif": "/exercises/gifs/296e79871bb62a4c006a3f92521765d6arnold-press.gif"
+    }
+  ]
+}

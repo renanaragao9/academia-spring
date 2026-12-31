@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ExercisesManager } from "@/features/exercise/components/ExercisesManager";
 import { getEquipmentTypes, getExercises, getMuscleGroups } from "@/features/exercise/server/exerciseServer";
 import { getPanelContext } from "@/features/panel/server/panelServer";
+import { canImportCatalog } from "@/features/exercise/utils/canImportCatalog";
 import { can } from "@/lib/auth/permissions";
 import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
@@ -30,6 +31,8 @@ async function ExercisesContent({ searchParams }: { searchParams: Promise<RawSea
         canCreate={can(permissions, "exercises.create")}
         canUpdate={can(permissions, "exercises.update")}
         canDelete={can(permissions, "exercises.delete")}
+        canImport={canImportCatalog(permissions)}
+        suggestImport={params.importar === "1"}
         search={<SearchForm action="/app/exercicios" defaultValue={search} placeholder="Buscar por nome ou grupo muscular" />}
       />
     </>

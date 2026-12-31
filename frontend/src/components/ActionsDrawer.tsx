@@ -3,7 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
 
 interface ActionOption {
@@ -34,7 +34,7 @@ export function ActionsDrawer({ title, options, onOpenChange }: ActionsDrawerPro
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription>Escolha uma ação.</DrawerDescription>
         </DrawerHeader>
-        <div className="flex flex-col gap-1 px-4 pb-6">
+        <div className="flex flex-col gap-1 px-4">
           {options.map((option) => {
             const Icon = option.icon;
 
@@ -46,6 +46,11 @@ export function ActionsDrawer({ title, options, onOpenChange }: ActionsDrawerPro
             );
           })}
         </div>
+        <DrawerFooter>
+          <Button variant="outline" className="h-12 w-full" onClick={() => onOpenChange(false)}>
+            Fechar
+          </Button>
+        </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );

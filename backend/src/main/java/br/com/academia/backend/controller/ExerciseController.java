@@ -10,6 +10,9 @@ import br.com.academia.backend.service.exercise.IndexExerciseService;
 import br.com.academia.backend.service.exercise.ShowExerciseService;
 import br.com.academia.backend.service.exercise.StoreExerciseService;
 import br.com.academia.backend.service.exercise.UpdateExerciseService;
+import br.com.academia.backend.dto.resources.CatalogImportResponse;
+import br.com.academia.backend.dto.resources.ExerciseCatalogResponse;
+import br.com.academia.backend.service.exercise.ImportExerciseCatalogService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -39,13 +43,17 @@ public class ExerciseController {
 
 	private final DeleteExerciseService deleteExerciseService;
 
+	private final ImportExerciseCatalogService importExerciseCatalogService;
+
 	public ExerciseController(
 			IndexExerciseService indexExerciseService,
 			ShowExerciseService showExerciseService,
 			StoreExerciseService storeExerciseService,
 			UpdateExerciseService updateExerciseService,
-			DeleteExerciseService deleteExerciseService
+			DeleteExerciseService deleteExerciseService,
+			ImportExerciseCatalogService importExerciseCatalogService
 		) {
+			this.importExerciseCatalogService = importExerciseCatalogService;
 			this.indexExerciseService = indexExerciseService;
 			this.showExerciseService = showExerciseService;
 			this.storeExerciseService = storeExerciseService;
@@ -61,6 +69,16 @@ public class ExerciseController {
 	@GetMapping("/{id}")
 	public ExerciseResponse show(@PathVariable Long id) {
 		return showExerciseService.run(id);
+	}
+
+	@GetMapping("/catalog")
+	public ExerciseCatalogResponse catalog() {
+		return importExerciseCatalogService.preview();
+	}
+
+	@PostMapping("/import")
+	public CatalogImportResponse importCatalog(@RequestParam(required = false) Long companyId) {
+		return importExerciseCatalogService.run(companyId);
 	}
 
 	@PostMapping

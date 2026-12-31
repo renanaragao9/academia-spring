@@ -34,3 +34,15 @@ export interface ExercisePayload {
   videoPath: string | null;
   isActive: boolean;
 }
+
+export interface CatalogImport {
+  muscleGroups: { created: number; updated: number };
+  equipmentTypes: { created: number; updated: number };
+  exercises: { created: number; updated: number };
+}
+
+export interface Catalog {
+  muscleGroups: { name: string; description: string }[];
+  equipmentTypes: { name: string; description: string }[];
+  exercises: { name: string; muscleGroup: string; equipmentType: string; image: string | null; gif: string | null }[];
+}

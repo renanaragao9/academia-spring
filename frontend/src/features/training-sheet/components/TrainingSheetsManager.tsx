@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, EllipsisVertical, FilePen, Pencil, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, EllipsisVertical, Eye, FilePen, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -52,8 +52,11 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
   const draftHref = (draft: SheetDraft) => `/app/fichas/nova?rascunho=${draft.id}${defaultStudentId ? `&aluno=${defaultStudentId}` : ""}`;
   const editHref = (sheet: TrainingSheet) => `/app/fichas/${sheet.id}/editar${backParam}`;
 
+  const viewHref = (sheet: TrainingSheet) => `/app/fichas/${sheet.id}${backParam}`;
+
   const drawerOptions = actionsSheet
     ? [
+        { label: "Ver ficha", icon: Eye, onSelect: () => router.push(viewHref(actionsSheet)) },
         ...(canUpdate ? [{ label: "Editar ficha", icon: Pencil, onSelect: () => router.push(editHref(actionsSheet)) }] : []),
         ...(canDelete ? [{ label: "Apagar ficha", icon: Trash2, destructive: true, onSelect: () => setSheetToDelete(actionsSheet) }] : []),
       ]
@@ -64,7 +67,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
         {canCreate && (
-          <Button asChild className="ml-auto h-10 px-4 text-sm">
+          <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
             <Link href={newHref}>
               <Plus className="size-4" /> Incluir
             </Link>
@@ -119,7 +122,11 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
             {visible.map((sheet) => (
               <TableRow key={sheet.id}>
                 <TableCell className="font-medium">{optionName(lookups.students, sheet.studentId)}</TableCell>
-                <TableCell className="max-w-xs truncate text-muted-foreground">{sheet.name}</TableCell>
+                <TableCell className="max-w-xs truncate">
+                  <Link href={viewHref(sheet)} className="text-brand hover:underline">
+                    {sheet.name}
+                  </Link>
+                </TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatIsoDate(sheet.startDate)} a {formatIsoDate(sheet.endDate)}
                 </TableCell>
@@ -128,6 +135,11 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
+                    <Button asChild variant="ghost" size="icon-sm">
+                      <Link href={viewHref(sheet)} aria-label={`Ver ficha ${sheet.id}`}>
+                        <Eye />
+                      </Link>
+                    </Button>
                     {canUpdate && (
                       <Button asChild variant="ghost" size="icon-sm">
                         <Link href={editHref(sheet)} aria-label={`Editar ficha ${sheet.id}`}>
@@ -156,11 +168,9 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
                     <p className="min-w-0 truncate font-semibold">{optionName(lookups.students, sheet.studentId)}</p>
-                    {(canUpdate || canDelete) && (
-                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da ficha ${sheet.id}`} onClick={() => setActionsSheet(sheet)}>
-                        <EllipsisVertical />
-                      </Button>
-                    )}
+                    <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da ficha ${sheet.id}`} onClick={() => setActionsSheet(sheet)}>
+                      <EllipsisVertical />
+                    </Button>
                   </div>
                   <CardStatGrid>
                     <CardStat label="Ficha" value={sheet.name} />

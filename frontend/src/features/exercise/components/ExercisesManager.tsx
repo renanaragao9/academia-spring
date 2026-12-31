@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisVertical, Pencil, Plus, Dumbbell, Trash2 } from "lucide-react";
+import { Download, EllipsisVertical, Pencil, Plus, Dumbbell, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
+import { ExerciseMedia } from "@/features/exercise/components/ExerciseMedia";
 import { ExerciseFormDialog } from "@/features/exercise/components/ExerciseFormDialog";
+import { ImportCatalogDialog } from "@/features/exercise/components/ImportCatalogDialog";
 import { exerciseService } from "@/features/exercise/services/exerciseService";
 import type { Exercise, Option } from "@/features/exercise/types/exerciseTypes";
 import { optionName } from "@/features/exercise/utils/exerciseDisplay";
@@ -25,18 +27,22 @@ interface ExercisesManagerProps {
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  canImport: boolean;
+  suggestImport: boolean;
   search?: ReactNode;
 }
 
 type DialogState = { kind: "create" } | { kind: "edit"; exercise: Exercise };
 
-export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canCreate, canUpdate, canDelete, search }: ExercisesManagerProps) {
+export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canCreate, canUpdate, canDelete, canImport, suggestImport, search }: ExercisesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(exercises);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [dialogKey, setDialogKey] = useState(0);
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise | null>(null);
   const [actionsExercise, setActionsExercise] = useState<Exercise | null>(null);
+
+  const [importOpen, setImportOpen] = useState(canImport && suggestImport);
 
   const drawerOptions = actionsExercise
     ? [
@@ -50,12 +56,22 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
     setDialog(state);
   }
 
+  function closeImport(): void {
+    setImportOpen(false);
+    if (suggestImport) router.replace("/app/exercicios");
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {search}
+        {canImport && (
+          <Button variant="outline" className="ml-auto h-10 w-full px-4 text-sm sm:w-auto" onClick={() => setImportOpen(true)}>
+            <Download className="size-4" /> Importar catálogo
+          </Button>
+        )}
         {canCreate && (
-          <Button className="ml-auto h-10 px-4 text-sm" onClick={() => open({ kind: "create" })}>
+          <Button className={canImport ? "h-10 w-full px-4 text-sm sm:w-auto" : "ml-auto h-10 w-full px-4 text-sm sm:w-auto"} onClick={() => open({ kind: "create" })}>
             <Plus className="size-4" /> Incluir
           </Button>
         )}
@@ -81,7 +97,12 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
           <TableBody>
             {visible.map((exercise) => (
               <TableRow key={exercise.id}>
-                <TableCell className="font-medium">{exercise.name}</TableCell>
+                <TableCell className="font-medium">
+                  <div className="flex items-center gap-3">
+                    <ExerciseMedia name={exercise.name} imagePath={exercise.imagePath} gifPath={exercise.gifPath} />
+                    {exercise.name}
+                  </div>
+                </TableCell>
                 <TableCell className="text-muted-foreground">{optionName(muscleGroups, exercise.muscleGroupId)}</TableCell>
                 <TableCell className="text-muted-foreground">{optionName(equipmentTypes, exercise.equipmentTypeId)}</TableCell>
                 <TableCell>
@@ -114,7 +135,10 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
               <Card key={exercise.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 truncate font-semibold">{exercise.name}</p>
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <ExerciseMedia name={exercise.name} imagePath={exercise.imagePath} gifPath={exercise.gifPath} />
+                      <p className="min-w-0 truncate font-semibold">{exercise.name}</p>
+                    </div>
                     {(canUpdate || canDelete) && (
                       <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações de ${exercise.name}`} onClick={() => setActionsExercise(exercise)}>
                         <EllipsisVertical />
@@ -138,6 +162,8 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
       <ActionsDrawer title={actionsExercise?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExercise(null)} />
 
       {dialog && <ExerciseFormDialog key={dialogKey} exercise={dialog.kind === "edit" ? dialog.exercise : null} muscleGroups={muscleGroups} equipmentTypes={equipmentTypes} onOpenChange={(isOpen) => !isOpen && setDialog(null)} />}
+
+      <ImportCatalogDialog open={importOpen} onImported={() => router.refresh()} onClose={closeImport} />
 
       <DeleteDialog
         name={exerciseToDelete?.name ?? null}

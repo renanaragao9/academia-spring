@@ -45,7 +45,7 @@ export function RegisterForm() {
     setIsLoading(true);
     try {
       await authService.register(toRegisterPayload(values));
-      router.replace("/app");
+      router.replace("/app/exercicios?importar=1");
       router.refresh();
     } catch (caught) {
       if (caught instanceof ApiError) {

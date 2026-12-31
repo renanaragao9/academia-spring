@@ -61,8 +61,12 @@ public class UpdateExerciseService {
 		MuscleGroup muscleGroup
 	) {
 		exercise.setName(exerciseRequest.name());
-		exercise.setImagePath(exerciseRequest.imagePath());
-		exercise.setGifPath(exerciseRequest.gifPath());
+		if (exerciseRequest.imagePath() != null) {
+			exercise.setImagePath(exerciseRequest.imagePath());
+		}
+		if (exerciseRequest.gifPath() != null) {
+			exercise.setGifPath(exerciseRequest.gifPath());
+		}
 		exercise.setVideoPath(exerciseRequest.videoPath());
 		exercise.setDescription(exerciseRequest.description());
 		if (exerciseRequest.isActive() != null) {
