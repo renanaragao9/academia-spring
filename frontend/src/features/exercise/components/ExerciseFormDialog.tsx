@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { RequiredMark } from "@/components/RequiredMark";
 import { FileDropzone } from "@/components/FileDropzone";
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { RecordFormDialog } from "@/components/RecordFormDialog";
@@ -13,8 +14,9 @@ import { Switch } from "@/components/ui/switch";
 import { exerciseService } from "@/features/exercise/services/exerciseService";
 import { EMPTY_EXERCISE_FORM, type Exercise, type ExerciseFormValues, type ExerciseMediaKind, type Option } from "@/features/exercise/types/exerciseTypes";
 import { exerciseToForm } from "@/features/exercise/utils/exerciseDisplay";
-import { MEDIA_TYPES, toExercisePayload, validateExercise, validateMedia, type ExerciseFormErrors } from "@/features/exercise/validators/exerciseValidators";
+import { toExercisePayload, validateExercise, type ExerciseFormErrors } from "@/features/exercise/validators/exerciseValidators";
 import { ApiError } from "@/lib/api/errors";
+import { MEDIA_TYPES, validateMedia } from "@/lib/media";
 
 interface ExerciseFormDialogProps {
   exercise: Exercise | null;
@@ -44,7 +46,7 @@ function OptionSelect({ id, label, options, value, onChange, error, disabled }: 
 
   return (
     <Field data-invalid={Boolean(error)}>
-      <FieldLabel htmlFor={id}>{label} *</FieldLabel>
+      <FieldLabel htmlFor={id}>{label} <RequiredMark /></FieldLabel>
       <SearchSelect
         id={id}
         value={value}

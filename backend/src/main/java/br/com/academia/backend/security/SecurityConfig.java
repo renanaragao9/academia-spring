@@ -69,7 +69,8 @@ public class SecurityConfig {
 
 		String[] segments = context.getRequest().getRequestURI().split("/");
 		String resource = segments.length > 2 ? segments[2] : "";
-		String action = context.getRequest().getRequestURI().endsWith("/pay")
+		boolean removesPhoto = context.getRequest().getRequestURI().endsWith("/photo") && "DELETE".equals(context.getRequest().getMethod());
+		String action = context.getRequest().getRequestURI().endsWith("/pay") || removesPhoto
 				? "update"
 				: Resources.action(HttpMethod.valueOf(context.getRequest().getMethod()));
 

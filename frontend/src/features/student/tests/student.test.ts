@@ -5,18 +5,19 @@ import { filterStudents, formatStudentDate, studentStats } from "@/features/stud
 import { toStudentPayload, validateStudent } from "@/features/student/validators/studentValidators";
 
 const student = (name: string, code: string, email: string | null = null): Student => ({
-  id: 1, name, code, email, phone: null, gender: null, birthDate: null, entryDate: null, weight: null, height: null, isActive: true, createdAt: null,
+  id: 1, name, code, email, phone: null,
+  imagePath: null, gender: null, birthDate: null, entryDate: null, weight: null, height: null, isActive: true, createdAt: null,
 });
 
 describe("validateStudent", () => {
-  const valid = { ...EMPTY_STUDENT_FORM, name: "Ana", code: "1", password: "12345678" };
+  const valid = { ...EMPTY_STUDENT_FORM, name: "Ana", code: "1", email: "ana@email.com", password: "12345678" };
 
   it("aceita dados válidos", () => {
     expect(validateStudent(valid, false)).toEqual({});
   });
 
-  it("exige nome, código e senha na criação", () => {
-    expect(Object.keys(validateStudent(EMPTY_STUDENT_FORM, false)).sort()).toEqual(["code", "name", "password"]);
+  it("exige nome, código, e-mail e senha na criação", () => {
+    expect(Object.keys(validateStudent(EMPTY_STUDENT_FORM, false)).sort()).toEqual(["code", "email", "name", "password"]);
   });
 
   it("senha é opcional na edição, mas se vier precisa de 8 caracteres", () => {
@@ -54,7 +55,7 @@ describe("studentDisplay", () => {
 
 describe("studentStats", () => {
   it("conta ativos, inativos, novos, aniversariantes, sem contato e sem medidas", () => {
-    const base: Student = { id: 1, name: "A", code: "1", email: "a@a.com", phone: null, gender: null, birthDate: "1990-12-20", entryDate: "2026-12-02", weight: 70, height: 1.7, isActive: true, createdAt: null };
+    const base: Student = { id: 1, name: "A", code: "1", email: "a@a.com", phone: null, imagePath: null, gender: null, birthDate: "1990-12-20", entryDate: "2026-12-02", weight: 70, height: 1.7, isActive: true, createdAt: null };
     const students: Student[] = [
       base,
       { ...base, id: 2, isActive: false, birthDate: "1990-05-20", entryDate: "2025-01-01", email: null },

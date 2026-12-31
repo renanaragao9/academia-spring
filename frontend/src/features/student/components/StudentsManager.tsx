@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Users, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, CircleCheck, CircleX, EllipsisVertical, Eye, Hash, Mail, Pencil, Phone, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -14,8 +14,9 @@ import { EmptyState } from "@/components/EmptyState";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { StudentFormDialog } from "@/features/student/components/StudentFormDialog";
 import { studentService } from "@/features/student/services/studentService";
+import { StudentAvatar } from "@/features/student/components/StudentAvatar";
 import type { Student } from "@/features/student/types/studentTypes";
-import { formatStudentDate, initials } from "@/features/student/utils/studentDisplay";
+import { formatStudentDate } from "@/features/student/utils/studentDisplay";
 
 interface StudentsManagerProps {
   students: Student[];
@@ -69,18 +70,36 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
           {visible.map((student) => (
             <Card key={student.id} className="group relative rounded-lg transition-colors hover:border-brand">
               <CardContent className="flex flex-col items-center gap-3 text-center">
-                <span className="flex size-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-foreground ring-4 ring-brand/20">{initials(student.name)}</span>
+                <StudentAvatar name={student.name} imagePath={student.imagePath} className="size-20 text-2xl ring-4 ring-brand/20" />
                 <div className="flex w-full min-w-0 flex-col items-center gap-1">
                   <Link href={`/app/alunos/${student.id}`} className="w-full truncate text-lg font-semibold after:absolute after:inset-0 after:content-['']">
                     {student.name}
                   </Link>
-                  <span className="text-xs text-muted-foreground">Código {student.code}</span>
-                  <Badge variant={student.isActive ? "default" : "secondary"}>{student.isActive ? "Ativo" : "Inativo"}</Badge>
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Hash className="size-3.5" aria-hidden="true" /> Código {student.code}
+                  </span>
+                  <Badge variant={student.isActive ? "default" : "secondary"} className="gap-1">
+                    {student.isActive ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}
+                    {student.isActive ? "Ativo" : "Inativo"}
+                  </Badge>
                 </div>
-                <div className="flex w-full flex-col gap-1 border-t pt-3 text-sm text-muted-foreground">
-                  <span className="truncate">{student.phone ?? student.email ?? "-"}</span>
-                  <span>Desde {formatStudentDate(student.entryDate)}</span>
-                </div>
+                <ul className="flex w-full flex-col gap-2 border-t pt-3 text-left text-sm">
+                  {[
+                    { icon: Phone, label: "Telefone", value: student.phone ?? "-" },
+                    { icon: Mail, label: "E-mail", value: student.email ?? "-" },
+                    { icon: CalendarDays, label: "Aluno desde", value: formatStudentDate(student.entryDate) },
+                  ].map(({ icon: Icon, label, value }) => (
+                    <li key={label} className="flex items-center gap-3">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand">
+                        <Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="text-xs text-muted-foreground">{label}</span>
+                        <span className="truncate">{value}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
                 {(canUpdate || canDelete) && (
                   <div className="relative z-10 hidden w-full gap-2 md:flex">
                     {canUpdate && (

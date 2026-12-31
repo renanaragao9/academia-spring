@@ -35,7 +35,7 @@ public record StudentResponse(
 				student.getCode(),
 				student.getEmail(),
 				student.getPhone(),
-				student.getImagePath(),
+				photoUrl(student),
 				student.getGender(),
 				student.getColor(),
 				student.getStatus(),
@@ -49,5 +49,15 @@ public record StudentResponse(
 				student.getCompany() == null ? null : student.getCompany().getId(),
 				student.getCreatedAt(),
 				student.getUpdatedAt());
+	}
+
+	private static String photoUrl(Student student) {
+		String path = student.getImagePath();
+
+		if (path == null || path.startsWith("/") || path.startsWith("http")) {
+			return path;
+		}
+
+		return "/bff/students/" + student.getId() + "/photo?v=" + Integer.toHexString(path.hashCode());
 	}
 }

@@ -4,6 +4,7 @@ export interface Student {
   code: string;
   email: string | null;
   phone: string | null;
+  imagePath: string | null;
   gender: string | null;
   birthDate: string | null;
   entryDate: string | null;

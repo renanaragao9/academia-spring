@@ -51,6 +51,7 @@ public class StoreStudentService {
 
 		Long companyId = company != null ? company.getId() : CurrentUser.get().map(AuthenticatedUser::companyId).orElse(null);
 		UpdateStudentService.ensureUniqueCode(studentRepository, studentRequest.code(), companyId, null);
+		UpdateStudentService.ensureUniqueEmail(studentRepository, studentRequest.email(), companyId, null);
 		Student student = new Student();
 		UpdateStudentService.fill(student, studentRequest, company, responsible);
 		student.setPassword(passwordEncoder.encode(studentRequest.password()));

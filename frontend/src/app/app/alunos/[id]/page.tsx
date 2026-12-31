@@ -5,17 +5,22 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AssessmentsManager } from "@/features/assessment/components/AssessmentsManager";
+import type { FullAssessment } from "@/features/assessment/types/assessmentTypes";
 import { getAssessmentOptions, getAssessments } from "@/features/assessment/server/assessmentServer";
 import { MonthlyFeesManager } from "@/features/monthly-fee/components/MonthlyFeesManager";
 import { getMonthlyFeeOptions, getMonthlyFees } from "@/features/monthly-fee/server/monthlyFeeServer";
 import { getPanelContext } from "@/features/panel/server/panelServer";
+import { StudentEvolution } from "@/features/student/components/StudentEvolution";
 import { StudentProfileHeader } from "@/features/student/components/StudentProfileHeader";
+import { StudentSituation } from "@/features/student/components/StudentSituation";
 import type { Student } from "@/features/student/types/studentTypes";
+import { feeSituation, measureSeries, sheetSituation } from "@/features/student/utils/studentInsights";
 import { TrainingSheetsManager } from "@/features/training-sheet/components/TrainingSheetsManager";
 import { getTrainingSheetDrafts, getTrainingSheetOptions, getTrainingSheets } from "@/features/training-sheet/server/trainingSheetServer";
 import { ApiError } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
 import { can } from "@/lib/auth/permissions";
+import { todayIso } from "@/lib/dates";
 
 export const metadata = { title: "Perfil do aluno" };
 
@@ -53,11 +58,17 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
   const studentSheets = ofStudent(sheets);
   const studentFees = ofStudent(fees);
   const studentAssessments = ofStudent(assessments);
+  const today = todayIso(new Date());
+  const fee = showFees ? feeSituation(studentFees, today) : null;
+  const fullAssessments = await Promise.all(studentAssessments.map((assessment) => apiServer<FullAssessment>(`assessments/${assessment.id}/full`)));
+  const series = measureSeries(fullAssessments, assessmentLookups?.measurementTypes ?? []);
   const firstTab = showSheets ? "fichas" : showFees ? "mensalidades" : "avaliacoes";
 
   return (
     <>
-      <StudentProfileHeader student={student} />
+      <StudentProfileHeader student={student} canUpdate={can(permissions, "students.update")} today={today} isLate={fee?.tone === "critical"} />
+
+      <StudentSituation fee={fee} sheet={showSheets ? sheetSituation(studentSheets, today) : null} />
 
       {(showSheets || showFees || showAssessments) && (
         <Tabs defaultValue={firstTab} className="gap-4">
@@ -78,7 +89,8 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
             </TabsContent>
           )}
           {assessmentLookups && (
-            <TabsContent value="avaliacoes">
+            <TabsContent value="avaliacoes" className="flex flex-col gap-6">
+              <StudentEvolution series={series} />
               <AssessmentsManager assessments={studentAssessments} lookups={assessmentLookups} defaultStudentId={student.id} canCreate={can(permissions, "assessments.create")} canUpdate={can(permissions, "assessments.update")} canDelete={can(permissions, "assessments.delete")} />
             </TabsContent>
           )}

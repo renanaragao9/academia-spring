@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2, Save, X } from "lucide-react";
-import type { FormEvent, ReactNode } from "react";
+import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,18 @@ interface RecordFormDialogProps {
 }
 
 export function RecordFormDialog({ open, onOpenChange, title, description, submitLabel, savingLabel = "Salvando...", isSaving, formError, onSubmit, children }: RecordFormDialogProps) {
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (formError) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [formError]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+    const form = event.currentTarget;
+    onSubmit(event);
+    requestAnimationFrame(() => form.querySelector('[aria-invalid="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }
+
   return (
     <Dialog open={open} onOpenChange={(next) => !isSaving && onOpenChange(next)}>
       <DialogContent className="h-(--vvh,100dvh) max-h-(--vvh,100dvh) w-screen max-w-none rounded-none overflow-y-auto sm:h-auto sm:max-h-[92dvh] sm:w-full sm:rounded-sm sm:max-w-4xl">
@@ -30,9 +42,13 @@ export function RecordFormDialog({ open, onOpenChange, title, description, submi
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} noValidate className="flex flex-1 flex-col gap-6">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col gap-6">
           <FieldGroup className="gap-5">
-            {formError && <FormErrorAlert message={formError} />}
+            {formError && (
+              <div ref={errorRef}>
+                <FormErrorAlert message={formError} />
+              </div>
+            )}
             {children}
           </FieldGroup>
 

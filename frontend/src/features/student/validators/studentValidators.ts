@@ -16,7 +16,7 @@ export function validateStudent(values: StudentFormValues, isEdit: boolean): Stu
 
   if (values.name.trim().length < 2) errors.name = "Informe o nome do aluno.";
   if (!values.code.trim()) errors.code = "Informe o código do aluno.";
-  if (values.email.trim() && !isValidEmail(values.email.trim())) errors.email = "Informe um e-mail válido.";
+  if (!isValidEmail(values.email.trim())) errors.email = "Informe um e-mail válido.";
 
   if (!isEdit && values.password.length < 8) errors.password = "A senha deve ter 8 caracteres ou mais.";
   if (isEdit && values.password && values.password.length < 8) errors.password = "A senha deve ter 8 caracteres ou mais.";

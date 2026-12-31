@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, Loader2, Plus, Save, Send, Trash2 } from "lucide-react";
+import { Loader2, Plus, Save, Send, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { BackLink } from "@/components/BackLink";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { DateField, TextField } from "@/components/FormFields";
@@ -114,9 +115,7 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <Link href={backHref} className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" aria-hidden="true" /> Fichas
-        </Link>
+        <BackLink href={backHref} label="Fichas" />
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-bold tracking-tight">{isEdit ? "Editar ficha de treino" : "Nova ficha de treino"}</h1>
           <p className="text-muted-foreground">{isEdit ? "Ajuste os treinos do aluno por divisão." : "Monte a ficha aos poucos: o rascunho é salvo automaticamente no servidor."}</p>

@@ -111,7 +111,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Aluno</TableHead>
+              {!defaultStudentId && <TableHead>Aluno</TableHead>}
               <TableHead>Ficha</TableHead>
               <TableHead>Período</TableHead>
               <TableHead>Ativa</TableHead>
@@ -121,7 +121,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
           <TableBody>
             {visible.map((sheet) => (
               <TableRow key={sheet.id}>
-                <TableCell className="font-medium">{optionName(lookups.students, sheet.studentId)}</TableCell>
+                {!defaultStudentId && <TableCell className="font-medium">{optionName(lookups.students, sheet.studentId)}</TableCell>}
                 <TableCell className="max-w-xs truncate">
                   <Link href={viewHref(sheet)} className="text-brand hover:underline">
                     {sheet.name}

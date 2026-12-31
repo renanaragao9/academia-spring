@@ -1,12 +1,17 @@
 "use client";
 
+import { Loader2, WandSparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { RequiredMark } from "@/components/RequiredMark";
+import { FileDropzone } from "@/components/FileDropzone";
 import { DateField, TextField } from "@/components/FormFields";
 import { RecordFormDialog } from "@/components/RecordFormDialog";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { WebcamCapture } from "@/components/WebcamCapture";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { studentService } from "@/features/student/services/studentService";
@@ -15,6 +20,7 @@ import { studentToForm } from "@/features/student/utils/studentDisplay";
 import { toStudentPayload, validateStudent, type StudentFormErrors } from "@/features/student/validators/studentValidators";
 import { ApiError } from "@/lib/api/errors";
 import { maskPhone } from "@/lib/masks";
+import { MEDIA_TYPES, validateMedia } from "@/lib/media";
 
 interface StudentFormDialogProps {
   student: Student | null;
@@ -27,10 +33,32 @@ export function StudentFormDialog({ student, onOpenChange }: StudentFormDialogPr
   const [errors, setErrors] = useState<StudentFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState<string | undefined>();
+  const [savedId, setSavedId] = useState(student?.id ?? null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const isEdit = student !== null;
 
   function set<Key extends keyof StudentFormValues>(key: Key, value: StudentFormValues[Key]): void {
     setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  function choosePhoto(file: File | null): void {
+    setPhoto(file);
+    setPhotoError(validateMedia("image", file));
+  }
+
+  async function generateCode(): Promise<void> {
+    setIsGenerating(true);
+    try {
+      const { code } = await studentService.nextCode();
+      set("code", code);
+      setErrors((current) => ({ ...current, code: undefined }));
+    } catch {
+      toast.error("Não foi possível gerar o código.");
+    } finally {
+      setIsGenerating(false);
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -39,12 +67,16 @@ export function StudentFormDialog({ student, onOpenChange }: StudentFormDialogPr
 
     const found = validateStudent(values, isEdit);
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    const foundPhoto = validateMedia("image", photo);
+    setPhotoError(foundPhoto);
+    if (Object.keys(found).length > 0 || foundPhoto) return;
 
     setIsSaving(true);
     try {
-      if (student) await studentService.update(student.id, toStudentPayload(values));
-      else await studentService.store(toStudentPayload(values));
+      const payload = toStudentPayload(values);
+      const saved = savedId === null ? await studentService.store(payload) : await studentService.update(savedId, payload);
+      setSavedId(saved.id);
+      if (photo) await studentService.uploadPhoto(saved.id, photo);
 
       toast.success(isEdit ? "Aluno atualizado." : "Aluno criado.");
       onOpenChange(false);
@@ -79,12 +111,35 @@ export function StudentFormDialog({ student, onOpenChange }: StudentFormDialogPr
       formError={formError}
       onSubmit={handleSubmit}
     >
+      <FileDropzone
+        id="student-photo"
+        label="Foto"
+        hint="JPG, PNG ou WEBP até 10 MB"
+        accept={MEDIA_TYPES.image}
+        file={photo}
+        currentUrl={student?.imagePath}
+        onChange={choosePhoto}
+        error={photoError}
+        disabled={isSaving}
+      />
+      <WebcamCapture onCapture={choosePhoto} disabled={isSaving} />
       <TextField id="student-name" label="Nome" required placeholder="Nome completo" value={values.name} onChange={(value) => set("name", value)} error={errors.name} disabled={isSaving} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField id="student-code" label="Código" required placeholder="Ex.: 0001" value={values.code} onChange={(value) => set("code", value)} error={errors.code} disabled={isSaving} />
+        <Field data-invalid={Boolean(errors.code)}>
+          <FieldLabel htmlFor="student-code">Código <RequiredMark /></FieldLabel>
+          <InputGroup>
+            <InputGroupInput id="student-code" placeholder="Ex.: AL001" value={values.code} onChange={(event) => set("code", event.target.value)} aria-invalid={Boolean(errors.code)} disabled={isSaving} />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton className="cursor-pointer" onClick={generateCode} disabled={isSaving || isGenerating}>
+                {isGenerating ? <Loader2 className="animate-spin" /> : <WandSparkles />} Gerar
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+          {errors.code && <FieldError>{errors.code}</FieldError>}
+        </Field>
         <TextField id="student-phone" label="Telefone" placeholder="(00) 00000-0000" value={values.phone} onChange={(value) => set("phone", maskPhone(value))} disabled={isSaving} />
       </div>
-      <TextField id="student-email" label="E-mail" type="email" placeholder="aluno@email.com" value={values.email} onChange={(value) => set("email", value)} error={errors.email} disabled={isSaving} />
+      <TextField id="student-email" label="E-mail" required type="email" placeholder="aluno@email.com" value={values.email} onChange={(value) => set("email", value)} error={errors.email} disabled={isSaving} />
       <TextField
         id="student-password"
         label="Senha"

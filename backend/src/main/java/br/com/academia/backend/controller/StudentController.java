@@ -10,9 +10,13 @@ import br.com.academia.backend.service.student.IndexStudentService;
 import br.com.academia.backend.service.student.ShowStudentService;
 import br.com.academia.backend.service.student.StoreStudentService;
 import br.com.academia.backend.service.student.UpdateStudentService;
+import br.com.academia.backend.service.student.StudentPhotoService;
+import br.com.academia.backend.dto.resources.NextStudentCodeResponse;
+import br.com.academia.backend.service.student.NextStudentCodeService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +26,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
@@ -39,13 +45,21 @@ public class StudentController {
 
 	private final DeleteStudentService deleteStudentService;
 
+	private final StudentPhotoService studentPhotoService;
+
+	private final NextStudentCodeService nextStudentCodeService;
+
 	public StudentController(
 			IndexStudentService indexStudentService,
 			ShowStudentService showStudentService,
 			StoreStudentService storeStudentService,
 			UpdateStudentService updateStudentService,
-			DeleteStudentService deleteStudentService
+			DeleteStudentService deleteStudentService,
+			StudentPhotoService studentPhotoService,
+			NextStudentCodeService nextStudentCodeService
 		) {
+			this.nextStudentCodeService = nextStudentCodeService;
+			this.studentPhotoService = studentPhotoService;
 			this.indexStudentService = indexStudentService;
 			this.showStudentService = showStudentService;
 			this.storeStudentService = storeStudentService;
@@ -58,10 +72,28 @@ public class StudentController {
 		return indexStudentService.run();
 	}
 
+	@GetMapping("/next-code")
+	public NextStudentCodeResponse nextCode() {
+		return new NextStudentCodeResponse(nextStudentCodeService.run());
+	}
+
 	@GetMapping("/{id}")
 	public StudentResponse show(@PathVariable Long id) {
 		return showStudentService.run(id);
 	}
+
+	@DeleteMapping("/{id}/photo")
+	public StudentResponse deletePhoto(@PathVariable Long id) {
+		return studentPhotoService.delete(id);
+	}
+
+	@GetMapping("/{id}/photo")
+	public ResponseEntity<byte[]> photo(@PathVariable Long id) {
+		StudentPhotoService.Photo photo = studentPhotoService.download(id);
+
+		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+	}
+
 
 	@PostMapping
 	public ResponseEntity<StudentResponse> store(
@@ -86,6 +118,11 @@ public class StudentController {
 		StudentRequest studentRequest
 	) {
 		return updateStudentService.run(id, studentRequest);
+	}
+
+	@PutMapping(path = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public StudentResponse uploadPhoto(@PathVariable Long id, @RequestPart MultipartFile file) {
+		return studentPhotoService.upload(id, file);
 	}
 
 	@DeleteMapping("/{id}")

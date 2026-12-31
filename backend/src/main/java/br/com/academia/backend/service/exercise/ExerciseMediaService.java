@@ -7,6 +7,7 @@ import br.com.academia.backend.dto.resources.ExerciseResponse;
 import br.com.academia.backend.entity.Exercise;
 import br.com.academia.backend.exception.NotFoundException;
 import br.com.academia.backend.repository.ExerciseRepository;
+import br.com.academia.backend.storage.ImageFormat;
 import br.com.academia.backend.storage.S3StorageService;
 import br.com.academia.backend.tenant.TenantEntityListener;
 
@@ -25,9 +26,6 @@ public class ExerciseMediaService {
 	private static final Logger log = LoggerFactory.getLogger(ExerciseMediaService.class);
 
 	public record Media(byte[] content, MediaType contentType) {
-	}
-
-	private record Format(String extension, MediaType contentType) {
 	}
 
 	private final ShowExerciseService showExerciseService;
@@ -54,7 +52,7 @@ public class ExerciseMediaService {
 		Exercise exercise = showExerciseService.find(id);
 		tenant.checkWrite(exercise);
 		byte[] content = read(file);
-		Format format = detect(kind, content);
+		ImageFormat format = detect(kind, content);
 		String previous = path(exercise, kind);
 		String key;
 
@@ -75,7 +73,7 @@ public class ExerciseMediaService {
 		}
 
 		ExerciseResponse response = ExerciseResponse.from(exerciseRepository.saveAndFlush(exercise));
-		remove(previous);
+		remove(id, previous);
 
 		return response;
 	}
@@ -83,7 +81,7 @@ public class ExerciseMediaService {
 	public Media download(Long id, ExerciseMediaKind kind) {
 		String path = path(showExerciseService.find(id), kind);
 
-		if (!ExerciseMediaKind.isStored(path)) {
+		if (!belongsTo(id, path)) {
 			throw new NotFoundException("ExerciseMedia", id);
 		}
 
@@ -101,8 +99,8 @@ public class ExerciseMediaService {
 		return kind == ExerciseMediaKind.IMAGE ? exercise.getImagePath() : exercise.getGifPath();
 	}
 
-	private void remove(String previous) {
-		if (!ExerciseMediaKind.isStored(previous)) {
+	private void remove(Long id, String previous) {
+		if (!belongsTo(id, previous)) {
 			return;
 		}
 
@@ -121,36 +119,14 @@ public class ExerciseMediaService {
 		}
 	}
 
-	private static Format detect(ExerciseMediaKind kind, byte[] content) {
-		if (kind == ExerciseMediaKind.GIF && startsWith(content, 0, 'G', 'I', 'F', '8')) {
-			return new Format("gif", MediaType.IMAGE_GIF);
-		}
-		if (kind == ExerciseMediaKind.IMAGE) {
-			if (startsWith(content, 0, 0xFF, 0xD8, 0xFF)) {
-				return new Format("jpg", MediaType.IMAGE_JPEG);
-			}
-			if (startsWith(content, 0, 0x89, 'P', 'N', 'G')) {
-				return new Format("png", MediaType.IMAGE_PNG);
-			}
-			if (startsWith(content, 0, 'R', 'I', 'F', 'F') && startsWith(content, 8, 'W', 'E', 'B', 'P')) {
-				return new Format("webp", MediaType.parseMediaType("image/webp"));
-			}
-		}
-
-		throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-				kind == ExerciseMediaKind.GIF ? "Envie um arquivo GIF." : "Envie uma imagem JPG, PNG ou WEBP.");
+	private static ImageFormat detect(ExerciseMediaKind kind, byte[] content) {
+		return ImageFormat.detect(content)
+				.filter(format -> (format == ImageFormat.GIF) == (kind == ExerciseMediaKind.GIF))
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+						kind == ExerciseMediaKind.GIF ? "Envie um arquivo GIF." : "Envie uma imagem JPG, PNG ou WEBP."));
 	}
 
-	private static boolean startsWith(byte[] content, int offset, int... signature) {
-		if (content.length < offset + signature.length) {
-			return false;
-		}
-		for (int i = 0; i < signature.length; i++) {
-			if ((content[offset + i] & 0xFF) != signature[i]) {
-				return false;
-			}
-		}
-
-		return true;
+	private static boolean belongsTo(Long id, String path) {
+		return ExerciseMediaKind.isStored(path) && path.contains("exercises/" + id + "/");
 	}
 }

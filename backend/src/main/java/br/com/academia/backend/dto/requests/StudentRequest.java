@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
 public record StudentRequest(
 	@NotBlank String name,
 	@NotBlank String code,
-	@Email String email,
+	@NotBlank @Email String email,
 	String phone,
 	String imagePath,
 	String gender,

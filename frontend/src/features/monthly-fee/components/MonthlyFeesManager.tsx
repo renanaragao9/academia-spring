@@ -107,7 +107,7 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Aluno</TableHead>
+              {!defaultStudentId && <TableHead>Aluno</TableHead>}
               <TableHead>Plano</TableHead>
               <TableHead>Período</TableHead>
               <TableHead>Valor</TableHead>
@@ -118,7 +118,7 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
           <TableBody>
             {visible.map((fee) => (
               <TableRow key={fee.id}>
-                <TableCell className="max-w-xs truncate font-medium">{optionName(lookups.students, fee.studentId)}</TableCell>
+                {!defaultStudentId && <TableCell className="max-w-xs truncate font-medium">{optionName(lookups.students, fee.studentId)}</TableCell>}
                 <TableCell className="text-muted-foreground">{optionName(lookups.planTypes, fee.planTypeId)}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatIsoDate(fee.startDate)} a {formatIsoDate(fee.endDate)}

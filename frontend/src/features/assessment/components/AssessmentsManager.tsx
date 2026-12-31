@@ -87,7 +87,7 @@ export function AssessmentsManager({ assessments, lookups, defaultStudentId, can
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Aluno</TableHead>
+              {!defaultStudentId && <TableHead>Aluno</TableHead>}
               <TableHead>Nome</TableHead>
               <TableHead>Período</TableHead>
               <TableHead>Ativa</TableHead>
@@ -97,7 +97,7 @@ export function AssessmentsManager({ assessments, lookups, defaultStudentId, can
           <TableBody>
             {visible.map((assessment) => (
               <TableRow key={assessment.id}>
-                <TableCell className="font-medium">{optionName(lookups.students, assessment.studentId)}</TableCell>
+                {!defaultStudentId && <TableCell className="font-medium">{optionName(lookups.students, assessment.studentId)}</TableCell>}
                 <TableCell className="max-w-xs truncate text-muted-foreground">{assessment.name ?? "-"}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatIsoDate(assessment.startDate)} a {formatIsoDate(assessment.endDate)}

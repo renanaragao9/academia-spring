@@ -1,7 +1,9 @@
-import { ArrowLeft, BicepsFlexed, CalendarCheck, CalendarDays, ClipboardList, Dumbbell, Hourglass, Layers, Pencil, Repeat, type LucideIcon } from "lucide-react";
+import { BicepsFlexed, CalendarCheck, CalendarDays, ClipboardList, Dumbbell, Hourglass, Layers, Pencil, Repeat } from "lucide-react";
 import Link from "next/link";
 
+import { BackLink } from "@/components/BackLink";
 import { CardStat } from "@/components/CardStat";
+import { IconCircle } from "@/components/IconCircle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,7 +13,6 @@ import type { TrainingSheet } from "@/features/training-sheet/types/trainingShee
 import type { buildSheetDetail } from "@/features/training-sheet/utils/sheetDetail";
 import { formatIsoDate } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { toDecimalInput } from "@/lib/numbers";
-import { cn } from "@/lib/utils";
 
 interface TrainingSheetDetailProps {
   sheet: TrainingSheet;
@@ -26,23 +27,11 @@ const series = (value: number | null) => value ?? "-";
 const load = (value: number | null) => (value === null ? "-" : `${toDecimalInput(value)} kg`);
 const rest = (value: number | null) => (value === null ? "-" : `${value} s`);
 
-function IconCircle({ icon: Icon, className }: { icon: LucideIcon; className: string }) {
-  return (
-    <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand", className)}>
-      <Icon aria-hidden="true" />
-    </span>
-  );
-}
-
 export function TrainingSheetDetail({ sheet, studentName, detail, status, backHref, editHref }: TrainingSheetDetailProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button asChild variant="ghost" size="sm">
-          <Link href={backHref}>
-            <ArrowLeft /> Voltar
-          </Link>
-        </Button>
+        <BackLink href={backHref} label="Voltar" />
         {editHref && (
           <Button asChild className="h-10 px-4 text-sm">
             <Link href={editHref}>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { RequiredMark } from "@/components/RequiredMark";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -64,7 +65,7 @@ export function RegisterForm() {
         {formError && <FormErrorAlert message={formError} />}
 
         <Field data-invalid={Boolean(errors.name)}>
-          <FieldLabel htmlFor="register-name">Nome *</FieldLabel>
+          <FieldLabel htmlFor="register-name">Nome <RequiredMark /></FieldLabel>
           <InputGroup className="h-12 rounded-sm">
             <InputGroupInput
               className="text-base"
@@ -81,7 +82,7 @@ export function RegisterForm() {
         </Field>
 
         <Field data-invalid={Boolean(errors.companyName)}>
-          <FieldLabel htmlFor="register-company">Nome da academia *</FieldLabel>
+          <FieldLabel htmlFor="register-company">Nome da academia <RequiredMark /></FieldLabel>
           <InputGroup className="h-12 rounded-sm">
             <InputGroupInput
               className="text-base"
@@ -98,7 +99,7 @@ export function RegisterForm() {
         </Field>
 
         <Field data-invalid={Boolean(errors.email)}>
-          <FieldLabel htmlFor="register-email">E-mail *</FieldLabel>
+          <FieldLabel htmlFor="register-email">E-mail <RequiredMark /></FieldLabel>
           <InputGroup className="h-12 rounded-sm">
             <InputGroupInput
               className="text-base"
@@ -117,7 +118,7 @@ export function RegisterForm() {
         </Field>
 
         <Field data-invalid={Boolean(errors.password)}>
-          <FieldLabel htmlFor="register-password">Senha *</FieldLabel>
+          <FieldLabel htmlFor="register-password">Senha <RequiredMark /></FieldLabel>
           <InputGroup className="h-12 rounded-sm">
             <InputGroupInput
               className="text-base"
@@ -141,7 +142,7 @@ export function RegisterForm() {
         </Field>
 
         <Field data-invalid={Boolean(errors.confirmPassword)}>
-          <FieldLabel htmlFor="register-confirm">Confirmar senha *</FieldLabel>
+          <FieldLabel htmlFor="register-confirm">Confirmar senha <RequiredMark /></FieldLabel>
           <InputGroup className="h-12 rounded-sm">
             <InputGroupInput
               className="text-base"

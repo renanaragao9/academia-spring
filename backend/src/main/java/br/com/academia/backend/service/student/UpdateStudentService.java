@@ -50,6 +50,7 @@ public class UpdateStudentService {
 		User responsible = studentRequest.responsibleId() == null ? null : showUserService.find(studentRequest.responsibleId());
 
 		ensureUniqueCode(studentRepository, studentRequest.code(), student.getCompany() == null ? null : student.getCompany().getId(), id);
+		ensureUniqueEmail(studentRepository, studentRequest.email(), student.getCompany() == null ? null : student.getCompany().getId(), id);
 		fill(student, studentRequest, company, responsible);
 		if (studentRequest.password() != null && !studentRequest.password().isBlank()) {
 			student.setPassword(passwordEncoder.encode(studentRequest.password()));
@@ -67,14 +68,23 @@ public class UpdateStudentService {
 		}
 	}
 
+	static void ensureUniqueEmail(StudentRepository studentRepository, String email, Long companyId, Long ignoreId) {
+		if (email == null || email.isBlank()) {
+			return;
+		}
+		boolean taken = studentRepository.findByEmailIgnoreCase(email.trim()).stream()
+				.anyMatch(other -> !other.getId().equals(ignoreId)
+						&& Objects.equals(other.getCompany() == null ? null : other.getCompany().getId(), companyId));
+		if (taken) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um aluno com esse e-mail.");
+		}
+	}
+
 	static void fill(Student student, StudentRequest studentRequest, Company company, User responsible) {
 		student.setName(studentRequest.name());
 		student.setCode(studentRequest.code());
 		student.setEmail(studentRequest.email());
 		student.setPhone(studentRequest.phone());
-		if (studentRequest.imagePath() != null) {
-			student.setImagePath(studentRequest.imagePath());
-		}
 		student.setGender(studentRequest.gender());
 		if (studentRequest.color() != null) {
 			student.setColor(studentRequest.color());

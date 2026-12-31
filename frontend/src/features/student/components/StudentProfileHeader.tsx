@@ -1,54 +1,123 @@
-import { ArrowLeft, Mail, Phone } from "lucide-react";
-import Link from "next/link";
+import { Activity, CalendarCheck, Cake, CircleCheck, CircleX, Hash, Mail, MessageCircle, PartyPopper, Phone, Ruler, VenusAndMars, Weight } from "lucide-react";
 
-import { CardStat } from "@/components/CardStat";
+import { BackLink } from "@/components/BackLink";
+import { IconCircle } from "@/components/IconCircle";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { StudentAvatar } from "@/features/student/components/StudentAvatar";
+import { StudentPhotoEditor } from "@/features/student/components/StudentPhotoEditor";
 import type { Student } from "@/features/student/types/studentTypes";
-import { bodyMassIndex, formatStudentDate, initials } from "@/features/student/utils/studentDisplay";
+import { bodyMassIndex, formatStudentDate } from "@/features/student/utils/studentDisplay";
+import { ageInYears, birthdayStatus, whatsappUrl } from "@/features/student/utils/studentInsights";
 
-export function StudentProfileHeader({ student }: { student: Student }) {
-  const imc = bodyMassIndex(student.weight, student.height);
+const measure = (value: number | null, unit: string, digits: number) =>
+  value === null ? "-" : `${value.toLocaleString("pt-BR", { maximumFractionDigits: digits })} ${unit}`;
+
+interface StudentProfileHeaderProps {
+  student: Student;
+  canUpdate: boolean;
+  today: string;
+  isLate: boolean;
+}
+
+export function StudentProfileHeader({ student, canUpdate, today, isLate }: StudentProfileHeaderProps) {
+  const age = ageInYears(student.birthDate, today);
+  const birthday = birthdayStatus(student.birthDate, today);
+  const firstName = student.name.split(" ")[0];
+  const messages = [
+    { label: "Cobrar no WhatsApp", show: isLate, text: `Olá, ${firstName}! Identificamos uma mensalidade em aberto. Podemos ajudar a regularizar?` },
+    { label: "Parabenizar no WhatsApp", show: birthday === "today", text: `Feliz aniversário, ${firstName}! Muita saúde e bons treinos!` },
+  ].filter((message) => message.show);
+  const actions = (messages.length > 0 ? messages : [{ label: "Chamar no WhatsApp", text: `Olá, ${firstName}!` }]).flatMap(({ label, text }) => {
+    const href = whatsappUrl(student.phone, text);
+
+    return href ? [{ label, href }] : [];
+  });
+  const contacts = [
+    { icon: Hash, value: `Código ${student.code}`, href: null },
+    { icon: Mail, value: student.email, href: `mailto:${student.email}` },
+    { icon: Phone, value: student.phone, href: `tel:${student.phone?.replace(/\D/g, "")}` },
+  ];
+  const stats = [
+    { icon: VenusAndMars, label: "Gênero", value: student.gender ?? "-" },
+    { icon: Cake, label: "Nascimento", value: age === null ? formatStudentDate(student.birthDate) : `${formatStudentDate(student.birthDate)} · ${age} anos` },
+    { icon: CalendarCheck, label: "Entrada", value: formatStudentDate(student.entryDate) },
+    { icon: Weight, label: "Peso", value: measure(student.weight, "kg", 1) },
+    { icon: Ruler, label: "Altura", value: measure(student.height, "m", 2) },
+    { icon: Activity, label: "IMC", value: bodyMassIndex(student.weight, student.height) ?? "-" },
+  ];
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/app/alunos" className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" aria-hidden="true" /> Alunos
-      </Link>
+      <BackLink href="/app/alunos" label="Alunos" />
 
       <Card className="rounded-sm">
-        <CardContent className="flex flex-col gap-5">
-          <div className="flex items-center gap-4">
-            <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-foreground">{initials(student.name)}</span>
-            <div className="flex min-w-0 flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-2xl font-bold tracking-tight">{student.name}</h1>
-                <Badge variant={student.isActive ? "default" : "secondary"}>{student.isActive ? "Ativo" : "Inativo"}</Badge>
-              </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                <span>Código {student.code}</span>
-                {student.email && (
-                  <span className="flex items-center gap-1">
-                    <Mail className="size-4" aria-hidden="true" /> {student.email}
-                  </span>
-                )}
-                {student.phone && (
-                  <span className="flex items-center gap-1">
-                    <Phone className="size-4" aria-hidden="true" /> {student.phone}
-                  </span>
+        <CardContent className="flex flex-col gap-6 sm:px-8">
+          <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:flex-wrap sm:gap-6 sm:text-left">
+            {canUpdate ? <StudentPhotoEditor student={student} /> : <StudentAvatar name={student.name} imagePath={student.imagePath} className="size-28 text-3xl ring-4 ring-brand/20" />}
+            <div className="flex min-w-0 flex-col items-center gap-2 sm:flex-1 sm:basis-80 sm:items-start">
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                <h1 className="text-3xl font-bold tracking-tight wrap-break-word">{student.name}</h1>
+                <Badge variant={student.isActive ? "default" : "secondary"} className="gap-1">
+                  {student.isActive ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}
+                  {student.isActive ? "Ativo" : "Inativo"}
+                </Badge>
+                {birthday && (
+                  <Badge variant="outline" className="gap-1 border-brand text-brand">
+                    <PartyPopper aria-hidden="true" />
+                    {birthday === "today" ? "Aniversário hoje" : "Aniversário este mês"}
+                  </Badge>
                 )}
               </div>
+              <ul className="flex flex-wrap justify-center gap-2 text-sm sm:justify-start">
+                {contacts.map(({ icon: Icon, value, href }) => {
+                  if (!value) return null;
+                  const content = (
+                    <>
+                      <Icon className="size-4 shrink-0 text-brand" aria-hidden="true" />
+                      <span className="truncate">{value}</span>
+                    </>
+                  );
+
+                  return (
+                    <li key={value} className="flex min-w-0 max-w-full rounded-full border bg-muted/40">
+                      {href ? (
+                        <a href={href} className="flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5 hover:text-brand">
+                          {content}
+                        </a>
+                      ) : (
+                        <span className="flex min-w-0 items-center gap-2 px-3 py-1.5">{content}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
+            {actions.length > 0 && (
+              <div className="flex w-full flex-col gap-2 sm:w-auto">
+                {actions.map((action) => (
+                  <Button key={action.label} asChild variant="outline" className="h-11 gap-2 border-emerald-500/50 px-4 text-emerald-500 hover:text-emerald-500">
+                    <a href={action.href} target="_blank" rel="noopener noreferrer">
+                      <MessageCircle aria-hidden="true" /> {action.label}
+                    </a>
+                  </Button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
-            <CardStat label="Gênero" value={student.gender ?? "-"} />
-            <CardStat label="Nascimento" value={formatStudentDate(student.birthDate)} />
-            <CardStat label="Entrada" value={formatStudentDate(student.entryDate)} />
-            <CardStat label="Peso" value={student.weight === null ? "-" : `${student.weight} kg`} />
-            <CardStat label="Altura" value={student.height === null ? "-" : `${student.height} m`} />
-            <CardStat label="IMC" value={imc ?? "-"} />
-          </div>
+          <dl className="grid grid-cols-1 gap-3 border-t pt-6 min-[26rem]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+            {stats.map(({ icon, label, value }) => (
+              <div key={label} className="flex items-center gap-3 rounded-sm border bg-muted/30 p-3">
+                <IconCircle icon={icon} className="size-10 [&_svg]:size-5" />
+                <div className="min-w-0">
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="text-base font-bold">{value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
         </CardContent>
       </Card>
     </div>
