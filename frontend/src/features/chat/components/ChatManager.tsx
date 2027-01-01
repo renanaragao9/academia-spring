@@ -68,7 +68,7 @@ export function ChatManager({ students, today, permissions }: ChatManagerProps) 
 
   return (
     <div className={cn("grid overflow-hidden bg-card lg:grid-cols-[22rem_minmax(0,1fr)]", isExpanded ? "fixed inset-0 z-40 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]" : "h-[calc(100dvh-5.5rem)] min-h-96 rounded-xl border sm:h-[calc(100dvh-6.5rem)]")}>
-      <section aria-label="Conversas" className={cn("flex min-h-0 flex-col lg:border-r", selected && "max-lg:hidden")}>
+      <section aria-label="Conversas" data-tour="chat-list" className={cn("flex min-h-0 flex-col lg:border-r", selected && "max-lg:hidden")}>
         <div className="flex h-18 shrink-0 items-center gap-2 border-b px-4">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/15 text-brand">
             <MessageCircle className="size-5" aria-hidden="true" />
@@ -86,7 +86,7 @@ export function ChatManager({ students, today, permissions }: ChatManagerProps) 
         <ConversationList conversations={conversations} selectedId={selected?.id ?? null} today={today} canUpdate={permissions.canUpdate} onSelect={select} onChanged={reload} />
       </section>
 
-      <section aria-label="Mensagens da conversa" className={cn("flex min-h-0 min-w-0 flex-col", !selected && "max-lg:hidden")}>
+      <section aria-label="Mensagens da conversa" data-tour="chat-thread" className={cn("flex min-h-0 min-w-0 flex-col", !selected && "max-lg:hidden")}>
         {selected ? (
           <StudentThread key={selected.id} student={selected} today={today} permissions={{ ...permissions, canSend: canReply }} onBack={() => select(null)} onForward={canStart ? setForwarding : undefined} />
         ) : (

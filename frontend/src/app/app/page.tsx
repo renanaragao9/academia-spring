@@ -22,7 +22,7 @@ export default function OverviewPage() {
         <p className="text-muted-foreground">Acompanhe sua academia em um só lugar.</p>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-tour="overview-cards">
         {[StudentsCard, TrainingSheetsCard, MonthlyFeesCard, UsersCard].map((Card, index) => (
           <Suspense key={index} fallback={<StatCardSkeleton />}>
             <Card />

@@ -143,7 +143,7 @@ export function TemplateActions({ divisions, options, canSave, canDelete, disabl
   const [dialog, setDialog] = useState<"save" | "import" | null>(null);
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" data-tour="sheet-templates">
       <Button type="button" variant="outline" size="sm" onClick={() => setDialog("import")} disabled={disabled}>
         <Download className="size-4" /> Importar modelo
       </Button>

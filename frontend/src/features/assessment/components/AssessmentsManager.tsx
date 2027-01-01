@@ -64,7 +64,7 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3" data-tour="list-toolbar">
         {search}
         {canCreate && (
           <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
@@ -76,7 +76,7 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
       </div>
 
       {drafts.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-sm border border-dashed p-4">
+        <section className="flex flex-col gap-2 rounded-sm border border-dashed p-4" data-tour="list-drafts">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <FilePen className="size-4 text-brand" aria-hidden="true" /> Rascunhos ({drafts.length})
           </h2>
@@ -105,12 +105,12 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
       )}
 
       {assessments.length === 0 && drafts.length === 0 && (
-        <div className="rounded-sm border bg-card">
+        <div className="rounded-sm border bg-card" data-tour="list-items">
           <EmptyState icon={Activity} title="Nenhuma avaliação encontrada" />
         </div>
       )}
 
-      <div className="hidden overflow-hidden rounded-sm border bg-card md:block">
+      <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
         <Table>
           <TableHeader>
             <TableRow>
@@ -155,7 +155,7 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
       </div>
 
       {assessments.length > 0 && (
-        <div className="md:hidden">
+        <div className="md:hidden" data-tour="list-items">
           <div className="flex flex-col gap-3">
             {visible.map((assessment) => (
               <Card key={assessment.id} className="rounded-sm">

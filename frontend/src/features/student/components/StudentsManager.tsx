@@ -43,7 +43,7 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3" data-tour="list-toolbar">
         {search}
         {canCreate && (
           <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
@@ -55,13 +55,13 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
       </div>
 
       {students.length === 0 && (
-        <div className="rounded-sm border bg-card">
+        <div className="rounded-sm border bg-card" data-tour="list-items">
           <EmptyState icon={Users} title="Nenhum aluno encontrado" />
         </div>
       )}
 
       {students.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" data-tour="list-items">
           {visible.map((student) => (
             <Card key={student.id} className="group relative rounded-lg transition-colors hover:border-brand">
               <CardContent className="flex flex-col items-center gap-3 text-center">

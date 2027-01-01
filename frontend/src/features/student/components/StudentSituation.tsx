@@ -33,7 +33,7 @@ export function StudentSituation({ fee, sheet }: { fee: Situation | null; sheet:
   if (!fee && !sheet) return null;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2" data-tour="student-situation">
       {fee && <SituationCard label="Financeiro" icon={Receipt} situation={fee} />}
       {sheet && <SituationCard label="Treino" icon={ClipboardList} situation={sheet} />}
     </div>

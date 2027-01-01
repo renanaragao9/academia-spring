@@ -141,7 +141,7 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
 
       <SelectedStudentHealth studentId={values.studentId} />
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4" data-tour="sheet-workouts">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <FormHeading title="Treinos" description="Cada divisão (A, B, C...) tem seus exercícios." icon={Dumbbell} />
           <TemplateActions
@@ -156,7 +156,7 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
         <DivisionsEditor divisions={values.divisions} options={options} errors={errors} disabled={isSaving} onChange={(change) => update((current) => ({ ...current, divisions: change(current.divisions) }))} />
       </section>
 
-      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur" data-tour="form-save">
         <Button type="button" variant="ghost" asChild disabled={isSaving}>
           <Link href={backHref}>Cancelar</Link>
         </Button>

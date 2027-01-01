@@ -42,7 +42,7 @@ export function StudentAttendance({ studentId, checkIns, today, canCreate, canDe
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-sm border bg-card p-4" aria-label="Frequência">
+    <section className="flex flex-col gap-3 rounded-sm border bg-card p-4" aria-label="Frequência" data-tour="student-attendance">
       <div className="flex flex-wrap items-center gap-4">
         <Footprints className={cn("size-6 shrink-0", situation.tone === "critical" ? "text-destructive" : "text-brand")} aria-hidden="true" />
         <div className="min-w-0 flex-1 basis-60">

@@ -7,7 +7,7 @@ export function StudentStatsCards({ stats, active, search }: { stats: StudentSta
   const card = (filter: StudentStatFilter) => ({ href: statHref("/app/alunos", search, filter, active), active: active === filter });
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7" data-tour="list-stats">
       <Stat icon={UserCheck} label="Ativos" value={String(stats.active)} hint={`de ${stats.total} alunos`} {...card("ativos")} />
       <Stat icon={UserX} tone="danger" label="Inativos" value={String(stats.inactive)} hint="Acesso suspenso" {...card("inativos")} />
       <Stat icon={UserPlus} label="Novos no mês" value={String(stats.newThisMonth)} hint="Entraram neste mês" {...card("novos-mes")} />

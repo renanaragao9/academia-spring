@@ -112,6 +112,7 @@ export function ChatDock({ today, permissions }: ChatDockProps) {
   return (
     <button
       type="button"
+      data-tour="app-chat"
       aria-label={unread > 0 ? `Abrir chat, ${unread} não lidas` : "Abrir chat"}
       title="Chat (arraste para mover)"
       onPointerDown={handlePointerDown}

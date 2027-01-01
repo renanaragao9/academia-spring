@@ -24,9 +24,10 @@ import { useSavingState } from "@/lib/useSavingState";
 
 interface StudentEditorProps {
   student: Student | null;
+  backHref?: string;
 }
 
-export function StudentEditor({ student }: StudentEditorProps) {
+export function StudentEditor({ student, backHref = "/app/alunos" }: StudentEditorProps) {
   const router = useRouter();
   const [values, setValues] = useState<StudentFormValues>(student ? studentToForm(student) : EMPTY_STUDENT_FORM);
   const [errors, setErrors] = useState<StudentFormErrors>({});
@@ -72,7 +73,7 @@ export function StudentEditor({ student }: StudentEditorProps) {
       if (photo) await studentService.uploadPhoto(saved.id, photo);
 
       toast.success(isEdit ? "Aluno atualizado." : "Aluno criado.");
-      router.push("/app/alunos");
+      router.push(backHref);
       router.refresh();
     } catch (caught) {
       if (caught instanceof ApiError) {
@@ -96,8 +97,8 @@ export function StudentEditor({ student }: StudentEditorProps) {
     <RecordFormPage
       title={isEdit ? "Editar aluno" : "Novo aluno"}
       description="Dados cadastrais e de acesso do aluno."
-      backHref="/app/alunos"
-      backLabel="Alunos"
+      backHref={backHref}
+      backLabel={backHref.startsWith("/app/alunos/") ? "Aluno" : "Alunos"}
       isSaving={isSaving}
       formError={formError}
       onSubmit={handleSubmit}

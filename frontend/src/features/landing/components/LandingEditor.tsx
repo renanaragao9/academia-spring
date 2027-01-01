@@ -86,7 +86,7 @@ export function LandingEditor({ landing, url, checklist, canUpdate }: LandingEdi
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <form onSubmit={handleSubmit} noValidate className="flex min-w-0 flex-col gap-4">
         <Tabs defaultValue="opening" className="gap-4">
-          <TabsList className="w-full overflow-x-auto">
+          <TabsList className="w-full overflow-x-auto" data-tour="landing-tabs">
             {TABS.map(({ value, label }) => (
               <TabsTrigger key={value} value={value}>
                 {label}
@@ -166,7 +166,7 @@ export function LandingEditor({ landing, url, checklist, canUpdate }: LandingEdi
         </Tabs>
 
         {formError && <FormErrorAlert message={formError} />}
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t bg-background/95 py-3 backdrop-blur">
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t bg-background/95 py-3 backdrop-blur" data-tour="landing-save">
           <Badge variant={saved.published ? "default" : "secondary"}>{saved.published ? "No ar" : "Fora do ar"}</Badge>
           <span role="status" className="text-sm text-muted-foreground">
             {hasChanges ? "Há alterações não salvas" : "Tudo salvo"}
@@ -179,7 +179,7 @@ export function LandingEditor({ landing, url, checklist, canUpdate }: LandingEdi
         </div>
       </form>
 
-      <div className="min-w-0 xl:sticky xl:top-20">
+      <div className="min-w-0 xl:sticky xl:top-20" data-tour="landing-preview">
         <LandingPreviewFrame landing={draft} />
       </div>
     </div>

@@ -7,7 +7,7 @@ export function UserStatsCards({ stats, active, search }: { stats: UserStats; ac
   const card = (filter: UserStatFilter) => ({ href: statHref("/app/usuarios", search, filter, active), active: active === filter });
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6" data-tour="list-stats">
       <Stat icon={UserCheck} label="Ativos" value={String(stats.active)} hint={`de ${stats.total} usuários`} {...card("ativos")} />
       <Stat icon={UserX} tone="danger" label="Inativos" value={String(stats.inactive)} hint="Sem acesso ao sistema" {...card("inativos")} />
       <Stat icon={ShieldCheck} label="Administradores" value={String(stats.admins)} hint="Acesso total" {...card("admins")} />

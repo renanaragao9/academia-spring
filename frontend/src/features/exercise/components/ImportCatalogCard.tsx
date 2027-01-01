@@ -13,7 +13,7 @@ export function ImportCatalogCard() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Card className="rounded-sm">
+    <Card className="rounded-sm" data-tour="overview-catalog">
       <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand">

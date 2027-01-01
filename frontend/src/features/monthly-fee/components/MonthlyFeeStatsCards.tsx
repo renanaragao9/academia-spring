@@ -8,7 +8,7 @@ export function MonthlyFeeStatsCards({ stats, active, search }: { stats: Monthly
   const card = (filter: FeeStatFilter) => ({ href: statHref("/app/mensalidades", search, filter, active), active: active === filter });
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6" data-tour="list-stats">
       <Stat icon={AlertTriangle} tone="danger" label="Atrasadas" value={String(stats.overdueCount)} hint={formatBrl(stats.overdueAmount)} {...card("atrasadas")} />
       <Stat icon={CalendarClock} tone="warning" label="Vencem em 7 dias" value={String(stats.dueSoonCount)} hint="Cobrar em breve" {...card("vencendo")} />
       <Stat icon={Clock} label="Pendentes" value={String(stats.pendingCount)} hint="Aguardando pagamento" {...card("pendentes")} />

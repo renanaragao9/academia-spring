@@ -47,7 +47,7 @@ export function TrainingSheetDetail({ sheet, students, detail, status, backHref,
 
       {healthRestrictions && <HealthAlert text={healthRestrictions} />}
 
-      <Card className="rounded-sm">
+      <Card className="rounded-sm" data-tour="sheet-summary">
         <CardContent className="flex flex-col gap-8 py-2 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
@@ -102,7 +102,7 @@ export function TrainingSheetDetail({ sheet, students, detail, status, backHref,
       {detail.divisions.length === 0 && <p className="rounded-sm border bg-card p-6 text-center text-muted-foreground">Esta ficha ainda não tem treinos.</p>}
 
       {detail.divisions.map((division) => (
-        <section key={division.id} className="overflow-hidden rounded-sm border bg-card">
+        <section key={division.id} className="overflow-hidden rounded-sm border bg-card" data-tour="sheet-division">
           <header className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 px-4 py-3">
             <div className="min-w-0">
               <h2 className="font-semibold">{division.name}</h2>

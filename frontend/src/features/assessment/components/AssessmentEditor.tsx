@@ -145,7 +145,7 @@ export function AssessmentEditor({ full, options, defaultStudentId, draft, backH
 
       <SelectedStudentHealth studentId={values.studentId} />
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4" data-tour="assessment-measures">
         <FormHeading title="Medidas" description="Peso, altura, circunferências e o que mais for medido." icon={Weight} />
         {errors.items && <p className="text-sm text-destructive">{errors.items}</p>}
 
@@ -176,7 +176,7 @@ export function AssessmentEditor({ full, options, defaultStudentId, draft, backH
 
       {formError && <FormErrorAlert message={formError} />}
 
-      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur" data-tour="form-save">
         <Button type="button" variant="ghost" asChild disabled={isSaving}>
           <Link href={backHref}>Cancelar</Link>
         </Button>

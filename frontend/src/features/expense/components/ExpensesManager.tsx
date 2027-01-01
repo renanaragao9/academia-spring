@@ -52,7 +52,7 @@ export function ExpensesManager({ expenses, expenseTypes, today, canCreate, canU
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3" data-tour="list-toolbar">
         {search}
         {canCreate && (
           <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
@@ -64,12 +64,12 @@ export function ExpensesManager({ expenses, expenseTypes, today, canCreate, canU
       </div>
 
       {expenses.length === 0 && (
-        <div className="rounded-sm border bg-card">
+        <div className="rounded-sm border bg-card" data-tour="list-items">
           <EmptyState icon={Receipt} title="Nenhuma despesa encontrada" />
         </div>
       )}
 
-      <div className="hidden overflow-hidden rounded-sm border bg-card md:block">
+      <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
         <Table>
           <TableHeader>
             <TableRow>
@@ -116,7 +116,7 @@ export function ExpensesManager({ expenses, expenseTypes, today, canCreate, canU
       </div>
 
       {expenses.length > 0 && (
-        <div className="md:hidden">
+        <div className="md:hidden" data-tour="list-items">
           <div className="flex flex-col gap-3">
             {visible.map((expense) => (
               <Card key={expense.id} className="rounded-sm">

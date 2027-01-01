@@ -18,7 +18,7 @@ export function AppSidebar({ permissions }: { permissions: string[] }) {
   const groups = filterGroups(NAVIGATION_GROUPS, permissions);
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" data-tour="app-menu">
       <SidebarHeader>
         <Link href="/app" onClick={closeMobile} className="flex items-center gap-2 px-2 py-1.5">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">

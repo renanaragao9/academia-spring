@@ -45,7 +45,7 @@ export function TemplatesManager({ templates, canCreate, canUpdate, canDelete }:
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3" data-tour="list-toolbar">
         <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar modelo..." aria-label="Buscar modelo" className="h-10 w-full sm:max-w-sm" />
         {canCreate && (
           <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
@@ -57,13 +57,13 @@ export function TemplatesManager({ templates, canCreate, canUpdate, canDelete }:
       </div>
 
       {rows.length === 0 && (
-        <div className="rounded-sm border bg-card">
+        <div className="rounded-sm border bg-card" data-tour="list-items">
           <EmptyState icon={ClipboardList} title={templates.length === 0 ? "Nenhum modelo ainda" : "Nenhum modelo encontrado"} />
         </div>
       )}
 
       {rows.length > 0 && (
-        <div className="hidden overflow-hidden rounded-sm border bg-card md:block">
+        <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
           <Table>
             <TableHeader>
               <TableRow>
@@ -103,7 +103,7 @@ export function TemplatesManager({ templates, canCreate, canUpdate, canDelete }:
       )}
 
       {rows.length > 0 && (
-        <div className="flex flex-col gap-3 md:hidden">
+        <div className="flex flex-col gap-3 md:hidden" data-tour="list-items">
           {visible.map(({ template, counts }) => (
             <Card key={template.id} className="rounded-sm">
               <CardContent className="flex flex-col gap-3">

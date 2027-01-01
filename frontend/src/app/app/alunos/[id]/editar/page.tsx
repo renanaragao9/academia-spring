@@ -9,10 +9,11 @@ import { getPanelContext } from "@/features/panel/server/panelServer";
 import { ApiError } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
 import { can } from "@/lib/auth/permissions";
+import { readParam, type RawSearchParams } from "@/lib/searchParams";
 
 export const metadata = { title: "Editar aluno" };
 
-async function EditStudent({ params }: { params: Promise<{ id: string }> }) {
+async function EditStudent({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<RawSearchParams> }) {
   const { id } = await params;
   const { permissions } = await getPanelContext();
   if (!can(permissions, "students.update") || !/^\d+$/.test(id)) redirect("/app/alunos");
@@ -25,17 +26,19 @@ async function EditStudent({ params }: { params: Promise<{ id: string }> }) {
     throw error;
   }
 
+  const back = readParam((await searchParams).voltar);
+
   return (
     <FreshOnVisit>
-      <StudentEditor student={student} />
+      <StudentEditor student={student} backHref={back.startsWith("/app/") ? back : "/app/alunos"} />
     </FreshOnVisit>
   );
 }
 
-export default function EditStudentPage({ params }: { params: Promise<{ id: string }> }) {
+export default function EditStudentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<RawSearchParams> }) {
   return (
     <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-      <EditStudent params={params} />
+      <EditStudent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

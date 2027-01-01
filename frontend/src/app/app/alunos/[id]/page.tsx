@@ -78,12 +78,16 @@ async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
 
       <EmergencyContact name={student.emergencyContactName} phone={student.emergencyContactPhone} />
 
-      {health && <StudentHealth studentId={student.id} restrictions={health.restrictions} canUpdate={can(permissions, "student-health.update")} />}
+      {health && (
+        <div data-tour="student-health">
+          <StudentHealth studentId={student.id} restrictions={health.restrictions} canUpdate={can(permissions, "student-health.update")} />
+        </div>
+      )}
 
       <StudentSituation fee={fee} sheet={showSheets ? sheetSituation(studentSheets, today) : null} />
 
       {(showSheets || showFees || showAssessments) && (
-        <Tabs defaultValue={firstTab} className="gap-4">
+        <Tabs defaultValue={firstTab} className="gap-4" data-tour="student-tabs">
           <TabsList variant="line" className="w-full justify-start gap-0 rounded-none sm:gap-2 border-b group-data-horizontal/tabs:h-12">
             {showSheets && <TabsTrigger className="flex-1 px-1 text-sm max-sm:[&_svg]:hidden sm:flex-none sm:px-4 sm:text-base" value="fichas"><ClipboardList />Fichas ({studentSheets.length})</TabsTrigger>}
             {showFees && <TabsTrigger className="flex-1 px-1 text-sm max-sm:[&_svg]:hidden sm:flex-none sm:px-4 sm:text-base" value="mensalidades"><Receipt />Mensalidades ({studentFees.length})</TabsTrigger>}

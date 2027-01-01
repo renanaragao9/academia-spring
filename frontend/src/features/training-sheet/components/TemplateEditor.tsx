@@ -67,12 +67,12 @@ export function TemplateEditor({ template, options }: { template: SheetTemplate 
         <TextField id="template-title" label="Nome do modelo" required maxLength={120} placeholder="Ex.: Iniciante ABC" value={name} onChange={setName} error={errors.name} disabled={isSaving} />
       </FormBox>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4" data-tour="sheet-workouts">
         <FormHeading title="Treinos" description="Cada divisão (A, B, C...) tem seus exercícios." icon={Dumbbell} />
         <DivisionsEditor divisions={divisions} options={options} errors={errors} disabled={isSaving} onChange={setDivisions} />
       </section>
 
-      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur" data-tour="form-save">
         <Button type="button" variant="ghost" asChild disabled={isSaving}>
           <Link href={LIST}>Cancelar</Link>
         </Button>

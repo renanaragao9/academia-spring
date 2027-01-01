@@ -96,7 +96,7 @@ export function CommunityFeed({ api, company, today, placeholder, canPublish = t
     <div className="flex flex-col gap-4">
       {canPublish && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3" data-tour="community-compose">
             <h2 className="text-lg font-bold">Publicações</h2>
             <Button type="button" variant={isComposing ? "outline" : "default"} className="h-11 font-bold max-sm:w-full" aria-expanded={isComposing} onClick={() => setIsComposing((current) => !current)}>
               {isComposing ? <X /> : <SquarePen />} {isComposing ? "Fechar" : "Criar publicação"}

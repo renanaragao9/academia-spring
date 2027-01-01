@@ -7,7 +7,7 @@ export function SheetStatsCards({ stats, active, search }: { stats: SheetStats; 
   const card = (filter: SheetStatFilter) => ({ href: statHref("/app/fichas", search, filter, active), active: active === filter });
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6" data-tour="list-stats">
       <Stat icon={CheckCircle2} label="Ativas" value={String(stats.active)} hint={`de ${stats.total} fichas`} {...card("ativas")} />
       <Stat icon={PauseCircle} label="Inativas" value={String(stats.inactive)} hint="Fora de uso" {...card("inativas")} />
       <Stat icon={CalendarClock} tone="warning" label="Vencem em 7 dias" value={String(stats.expiringSoon)} hint="Preparar renovação" {...card("vencendo")} />

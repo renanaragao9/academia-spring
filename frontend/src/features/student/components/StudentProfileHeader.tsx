@@ -1,4 +1,5 @@
-import { Activity, CalendarCheck, Cake, CircleCheck, CircleX, Hash, Mail, MessageCircle, PartyPopper, Phone, Target, Ruler, VenusAndMars, Weight } from "lucide-react";
+import { Activity, CalendarCheck, Cake, CircleCheck, CircleX, Hash, Mail, MessageCircle, PartyPopper, Pencil, Phone, Target, Ruler, VenusAndMars, Weight } from "lucide-react";
+import Link from "next/link";
 
 import { BackLink } from "@/components/BackLink";
 import { IconCircle } from "@/components/IconCircle";
@@ -53,9 +54,18 @@ export function StudentProfileHeader({ student, canUpdate, today, isLate }: Stud
 
   return (
     <div className="flex flex-col gap-4">
-      <BackLink href="/app/alunos" label="Alunos" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <BackLink href="/app/alunos" label="Alunos" />
+        {canUpdate && (
+          <Button asChild className="h-10 px-4 text-sm">
+            <Link href={`/app/alunos/${student.id}/editar?voltar=/app/alunos/${student.id}`}>
+              <Pencil className="size-4" /> Editar
+            </Link>
+          </Button>
+        )}
+      </div>
 
-      <Card className="rounded-sm">
+      <Card className="rounded-sm" data-tour="student-header">
         <CardContent className="flex flex-col gap-6 sm:px-8">
           <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:flex-wrap sm:gap-6 sm:text-left">
             {canUpdate ? (
