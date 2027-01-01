@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AssessmentStatsCards } from "@/features/assessment/components/AssessmentStatsCards";
@@ -47,10 +48,7 @@ async function AssessmentsContent({ searchParams }: { searchParams: Promise<RawS
 export default function AssessmentsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Avaliações</h1>
-        <p className="text-muted-foreground">Avaliações físicas e medidas dos alunos.</p>
-      </div>
+      <PageTitle title="Avaliações" description="Avaliações físicas e medidas dos alunos." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <AssessmentsContent searchParams={searchParams} />

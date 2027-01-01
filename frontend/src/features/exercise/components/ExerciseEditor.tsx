@@ -3,7 +3,6 @@
 import { Dumbbell, ImagePlay } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { RequiredMark } from "@/components/RequiredMark";
 import { FileDropzone } from "@/components/FileDropzone";
@@ -19,6 +18,7 @@ import { toExercisePayload, validateExercise, type ExerciseFormErrors } from "@/
 import { activeOptions } from "@/lib/activeOptions";
 import { ApiError } from "@/lib/api/errors";
 import { MEDIA_TYPES, validateMedia } from "@/lib/media";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface ExerciseEditorProps {

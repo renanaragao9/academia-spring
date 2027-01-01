@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -36,10 +37,7 @@ async function PaymentTypesContent({ searchParams }: { searchParams: Promise<Raw
 export default function PaymentTypesPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Formas de pagamento</h1>
-        <p className="text-muted-foreground">Formas de pagamento aceitas pela academia.</p>
-      </div>
+      <PageTitle title="Formas de pagamento" description="Formas de pagamento aceitas pela academia." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <PaymentTypesContent searchParams={searchParams} />

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -36,10 +37,7 @@ async function ExpenseTypesContent({ searchParams }: { searchParams: Promise<Raw
 export default function ExpenseTypesPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Tipos de despesa</h1>
-        <p className="text-muted-foreground">Categorias usadas nas despesas.</p>
-      </div>
+      <PageTitle title="Tipos de despesa" description="Categorias usadas nas despesas." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <ExpenseTypesContent searchParams={searchParams} />

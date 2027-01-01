@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -46,10 +47,7 @@ async function UsersContent({ searchParams }: { searchParams: Promise<RawSearchP
 export default function UsersPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Usuários</h1>
-        <p className="text-muted-foreground">Equipe com acesso ao sistema.</p>
-      </div>
+      <PageTitle title="Usuários" description="Equipe com acesso ao sistema." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <UsersContent searchParams={searchParams} />

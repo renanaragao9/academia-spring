@@ -4,11 +4,11 @@ import { BookCopy, Dumbbell, Loader2, Save } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { BackLink } from "@/components/BackLink";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { TextField } from "@/components/FormFields";
+import { PageTitle } from "@/components/PageTitle";
 import { FormBox, FormHeading } from "@/components/RecordFormPage";
 import { Button } from "@/components/ui/button";
 import { DivisionsEditor } from "@/features/training-sheet/components/DivisionsEditor";
@@ -18,6 +18,7 @@ import { fromTemplatePayload, toTemplatePayload } from "@/features/training-shee
 import { newDivision } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { hasErrors, validateTemplate, type TrainingSheetFormErrors } from "@/features/training-sheet/validators/trainingSheetValidators";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 const LIST = "/app/modelos-ficha";
@@ -58,7 +59,7 @@ export function TemplateEditor({ template, options }: { template: SheetTemplate 
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <BackLink href={LIST} label="Modelos" />
-        <h1 className="text-2xl font-bold tracking-tight">{template ? "Editar modelo de ficha" : "Novo modelo de ficha"}</h1>
+        <PageTitle title={template ? "Editar modelo de ficha" : "Novo modelo de ficha"} />
       </div>
 
       {formError && <FormErrorAlert message={formError} />}

@@ -3,7 +3,6 @@
 import { Banknote, CircleDollarSign, Receipt } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { ChoiceSelect } from "@/components/ChoiceSelect";
 import { DateField, TextAreaField, TextField } from "@/components/FormFields";
@@ -14,6 +13,7 @@ import { expenseToForm, withPaidAmount } from "@/features/expense/utils/expenseD
 import { toExpensePayload, validateExpense, type ExpenseFormErrors } from "@/features/expense/validators/expenseValidators";
 import { activeOptions } from "@/lib/activeOptions";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useSavingState } from "@/lib/useSavingState";
 

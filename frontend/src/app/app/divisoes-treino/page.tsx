@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -36,10 +37,7 @@ async function TrainingDivisionsContent({ searchParams }: { searchParams: Promis
 export default function TrainingDivisionsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Divisões de treino</h1>
-        <p className="text-muted-foreground">Divisões como A, B e C das fichas.</p>
-      </div>
+      <PageTitle title="Divisões de treino" description="Divisões como A, B e C das fichas." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <TrainingDivisionsContent searchParams={searchParams} />

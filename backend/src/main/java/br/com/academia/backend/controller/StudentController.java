@@ -7,6 +7,7 @@ import br.com.academia.backend.dto.requests.StudentRequest;
 import br.com.academia.backend.dto.resources.StudentResponse;
 import br.com.academia.backend.service.student.DeleteStudentService;
 import br.com.academia.backend.service.student.IndexStudentService;
+import br.com.academia.backend.service.student.ResetStudentPasswordService;
 import br.com.academia.backend.service.student.ShowStudentService;
 import br.com.academia.backend.service.student.StoreStudentService;
 import br.com.academia.backend.service.student.UpdateStudentService;
@@ -54,6 +55,8 @@ public class StudentController {
 
 	private final StudentHealthService studentHealthService;
 
+	private final ResetStudentPasswordService resetStudentPasswordService;
+
 	public StudentController(
 			IndexStudentService indexStudentService,
 			ShowStudentService showStudentService,
@@ -62,8 +65,10 @@ public class StudentController {
 			DeleteStudentService deleteStudentService,
 			StudentPhotoService studentPhotoService,
 			NextStudentCodeService nextStudentCodeService,
-			StudentHealthService studentHealthService
+			StudentHealthService studentHealthService,
+			ResetStudentPasswordService resetStudentPasswordService
 		) {
+			this.resetStudentPasswordService = resetStudentPasswordService;
 			this.studentHealthService = studentHealthService;
 			this.nextStudentCodeService = nextStudentCodeService;
 			this.studentPhotoService = studentPhotoService;
@@ -113,6 +118,12 @@ public class StudentController {
 				.toUri();
 
 		return ResponseEntity.created(location).body(created);
+	}
+
+	@PutMapping("/{id}/password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void resetPassword(@PathVariable Long id) {
+		resetStudentPasswordService.run(id);
 	}
 
 	@PutMapping("/{id}")

@@ -3,13 +3,13 @@
 import { Footprints, Loader2, LogIn, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { studentService } from "@/features/student/services/studentService";
 import type { CheckIn } from "@/features/student/types/studentTypes";
 import { attendance, shortDate } from "@/features/student/utils/studentInsights";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 interface StudentAttendanceProps {

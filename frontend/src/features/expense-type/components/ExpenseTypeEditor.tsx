@@ -3,7 +3,6 @@
 import { Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
@@ -14,6 +13,7 @@ import { EMPTY_EXPENSE_TYPE_FORM, type ExpenseType, type ExpenseTypeFormValues }
 import { expenseTypeToForm } from "@/features/expense-type/utils/expenseTypeDisplay";
 import { toExpenseTypePayload, validateExpenseType, type ExpenseTypeFormErrors } from "@/features/expense-type/validators/expenseTypeValidators";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface ExpenseTypeEditorProps {

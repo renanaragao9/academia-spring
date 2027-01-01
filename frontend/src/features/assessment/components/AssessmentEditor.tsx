@@ -4,12 +4,12 @@ import { Activity, Loader2, Plus, Save, Send, Trash2, Weight } from "lucide-reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { BackLink } from "@/components/BackLink";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
 import { DateField, TextAreaField, TextField } from "@/components/FormFields";
+import { PageTitle } from "@/components/PageTitle";
 import { SearchChoiceField } from "@/components/SearchChoiceField";
 import { FormBox, FormHeading } from "@/components/RecordFormPage";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { hasErrors, toAssessmentPayload, toItemPayloads, validateAssessment, typ
 import { SelectedStudentHealth } from "@/features/student/components/SelectedStudentHealth";
 import { StudentSelect } from "@/features/student/components/StudentSelect";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface AssessmentEditorProps {
@@ -121,10 +122,7 @@ export function AssessmentEditor({ full, options, defaultStudentId, draft, backH
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <BackLink href={backHref} label={backHref.startsWith("/app/alunos/") ? "Aluno" : "Avaliações"} />
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{isEdit ? "Editar avaliação" : "Nova avaliação"}</h1>
-          <p className="text-muted-foreground">{isEdit ? "Ajuste os dados e as medidas do aluno." : "Meça com calma: o rascunho é salvo automaticamente no servidor."}</p>
-        </div>
+        <PageTitle title={isEdit ? "Editar avaliação" : "Nova avaliação"} description={isEdit ? "Ajuste os dados e as medidas do aluno." : "Meça com calma: o rascunho é salvo automaticamente no servidor."} />
       </div>
 
       <FormBox title="Dados da avaliação" icon={Activity} tour="assessment-data">

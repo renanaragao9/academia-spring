@@ -2,11 +2,11 @@
 
 import { Loader2, Trash2, type LucideIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 interface DeleteDialogProps {

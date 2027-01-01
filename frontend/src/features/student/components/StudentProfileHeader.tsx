@@ -3,10 +3,12 @@ import Link from "next/link";
 
 import { BackLink } from "@/components/BackLink";
 import { IconCircle } from "@/components/IconCircle";
+import { PageTitle } from "@/components/PageTitle";
 import { PhotoZoom } from "@/components/PhotoZoom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { ResetPasswordButton } from "@/features/student/components/ResetPasswordButton";
 import { StudentAvatar } from "@/features/student/components/StudentAvatar";
 import { StudentPhotoEditor } from "@/features/student/components/StudentPhotoEditor";
 import type { Student } from "@/features/student/types/studentTypes";
@@ -57,13 +59,18 @@ export function StudentProfileHeader({ student, canUpdate, today, isLate }: Stud
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink href="/app/alunos" label="Alunos" />
         {canUpdate && (
-          <Button asChild className="h-10 px-4 text-sm">
-            <Link href={`/app/alunos/${student.id}/editar?voltar=/app/alunos/${student.id}`}>
-              <Pencil className="size-4" /> Editar
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {student.email && <ResetPasswordButton student={student} />}
+            <Button asChild className="h-10 px-4 text-sm">
+              <Link href={`/app/alunos/${student.id}/editar?voltar=/app/alunos/${student.id}`}>
+                <Pencil className="size-4" /> Editar
+              </Link>
+            </Button>
+          </div>
         )}
       </div>
+
+      <PageTitle title="Perfil do aluno" description="Contato, frequência, treinos, mensalidades e avaliações." />
 
       <Card className="rounded-sm" data-tour="student-header">
         <CardContent className="flex flex-col gap-6 sm:px-8">
@@ -77,7 +84,7 @@ export function StudentProfileHeader({ student, canUpdate, today, isLate }: Stud
             )}
             <div className="flex min-w-0 flex-col items-center gap-2 sm:flex-1 sm:basis-80 sm:items-start">
               <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-                <h1 className="text-3xl font-bold tracking-tight wrap-break-word">{student.name}</h1>
+                <h2 className="text-3xl font-bold tracking-tight wrap-break-word">{student.name}</h2>
                 <Badge variant={student.isActive ? "default" : "secondary"} className="gap-1">
                   {student.isActive ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}
                   {student.isActive ? "Ativo" : "Inativo"}

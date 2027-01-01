@@ -3,7 +3,6 @@
 import { KeyRound, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextField } from "@/components/FormFields";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
@@ -16,6 +15,7 @@ import { userToForm } from "@/features/user/utils/userDisplay";
 import { toUserPayload, validateUser, type UserFormErrors } from "@/features/user/validators/userValidators";
 import { ApiError } from "@/lib/api/errors";
 import { maskPhone } from "@/lib/masks";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface UserEditorProps {

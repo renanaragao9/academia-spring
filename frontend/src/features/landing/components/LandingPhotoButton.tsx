@@ -2,13 +2,13 @@
 
 import { ImageUp, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { landingService } from "@/features/landing/services/landingService";
 import { ApiError } from "@/lib/api/errors";
 import { MEDIA_TYPES, validateMedia } from "@/lib/media";
 import { resizePhoto } from "@/lib/resizePhoto";
+import { toast } from "@/lib/toast";
 
 interface LandingPhotoButtonProps {
   label: string;

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -36,10 +37,7 @@ async function PlanTypesContent({ searchParams }: { searchParams: Promise<RawSea
 export default function PlanTypesPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Tipos de plano</h1>
-        <p className="text-muted-foreground">Planos oferecidos aos alunos.</p>
-      </div>
+      <PageTitle title="Tipos de plano" description="Planos oferecidos aos alunos." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <PlanTypesContent searchParams={searchParams} />

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CompanyPhotoCard } from "@/features/configuration/components/CompanyPhotoCard";
 import { ConfigurationForm } from "@/features/configuration/components/ConfigurationForm";
@@ -29,10 +30,7 @@ async function ConfigurationContent() {
 export default function ConfigurationPage() {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Configurações</h1>
-        <p className="text-muted-foreground">Dados e ajustes gerais da academia.</p>
-      </div>
+      <PageTitle title="Configurações" description="Dados e ajustes gerais da academia." />
 
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <ConfigurationContent />

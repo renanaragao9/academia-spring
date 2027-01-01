@@ -3,7 +3,6 @@
 import { ListChecks } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
@@ -14,6 +13,7 @@ import { EMPTY_TRAINING_DIVISION_FORM, type TrainingDivision, type TrainingDivis
 import { trainingDivisionToForm } from "@/features/training-division/utils/trainingDivisionDisplay";
 import { toTrainingDivisionPayload, validateTrainingDivision, type TrainingDivisionFormErrors } from "@/features/training-division/validators/trainingDivisionValidators";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface TrainingDivisionEditorProps {

@@ -3,8 +3,8 @@
 import { Camera, Maximize2, MessageCircle, Mic, Minimize2, Plus, Smile } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
+import { PageTitle } from "@/components/PageTitle";
 import { Button } from "@/components/ui/button";
 import { ConversationList } from "@/features/chat/components/ConversationList";
 import { StudentPickerDialog } from "@/features/chat/components/StudentPickerDialog";
@@ -14,6 +14,7 @@ import { useConversations } from "@/features/chat/hooks/useConversations";
 import { forwardMessage } from "@/features/chat/services/chatApi";
 import type { ChatMessage, ChatPerson } from "@/features/chat/types/chatTypes";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const TIPS = [
@@ -70,10 +71,9 @@ export function ChatManager({ students, today, permissions }: ChatManagerProps) 
     <div className={cn("grid overflow-hidden bg-card lg:grid-cols-[22rem_minmax(0,1fr)]", isExpanded ? "fixed inset-0 z-40 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]" : "h-[calc(100dvh-5.5rem)] min-h-96 rounded-xl border sm:h-[calc(100dvh-6.5rem)]")}>
       <section aria-label="Conversas" data-tour="chat-list" className={cn("flex min-h-0 flex-col lg:border-r", selected && "max-lg:hidden")}>
         <div className="flex h-18 shrink-0 items-center gap-2 border-b px-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/15 text-brand">
-            <MessageCircle className="size-5" aria-hidden="true" />
-          </span>
-          <h1 className="flex-1 text-xl font-extrabold">Chat</h1>
+          <div className="min-w-0 flex-1">
+            <PageTitle title="Chat" />
+          </div>
           <Button type="button" size="icon" variant="ghost" className="rounded-full" title={isExpanded ? "Recolher (Esc)" : "Tela cheia"} aria-label={isExpanded ? "Recolher chat" : "Abrir chat em tela cheia"} onClick={() => setIsExpanded(!isExpanded)}>
             {isExpanded ? <Minimize2 /> : <Maximize2 />}
           </Button>

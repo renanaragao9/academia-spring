@@ -1,13 +1,14 @@
 "use client";
 
+import { MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
 import { mutedKey, readStoredText } from "@/features/chat/hooks/useStoredText";
 import type { ChatConnectionApi, ChatEvent, ChatSide } from "@/features/chat/types/chatTypes";
 import { chatSocketUrl, parseEvent, retryDelay } from "@/features/chat/utils/chat";
 import { playNotificationSound } from "@/features/chat/utils/notificationSound";
+import { toast } from "@/lib/toast";
 
 const PING_MS = 25_000;
 const POLL_MS = 30_000;
@@ -18,6 +19,7 @@ type Listener = (event: ChatEvent | null) => void;
 
 export interface ChatNotice {
   title: string;
+  description?: string;
   href: string;
 }
 
@@ -102,7 +104,7 @@ export function ChatProvider({ api, side, describe, isEnabled = true, children }
 
     playNotificationSound();
     describe(studentId).then(
-      ({ title, href }) => toast(title, { id: `chat-${key}`, action: { label: "Abrir", onClick: () => router.push(href) } }),
+      ({ title, description, href }) => toast.info(title, { id: `chat-${key}`, description, icon: MessageCircle, action: { label: "Abrir", onClick: () => router.push(href) } }),
       () => undefined,
     );
   });

@@ -3,7 +3,6 @@
 import { CreditCard } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
@@ -14,6 +13,7 @@ import { EMPTY_PAYMENT_TYPE_FORM, type PaymentType, type PaymentTypeFormValues }
 import { paymentTypeToForm } from "@/features/payment-type/utils/paymentTypeDisplay";
 import { toPaymentTypePayload, validatePaymentType, type PaymentTypeFormErrors } from "@/features/payment-type/validators/paymentTypeValidators";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface PaymentTypeEditorProps {

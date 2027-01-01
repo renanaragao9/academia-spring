@@ -3,7 +3,6 @@
 import { Camera, KeyRound, Loader2, Siren, Target, UserRound, WandSparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { RequiredMark } from "@/components/RequiredMark";
 import { DateField, TextField } from "@/components/FormFields";
@@ -19,6 +18,7 @@ import { studentToForm } from "@/features/student/utils/studentDisplay";
 import { toStudentPayload, validateStudent, type StudentFormErrors } from "@/features/student/validators/studentValidators";
 import { ApiError } from "@/lib/api/errors";
 import { maskPhone } from "@/lib/masks";
+import { toast } from "@/lib/toast";
 import { usePhotoPicker } from "@/lib/usePhotoPicker";
 import { useSavingState } from "@/lib/useSavingState";
 

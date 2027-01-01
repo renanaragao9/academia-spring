@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { useChat } from "@/features/chat/components/ChatProvider";
 import type { ChatMessage, ChatPage, ChatThreadApi } from "@/features/chat/types/chatTypes";
 import { mergeLatest, upsertMessage } from "@/features/chat/utils/chat";
+import { toast } from "@/lib/toast";
 
 export function useChatThread(api: ChatThreadApi, key: number, canMarkRead: boolean) {
   const { subscribe, refreshUnread, watch } = useChat();

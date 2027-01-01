@@ -2,6 +2,7 @@ import { LayoutDashboard } from "lucide-react";
 import { Suspense } from "react";
 
 import { EmptyState } from "@/components/EmptyState";
+import { PageTitle } from "@/components/PageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImportCatalogCard } from "@/features/exercise/components/ImportCatalogCard";
 import { canImportCatalog } from "@/features/exercise/utils/canImportCatalog";
@@ -38,10 +39,7 @@ async function OverviewContent() {
 export default function OverviewPage() {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Visão geral</h1>
-        <p className="text-muted-foreground">O que precisa de você hoje e como está a academia.</p>
-      </div>
+      <PageTitle title="Visão geral" description="O que precisa de você hoje e como está a academia." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <OverviewContent />

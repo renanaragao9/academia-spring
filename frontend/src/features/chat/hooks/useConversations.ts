@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { useChat } from "@/features/chat/components/ChatProvider";
 import { listConversations } from "@/features/chat/services/chatApi";
 import type { ChatConversation } from "@/features/chat/types/chatTypes";
+import { toast } from "@/lib/toast";
 
 export function useConversations(): { conversations: ChatConversation[] | null; reload: () => void } {
   const { subscribe } = useChat();

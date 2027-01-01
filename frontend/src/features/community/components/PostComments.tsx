@@ -2,7 +2,6 @@
 
 import { Loader2, Send, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import type { CommunityApi } from "@/features/community/services/communityApi";
 import type { CommunityComment, CommunityCompany } from "@/features/community/types/communityTypes";
 import { excerpt, MAX_COMMENT, stampLabel } from "@/features/community/utils/community";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 
 interface PostCommentsProps {
   api: CommunityApi;

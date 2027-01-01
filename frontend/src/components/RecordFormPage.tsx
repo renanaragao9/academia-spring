@@ -7,6 +7,7 @@ import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { BackLink } from "@/components/BackLink";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { IconCircle } from "@/components/IconCircle";
+import { PageTitle } from "@/components/PageTitle";
 import { Button } from "@/components/ui/button";
 
 interface RecordFormPageProps {
@@ -58,10 +59,7 @@ export function RecordFormPage({ title, description, backHref, backLabel, isSavi
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <BackLink href={backHref} label={backLabel} />
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          <p className="text-muted-foreground">{description}</p>
-        </div>
+        <PageTitle title={title} description={description} />
       </div>
 
       {formError && (

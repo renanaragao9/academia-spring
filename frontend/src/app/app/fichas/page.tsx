@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -48,10 +49,7 @@ async function TrainingSheetsContent({ searchParams }: { searchParams: Promise<R
 export default function TrainingSheetsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Fichas de treino</h1>
-        <p className="text-muted-foreground">Fichas de treino dos alunos.</p>
-      </div>
+      <PageTitle title="Fichas de treino" description="Fichas de treino dos alunos." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <TrainingSheetsContent searchParams={searchParams} />

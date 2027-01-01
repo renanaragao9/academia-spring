@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { TextAreaField, TextField } from "@/components/FormFields";
@@ -25,6 +24,7 @@ import type { Landing } from "@/features/landing/types/landingTypes";
 import { previewPhotoUrl } from "@/features/landing/utils/landingPreview";
 import { settingsError, tidySettings } from "@/features/landing/utils/landingSettings";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 
 const TABS = [
   { value: "opening", label: "Abertura" },

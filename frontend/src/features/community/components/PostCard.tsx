@@ -3,7 +3,6 @@
 import { Heart, MessageCircle, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { AuthorLine } from "@/features/community/components/AuthorLine";
@@ -14,6 +13,7 @@ import type { CommunityCompany, CommunityPost } from "@/features/community/types
 import { authorIdentity, isLongText, stampLabel } from "@/features/community/utils/community";
 import { ApiError } from "@/lib/api/errors";
 import { plural } from "@/lib/plural";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const DOUBLE_TAP_MS = 250;

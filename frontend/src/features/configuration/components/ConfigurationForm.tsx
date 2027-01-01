@@ -3,7 +3,6 @@
 import { Building2, Globe, MapPin, Phone, StickyNote, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { CepField } from "@/components/CepField";
 import { ColorField } from "@/components/ColorField";
@@ -14,6 +13,7 @@ import type { Configuration, ConfigurationFormValues, ConfigurationTextField } f
 import { configurationToForm, toConfigurationPayload, validateConfiguration, type ConfigurationErrors } from "@/features/configuration/utils/configurationDisplay";
 import { ApiError } from "@/lib/api/errors";
 import type { CepAddress } from "@/lib/cep";
+import { toast } from "@/lib/toast";
 
 function SectionTitle({ icon: Icon, children }: { icon: LucideIcon; children: string }) {
   return (

@@ -2,11 +2,11 @@
 
 import { ChevronDown, Copy, Forward, Pencil, Pin, PinOff, Plus, Reply, Trash2, type LucideIcon } from "lucide-react";
 import { useRef } from "react";
-import { toast } from "sonner";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { QUICK_REACTIONS } from "@/features/chat/constants/chatConstants";
 import type { ChatMessage } from "@/features/chat/types/chatTypes";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 export interface MessageActions {

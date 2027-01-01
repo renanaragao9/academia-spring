@@ -2,7 +2,6 @@
 
 import { Loader2, Search } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { CepSearchDialog } from "@/components/CepSearchDialog";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { findCep, isCep, type CepAddress } from "@/lib/cep";
 import { maskCep } from "@/lib/masks";
+import { toast } from "@/lib/toast";
 
 interface CepFieldProps {
   id: string;

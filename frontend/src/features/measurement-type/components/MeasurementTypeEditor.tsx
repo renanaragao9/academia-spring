@@ -3,7 +3,6 @@
 import { Weight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
@@ -14,6 +13,7 @@ import { EMPTY_MEASUREMENT_TYPE_FORM, type MeasurementType, type MeasurementType
 import { measurementTypeToForm } from "@/features/measurement-type/utils/measurementTypeDisplay";
 import { toMeasurementTypePayload, validateMeasurementType, type MeasurementTypeFormErrors } from "@/features/measurement-type/validators/measurementTypeValidators";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface MeasurementTypeEditorProps {

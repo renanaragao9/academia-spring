@@ -3,12 +3,12 @@
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { RecordFormDialog } from "@/components/RecordFormDialog";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { usePhotoPicker } from "@/lib/usePhotoPicker";
 
 interface PhotoDialogProps {

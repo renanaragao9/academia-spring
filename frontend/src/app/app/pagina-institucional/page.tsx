@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { EmptyState } from "@/components/EmptyState";
+import { PageTitle } from "@/components/PageTitle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getConfiguration } from "@/features/configuration/server/configurationServer";
@@ -51,10 +52,7 @@ async function LandingContent() {
 export default function LandingSettingsPage() {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Página institucional</h1>
-        <p className="text-muted-foreground">Edite a página pública da academia e veja o resultado na prévia.</p>
-      </div>
+      <PageTitle title="Página institucional" description="Edite a página pública da academia e veja o resultado na prévia." />
 
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <LandingContent />

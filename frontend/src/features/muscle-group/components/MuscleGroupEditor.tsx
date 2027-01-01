@@ -3,7 +3,6 @@
 import { Layers } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
@@ -14,6 +13,7 @@ import { EMPTY_MUSCLE_GROUP_FORM, type MuscleGroup, type MuscleGroupFormValues }
 import { muscleGroupToForm } from "@/features/muscle-group/utils/muscleGroupDisplay";
 import { toMuscleGroupPayload, validateMuscleGroup, type MuscleGroupFormErrors } from "@/features/muscle-group/validators/muscleGroupValidators";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface MuscleGroupEditorProps {

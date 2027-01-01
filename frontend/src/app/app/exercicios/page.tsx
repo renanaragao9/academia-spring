@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExercisesManager } from "@/features/exercise/components/ExercisesManager";
@@ -42,10 +43,7 @@ async function ExercisesContent({ searchParams }: { searchParams: Promise<RawSea
 export default function ExercisesPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Exercícios</h1>
-        <p className="text-muted-foreground">Biblioteca de exercícios para as fichas de treino.</p>
-      </div>
+      <PageTitle title="Exercícios" description="Biblioteca de exercícios para as fichas de treino." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <ExercisesContent searchParams={searchParams} />

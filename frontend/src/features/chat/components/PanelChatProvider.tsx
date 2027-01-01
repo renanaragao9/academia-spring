@@ -8,7 +8,7 @@ import { listConversations, panelChatConnection } from "@/features/chat/services
 async function describe(studentId: number): Promise<ChatNotice> {
   const conversation = (await listConversations()).find((item) => item.studentId === studentId);
 
-  return { title: conversation ? `Nova mensagem de ${conversation.name}` : "Nova mensagem no chat", href: `/app/chat?aluno=${studentId}` };
+  return { title: conversation?.name ?? "Chat", description: "Nova mensagem no chat", href: `/app/chat?aluno=${studentId}` };
 }
 
 export function PanelChatProvider({ isEnabled, children }: { isEnabled: boolean; children: ReactNode }) {

@@ -49,7 +49,15 @@ Objetivo, data de entrada, peso e altura. Com peso e altura o perfil calcula o I
 ## Abrir, editar e apagar
 
 - **Detalhes** abre o perfil completo.
-- **Editar** e **Apagar** ficam nas ações do cartão. No celular, toque nos três pontinhos.
+- **Editar**, **Apagar** e **Redefinir senha** ficam nas ações do cartão. No celular, toque nos três pontinhos.
+
+### Redefinir a senha
+
+1. Toque em **Redefinir senha**, o botão com a chave, no cartão ou no perfil do aluno.
+2. Confira o e-mail e toque em **Redefinir e enviar**.
+3. O aluno recebe uma senha temporária por e-mail e precisa entrar de novo no app. Ele pode trocá-la em **Perfil**.
+
+Se o e-mail não puder ser enviado, a tela avisa e a senha atual continua valendo.
 
 > **Atenção:** apagar não pode ser desfeito. Aluno com mensalidade pendente não pode ser apagado: receba ou cancele antes. Para quem só parou de treinar, prefira **editar e desligar Ativo**.
 
@@ -60,5 +68,5 @@ Objetivo, data de entrada, peso e altura. Com peso e altura o perfil calcula o I
 
 ## Se algo não aparecer para você
 
-Os botões de incluir, editar e apagar dependem das permissões do seu **perfil**. Se precisar de um deles, fale com quem administra o sistema.
+Os botões de incluir, editar e apagar dependem das permissões do seu **perfil**. Redefinir senha usa a permissão de editar, e o aluno precisa ter e-mail cadastrado. Se precisar de um deles, fale com quem administra o sistema.
 `;

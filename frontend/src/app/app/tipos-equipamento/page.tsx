@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -36,10 +37,7 @@ async function EquipmentTypesContent({ searchParams }: { searchParams: Promise<R
 export default function EquipmentTypesPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Tipos de equipamento</h1>
-        <p className="text-muted-foreground">Equipamentos usados nos exercícios.</p>
-      </div>
+      <PageTitle title="Tipos de equipamento" description="Equipamentos usados nos exercícios." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <EquipmentTypesContent searchParams={searchParams} />

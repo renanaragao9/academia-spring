@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CircleCheck, CircleX, EllipsisVertical, Eye, Hash, Mail, Pencil, Phone, Plus, Trash2, Users } from "lucide-react";
+import { CalendarDays, CircleCheck, CircleX, EllipsisVertical, Eye, Hash, KeyRound, Mail, Pencil, Phone, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { studentService } from "@/features/student/services/studentService";
+import { ResetPasswordDialog } from "@/features/student/components/ResetPasswordDialog";
 import { StudentAvatar } from "@/features/student/components/StudentAvatar";
 import type { Student } from "@/features/student/types/studentTypes";
 import { formatStudentDate } from "@/features/student/utils/studentDisplay";
@@ -30,6 +31,7 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(students);
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+  const [studentToReset, setStudentToReset] = useState<Student | null>(null);
   const [actionsStudent, setActionsStudent] = useState<Student | null>(null);
 
   const editHref = (student: Student) => `/app/alunos/${student.id}/editar`;
@@ -37,6 +39,7 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
   const drawerOptions = actionsStudent
     ? [
         ...(canUpdate ? [{ label: "Editar aluno", icon: Pencil, onSelect: () => router.push(editHref(actionsStudent)) }] : []),
+        ...(canUpdate && actionsStudent.email ? [{ label: "Redefinir senha", icon: KeyRound, onSelect: () => setStudentToReset(actionsStudent) }] : []),
         ...(canDelete ? [{ label: "Apagar aluno", icon: Trash2, destructive: true, onSelect: () => setStudentToDelete(actionsStudent) }] : []),
       ]
     : [];
@@ -111,6 +114,11 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
                         <Trash2 /> Apagar
                       </Button>
                     )}
+                    {canUpdate && student.email && (
+                      <Button variant="outline" size="icon" className="size-9" aria-label={`Redefinir senha de ${student.name}`} onClick={() => setStudentToReset(student)}>
+                        <KeyRound className="size-4" />
+                      </Button>
+                    )}
                   </div>
                 )}
                 <Button asChild className="relative z-10 h-11 w-full text-base">
@@ -132,6 +140,8 @@ export function StudentsManager({ students, canCreate, canUpdate, canDelete, sea
       <div ref={sentinelRef} />
 
       <ActionsDrawer title={actionsStudent?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsStudent(null)} />
+
+      <ResetPasswordDialog student={studentToReset} onClose={() => setStudentToReset(null)} />
 
       <DeleteDialog
         name={studentToDelete?.name ?? null}

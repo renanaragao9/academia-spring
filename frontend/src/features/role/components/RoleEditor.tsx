@@ -3,7 +3,6 @@
 import { ListChecks, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
@@ -14,6 +13,7 @@ import { roleToForm } from "@/features/role/utils/roleDisplay";
 import { toRolePayload, validateRole, type RoleFormErrors } from "@/features/role/validators/roleValidators";
 import { ApiError } from "@/lib/api/errors";
 import { plural } from "@/lib/plural";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface RoleEditorProps {

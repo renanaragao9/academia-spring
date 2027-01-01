@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { toast } from "sonner";
 
 import type { PublicCompany } from "@/features/landing/types/landingTypes";
 import { LANDING_FONTS } from "@/features/landing/utils/landingFonts";
@@ -18,6 +17,7 @@ import { useWakeLock } from "@/features/tablet/utils/useWakeLock";
 import { ApiError } from "@/lib/api/errors";
 import { brandThemes } from "@/lib/brandTheme";
 import { brazilTodayIso } from "@/lib/dates";
+import { toast } from "@/lib/toast";
 
 type Screen = { name: "start" } | { name: "identify" } | { name: "plans" } | { name: "student"; student: TabletStudent; today: string };
 

@@ -3,7 +3,6 @@
 import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextAreaField } from "@/components/FormFields";
 import { RecordFormDialog } from "@/components/RecordFormDialog";
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { HealthAlert } from "@/features/student/components/HealthAlert";
 import { studentService } from "@/features/student/services/studentService";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 
 interface StudentHealthProps {
   studentId: number;

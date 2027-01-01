@@ -3,7 +3,6 @@
 import { ExternalLink, Loader2, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +13,7 @@ import type { ChatMessage, ChatPage, ChatPanelMode, ChatThreadApi } from "@/feat
 import { kindOf, messagePreview } from "@/features/chat/utils/chat";
 import { linksOf, shortUrl } from "@/features/chat/utils/richText";
 import { stampLabel } from "@/features/community/utils/community";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const DEBOUNCE_MS = 300;

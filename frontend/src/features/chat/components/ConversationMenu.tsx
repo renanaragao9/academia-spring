@@ -1,13 +1,13 @@
 "use client";
 
 import { Archive, ArchiveRestore, Bell, BellOff, MailOpen, MoreVertical, Pin, PinOff } from "lucide-react";
-import { toast } from "sonner";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { mutedKey, useStoredText } from "@/features/chat/hooks/useStoredText";
 import { updateConversation } from "@/features/chat/services/chatApi";
 import type { ChatConversation } from "@/features/chat/types/chatTypes";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 
 interface ConversationMenuProps {
   conversation: ChatConversation;

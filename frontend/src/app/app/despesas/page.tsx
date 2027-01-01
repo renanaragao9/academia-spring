@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExpenseStatsCards } from "@/features/expense/components/ExpenseStatsCards";
@@ -47,10 +48,7 @@ async function ExpensesContent({ searchParams }: { searchParams: Promise<RawSear
 export default function ExpensesPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Despesas</h1>
-        <p className="text-muted-foreground">Contas a pagar da academia.</p>
-      </div>
+      <PageTitle title="Despesas" description="Contas a pagar da academia." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <ExpensesContent searchParams={searchParams} />

@@ -3,7 +3,6 @@
 import { Loader2, Save, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { TextField } from "@/components/FormFields";
@@ -13,6 +12,7 @@ import { profileService } from "@/features/profile/services/profileService";
 import type { Profile } from "@/features/profile/types/profileTypes";
 import { ApiError } from "@/lib/api/errors";
 import { maskPhone } from "@/lib/masks";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 export function ProfileDataForm({ profile }: { profile: Profile }) {

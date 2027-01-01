@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -44,10 +45,7 @@ async function StudentsContent({ searchParams }: { searchParams: Promise<RawSear
 export default function StudentsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Alunos</h1>
-        <p className="text-muted-foreground">Cadastro e acompanhamento dos alunos.</p>
-      </div>
+      <PageTitle title="Alunos" description="Cadastro e acompanhamento dos alunos." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <StudentsContent searchParams={searchParams} />

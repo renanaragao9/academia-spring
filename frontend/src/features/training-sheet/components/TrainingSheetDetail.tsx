@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
 import { CardStat } from "@/components/CardStat";
 import { IconCircle } from "@/components/IconCircle";
+import { PageTitle } from "@/components/PageTitle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,6 +46,8 @@ export function TrainingSheetDetail({ sheet, students, detail, status, backHref,
         )}
       </div>
 
+      <PageTitle title="Ficha de treino" description="Período, treinos e exercícios do aluno." />
+
       {healthRestrictions && <HealthAlert text={healthRestrictions} />}
 
       <Card className="rounded-sm" data-tour="sheet-summary">
@@ -53,7 +56,7 @@ export function TrainingSheetDetail({ sheet, students, detail, status, backHref,
             <div className="flex min-w-0 items-center gap-4">
               <IconCircle icon={ClipboardList} className="size-12 [&_svg]:size-6" />
               <div className="min-w-0">
-                <h1 className="text-2xl font-bold tracking-tight wrap-break-word">{sheet.name}</h1>
+                <h2 className="text-2xl font-bold tracking-tight wrap-break-word">{sheet.name}</h2>
                 <p className="text-muted-foreground"><StudentLink students={students} studentId={sheet.studentId} /></p>
               </div>
             </div>

@@ -8,6 +8,8 @@ No topo ficam a foto, a situação, o código, o objetivo, o contato, a idade, a
 
 **Editar**, no alto da tela, abre o cadastro do aluno. Ao salvar ou cancelar, você volta para este perfil.
 
+**Redefinir senha** cria uma senha temporária e envia para o e-mail do aluno. A senha anterior deixa de valer.
+
 Os botões do **WhatsApp** abrem a conversa com a mensagem pronta:
 
 - **Cobrar:** aparece quando há mensalidade atrasada.

@@ -3,7 +3,6 @@
 import { Wrench } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { TextAreaField, TextField } from "@/components/FormFields";
 import { FormBox, RecordFormPage } from "@/components/RecordFormPage";
@@ -14,6 +13,7 @@ import { EMPTY_EQUIPMENT_TYPE_FORM, type EquipmentType, type EquipmentTypeFormVa
 import { equipmentTypeToForm } from "@/features/equipment-type/utils/equipmentTypeDisplay";
 import { toEquipmentTypePayload, validateEquipmentType, type EquipmentTypeFormErrors } from "@/features/equipment-type/validators/equipmentTypeValidators";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface EquipmentTypeEditorProps {

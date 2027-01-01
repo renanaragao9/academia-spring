@@ -3,7 +3,6 @@
 import { ArrowDown, ArrowLeft, Images, Loader2, MessageCircle, Pin, RefreshCw, Reply, Search, Upload, WifiOff, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode, type UIEvent } from "react";
-import { toast } from "sonner";
 
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { EmptyState } from "@/components/EmptyState";
@@ -25,6 +24,7 @@ import { UserAvatar } from "@/features/user/components/UserAvatar";
 import { ApiError } from "@/lib/api/errors";
 import { MEDIA_TYPES } from "@/lib/media";
 import { resizePhoto } from "@/lib/resizePhoto";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const RESIZE_FROM_BYTES = 1024 * 1024;

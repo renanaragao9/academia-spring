@@ -1,6 +1,5 @@
 package br.com.academia.backend.service.tablet;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;

@@ -4,7 +4,6 @@ import { ClipboardList, EllipsisVertical, Eye, FilePen, Pencil, Plus, Trash2 } f
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
 import { ActionsDrawer } from "@/components/ActionsDrawer";
 import { CardStat, CardStatGrid } from "@/components/CardStat";
@@ -15,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatPeriod } from "@/lib/dates";
+import { toast } from "@/lib/toast";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
 import { StudentLink } from "@/features/student/components/StudentLink";
 import { StudentThumbnail } from "@/features/student/components/StudentThumbnail";

@@ -4,11 +4,11 @@ import { ClipboardList, Dumbbell, Loader2, Save, Send } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { BackLink } from "@/components/BackLink";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { DateField, TextField } from "@/components/FormFields";
+import { PageTitle } from "@/components/PageTitle";
 import { FormBox, FormHeading } from "@/components/RecordFormPage";
 import { Button } from "@/components/ui/button";
 import { FieldLabel } from "@/components/ui/field";
@@ -23,6 +23,7 @@ import { mergeDivisions } from "@/features/training-sheet/utils/sheetTemplate";
 import { draftToForm, emptyTrainingSheetForm, trainingSheetToForm } from "@/features/training-sheet/utils/trainingSheetDisplay";
 import { hasErrors, toDivisionPayloads, toSheetPayload, validateTrainingSheet, type TrainingSheetFormErrors } from "@/features/training-sheet/validators/trainingSheetValidators";
 import { ApiError } from "@/lib/api/errors";
+import { toast } from "@/lib/toast";
 import { useSavingState } from "@/lib/useSavingState";
 
 interface TrainingSheetEditorProps {
@@ -116,10 +117,7 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <BackLink href={backHref} label="Fichas" />
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{isEdit ? "Editar ficha de treino" : "Nova ficha de treino"}</h1>
-          <p className="text-muted-foreground">{isEdit ? "Ajuste os treinos do aluno por divisão." : "Monte a ficha aos poucos: o rascunho é salvo automaticamente no servidor."}</p>
-        </div>
+        <PageTitle title={isEdit ? "Editar ficha de treino" : "Nova ficha de treino"} description={isEdit ? "Ajuste os treinos do aluno por divisão." : "Monte a ficha aos poucos: o rascunho é salvo automaticamente no servidor."} />
       </div>
 
       {formError && <FormErrorAlert message={formError} />}

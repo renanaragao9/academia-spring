@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { TabletsManager } from "@/features/tablet/components/TabletsManager";
@@ -19,10 +20,7 @@ async function TabletsContent() {
 export default function TabletsPage() {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Totem dos alunos</h1>
-        <p className="text-muted-foreground">Tela da recepção para o aluno fazer check-in, ver a ficha, a evolução e os planos.</p>
-      </div>
+      <PageTitle title="Totem dos alunos" description="Tela da recepção para o aluno fazer check-in, ver a ficha, a evolução e os planos." />
 
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <TabletsContent />

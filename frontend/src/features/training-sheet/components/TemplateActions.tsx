@@ -2,7 +2,6 @@
 
 import { BookmarkPlus, ClipboardList, Download, Loader2, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { EmptyState } from "@/components/EmptyState";
@@ -16,6 +15,7 @@ import type { DivisionFormValues, SheetTemplate, TrainingSheetOptions } from "@/
 import { fromTemplatePayload, hasContent, toTemplatePayload } from "@/features/training-sheet/utils/sheetTemplate";
 import { ApiError } from "@/lib/api/errors";
 import { filterByName } from "@/lib/search";
+import { toast } from "@/lib/toast";
 
 interface TemplateActionsProps {
   divisions: DivisionFormValues[];

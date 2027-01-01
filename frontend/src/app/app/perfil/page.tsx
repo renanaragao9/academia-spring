@@ -2,6 +2,7 @@ import { Building2, Clock, ShieldCheck } from "lucide-react";
 import { Suspense } from "react";
 
 import { FreshOnVisit } from "@/components/FreshOnVisit";
+import { PageTitle } from "@/components/PageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { ChangePasswordForm } from "@/features/profile/components/ChangePasswordForm";
@@ -58,10 +59,7 @@ async function ProfileContent() {
 export default function ProfilePage() {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Meu perfil</h1>
-        <p className="text-muted-foreground">Seus dados e sua senha de acesso.</p>
-      </div>
+      <PageTitle title="Meu perfil" description="Seus dados e sua senha de acesso." />
 
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <ProfileContent />

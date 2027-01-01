@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -36,10 +37,7 @@ async function MeasurementTypesContent({ searchParams }: { searchParams: Promise
 export default function MeasurementTypesPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Tipos de medida</h1>
-        <p className="text-muted-foreground">Medidas registradas nas avaliações.</p>
-      </div>
+      <PageTitle title="Tipos de medida" description="Medidas registradas nas avaliações." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <MeasurementTypesContent searchParams={searchParams} />

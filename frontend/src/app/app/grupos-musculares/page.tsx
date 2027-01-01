@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { SearchForm } from "@/components/SearchForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -36,10 +37,7 @@ async function MuscleGroupsContent({ searchParams }: { searchParams: Promise<Raw
 export default function MuscleGroupsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Grupos musculares</h1>
-        <p className="text-muted-foreground">Grupos musculares usados nos exercícios.</p>
-      </div>
+      <PageTitle title="Grupos musculares" description="Grupos musculares usados nos exercícios." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <MuscleGroupsContent searchParams={searchParams} />

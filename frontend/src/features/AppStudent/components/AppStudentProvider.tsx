@@ -7,7 +7,7 @@ import { appStudentChatConnection } from "@/features/AppStudent/services/appStud
 import type { AppStudent } from "@/features/AppStudent/types/appStudentTypes";
 import { ChatProvider, type ChatNotice } from "@/features/chat/components/ChatProvider";
 
-const describeChat = async (): Promise<ChatNotice> => ({ title: "Nova mensagem da academia", href: "/aluno/chat" });
+const describeChat = async (): Promise<ChatNotice> => ({ title: "Nova mensagem", description: "A academia escreveu para você.", href: "/aluno/chat" });
 
 const STALE_MS = 5 * 60 * 1000;
 

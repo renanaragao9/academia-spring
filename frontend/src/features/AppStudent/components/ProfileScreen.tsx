@@ -2,7 +2,6 @@
 
 import { Cake, CalendarCheck, CalendarPlus, CalendarX, Camera, Dumbbell, HeartPulse, LogOut, Mail, Package, Phone, Ruler, Target, Weight, type LucideIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { PhotoDialog } from "@/components/PhotoDialog";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,7 @@ import { planProgress } from "@/features/tablet/utils/tablet";
 import { UserAvatar } from "@/features/user/components/UserAvatar";
 import { formatDecimal } from "@/lib/numbers";
 import { plural } from "@/lib/plural";
+import { toast } from "@/lib/toast";
 
 type Item = [icon: LucideIcon, label: string, value: string | null];
 

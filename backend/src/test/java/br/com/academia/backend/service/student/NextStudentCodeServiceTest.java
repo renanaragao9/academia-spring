@@ -37,7 +37,7 @@ class NextStudentCodeServiceTest {
 	@Test
 	void triesAgainWhenTheCodeIsTakenInTheSameCompany() {
 		Student other = mock(Student.class);
-		when(repository.findByCodeIgnoreCase(anyString())).thenReturn(List.of(other), List.of());
+		when(repository.findByCodeIgnoreCase(anyString())).thenReturn(List.of(other)).thenReturn(List.of());
 
 		service.run();
 

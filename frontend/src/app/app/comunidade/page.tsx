@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommunityManager } from "@/features/community/components/CommunityManager";
 import { getPanelContext } from "@/features/panel/server/panelServer";
@@ -29,10 +30,7 @@ async function CommunityContent() {
 export default function CommunityPage() {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Comunidade</h1>
-        <p className="text-muted-foreground">Publicações dos alunos e da academia. O que a equipe publica aparece com o nome da academia.</p>
-      </div>
+      <PageTitle title="Comunidade" description="Publicações dos alunos e da academia. O que a equipe publica aparece com o nome da academia." />
 
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <CommunityContent />

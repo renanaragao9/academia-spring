@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/PageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPanelContext } from "@/features/panel/server/panelServer";
 import { TemplatesManager } from "@/features/training-sheet/components/TemplatesManager";
@@ -26,10 +27,7 @@ async function TemplatesContent() {
 export default function TemplatesPage() {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Modelos de ficha</h1>
-        <p className="text-muted-foreground">Treinos prontos para importar nas fichas dos alunos.</p>
-      </div>
+      <PageTitle title="Modelos de ficha" description="Treinos prontos para importar nas fichas dos alunos." />
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <TemplatesContent />
