@@ -84,7 +84,7 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <section className={section}>
+      <section className={section} data-tour="config-company">
         <SectionTitle icon={Building2}>Academia</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-2">
           {text("name", "Nome", { placeholder: "Nome da academia", required: true })}
@@ -95,7 +95,7 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
         {area("description", "Descrição", "Conte um pouco sobre a academia")}
       </section>
 
-      <section className={section}>
+      <section className={section} data-tour="config-contact">
         <SectionTitle icon={Phone}>Contato</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-3">
           {text("phone", "Telefone", { placeholder: "(00) 0000-0000" })}
@@ -104,7 +104,7 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
         </div>
       </section>
 
-      <section className={section}>
+      <section className={section} data-tour="config-address">
         <SectionTitle icon={MapPin}>Endereço</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-6">
           <div className="sm:col-span-2"><CepField id="config-zipCode" value={values.zipCode} state={values.state} city={values.city} onChange={(zipCode) => setValues((current) => ({ ...current, zipCode }))} onFound={fillAddress} disabled={isSaving || !canSave} /></div>
@@ -117,7 +117,7 @@ export function ConfigurationForm({ configuration, canSave }: ConfigurationFormP
         </div>
       </section>
 
-      <section className={section}>
+      <section className={section} data-tour="config-online">
         <SectionTitle icon={Globe}>Presença online</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-2">
           {text("website", "Site", { placeholder: "https://www.academia.com" })}

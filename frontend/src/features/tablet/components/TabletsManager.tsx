@@ -55,7 +55,7 @@ export function TabletsManager({ tablets, canCreate, canDelete }: TabletsManager
     <>
       {canCreate && (
         <form onSubmit={handleSubmit} noValidate>
-          <FormBox title="Ativar este aparelho" icon={Power}>
+          <FormBox title="Ativar este aparelho" icon={Power} tour="tablet-activate">
             <p className="text-sm text-muted-foreground">Abra esta página no próprio totem e ative. O aluno entra com o código e a data de nascimento.</p>
             <TextField id="tablet-name" label="Nome do aparelho" maxLength={80} className="max-w-md" value={name} onChange={setName} disabled={isActivating} />
             <Field orientation="horizontal" className="w-fit">
@@ -71,7 +71,7 @@ export function TabletsManager({ tablets, canCreate, canDelete }: TabletsManager
         </form>
       )}
 
-      <FormBox title="Aparelhos ativos" icon={Tablet}>
+      <FormBox title="Aparelhos ativos" icon={Tablet} tour="tablet-list">
         {tablets.length === 0 ? (
           <EmptyState icon={Tablet} title="Nenhum aparelho ativo" size="compact" />
         ) : (

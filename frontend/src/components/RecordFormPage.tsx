@@ -32,9 +32,9 @@ export function FormHeading({ title, description, icon }: { title: string; descr
   );
 }
 
-export function FormBox({ title, icon, children }: { title: string; icon?: LucideIcon; children: ReactNode }) {
+export function FormBox({ title, icon, tour, children }: { title: string; icon?: LucideIcon; tour?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-sm border p-4">
+    <section className="flex flex-col gap-4 rounded-sm border p-4" data-tour={tour}>
       <FormHeading title={title} icon={icon} />
       {children}
     </section>
@@ -70,9 +70,11 @@ export function RecordFormPage({ title, description, backHref, backLabel, isSavi
         </div>
       )}
 
-      {children}
+      <div className="flex flex-col gap-6" data-tour="form-fields">
+        {children}
+      </div>
 
-      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur" data-tour="form-save">
         <Button type="button" variant="ghost" asChild disabled={isSaving}>
           <Link href={backHref}>Cancelar</Link>
         </Button>

@@ -136,6 +136,9 @@
 }
 
 @layer base {
+  [data-tour] {
+    scroll-margin-top: 4.5rem;
+  }
   * {
     @apply border-border outline-ring/50;
   }

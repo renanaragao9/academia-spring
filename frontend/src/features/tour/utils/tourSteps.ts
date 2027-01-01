@@ -46,7 +46,8 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
     steps: [
       { target: "student-header", title: "Dados do aluno", text: "Contato, objetivo, idade, peso, altura e IMC. O botão do WhatsApp já abre a conversa com a mensagem pronta." },
       { target: "student-attendance", title: "Frequência", text: "Registre o check-in de hoje e veja as últimas presenças. Se foi engano, use Desfazer no mesmo dia." },
-      { target: "student-health", title: "Saúde e emergência", text: "Contato de emergência e restrições de saúde. As restrições só aparecem para quem tem permissão e também avisam ao montar a ficha." },
+      { target: "student-emergency", title: "Contato de emergência", text: "Quem avisar se algo acontecer, com botão para ligar na hora." },
+      { target: "student-health", title: "Restrições de saúde", text: "Lesões e cuidados do aluno. Só vê quem tem permissão, e o mesmo aviso aparece ao montar a ficha dele." },
       { target: "student-situation", title: "Financeiro e treino", text: "Mostra se há mensalidade atrasada e quando a ficha vence. A cor indica o que precisa de atenção." },
       { target: "student-tabs", title: "Histórico", text: "Fichas, mensalidades e avaliações só deste aluno. O que você incluir por aqui já vem com o aluno escolhido." },
     ],
@@ -101,7 +102,7 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
   },
   {
     route: /^\/app\/modelos-ficha\/(novo|\d+)$/,
-    steps: [{ target: "form-fields", title: "Nome do modelo", text: "Use um nome fácil de achar na hora de importar, como Iniciante ABC. Não pode repetir." }, SHEET_WORKOUTS, FORM_SAVE],
+    steps: [{ target: "template-data", title: "Nome do modelo", text: "Use um nome fácil de achar na hora de importar, como Iniciante ABC. Não pode repetir." }, SHEET_WORKOUTS, FORM_SAVE],
   },
   {
     route: "/app/exercicios",

@@ -24,7 +24,7 @@ async function ProfileContent() {
 
   return (
     <>
-      <section className="flex flex-col gap-4 rounded-sm border bg-card p-4 lg:flex-row lg:items-center lg:justify-between">
+      <section className="flex flex-col gap-4 rounded-sm border bg-card p-4 lg:flex-row lg:items-center lg:justify-between" data-tour="profile-summary">
         <div className="flex min-w-0 items-center gap-4">
           <ProfilePhotoEditor profile={profile} />
           <div className="min-w-0">

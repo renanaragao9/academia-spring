@@ -63,7 +63,7 @@ export function TemplateEditor({ template, options }: { template: SheetTemplate 
 
       {formError && <FormErrorAlert message={formError} />}
 
-      <FormBox title="Dados do modelo" icon={BookCopy}>
+      <FormBox title="Dados do modelo" icon={BookCopy} tour="template-data">
         <TextField id="template-title" label="Nome do modelo" required maxLength={120} placeholder="Ex.: Iniciante ABC" value={name} onChange={setName} error={errors.name} disabled={isSaving} />
       </FormBox>
 

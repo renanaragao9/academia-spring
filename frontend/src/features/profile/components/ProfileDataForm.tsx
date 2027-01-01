@@ -45,7 +45,7 @@ export function ProfileDataForm({ profile }: { profile: Profile }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <FormBox title="Meus dados" icon={UserRound}>
+      <FormBox title="Meus dados" icon={UserRound} tour="profile-data">
         {formError && <FormErrorAlert message={formError} />}
         <TextField id="profile-name" label="Nome" required autoComplete="name" value={name} onChange={setName} error={nameError} disabled={isSaving} />
         <TextField id="profile-phone" label="Telefone" autoComplete="tel" placeholder="00 00000-0000" value={phone} onChange={(value) => setPhone(maskPhone(value))} disabled={isSaving} />

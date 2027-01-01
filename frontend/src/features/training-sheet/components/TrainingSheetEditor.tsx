@@ -124,7 +124,7 @@ export function TrainingSheetEditor({ full, options, defaultStudentId, draft, ba
 
       {formError && <FormErrorAlert message={formError} />}
 
-      <FormBox title="Dados da ficha" icon={ClipboardList}>
+      <FormBox title="Dados da ficha" icon={ClipboardList} tour="sheet-data">
         <div className="grid gap-4 sm:grid-cols-2">
           <StudentSelect id="sheet-student" students={options.students} value={values.studentId} onChange={(value) => set("studentId", value)} error={errors.studentId} disabled={isSaving} />
           <TextField id="sheet-name" label="Nome" required placeholder="Ex.: Hipertrofia" value={values.name} onChange={(value) => set("name", value)} error={errors.name} disabled={isSaving} />

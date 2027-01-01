@@ -15,7 +15,7 @@ export function CompanyPhotoCard({ company, canUpdate }: { company: Company; can
 
   return (
     <>
-      <FormBox title="Imagem da academia" icon={ImageUp}>
+      <FormBox title="Imagem da academia" icon={ImageUp} tour="config-photo">
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
           <UserAvatar name={company.name} imagePath={company.imagePath} className="size-24 ring-4 ring-brand/30 **:data-[slot=avatar-fallback]:text-3xl" />
           <div className="flex flex-col items-center gap-3 sm:items-start">

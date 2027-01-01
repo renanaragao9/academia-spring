@@ -53,7 +53,7 @@ export function ChangePasswordForm({ email, onChangePassword = profileService.ch
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <FormBox title="Trocar senha" icon={KeyRound}>
+      <FormBox title="Trocar senha" icon={KeyRound} tour="profile-password">
         {formError && <FormErrorAlert message={formError} />}
         <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
         <TextField id="password-current" label="Senha atual" type="password" required autoComplete="current-password" value={values.currentPassword} onChange={(value) => set("currentPassword", value)} error={errors.currentPassword} disabled={isSaving} />

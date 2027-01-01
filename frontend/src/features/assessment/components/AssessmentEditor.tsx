@@ -127,7 +127,7 @@ export function AssessmentEditor({ full, options, defaultStudentId, draft, backH
         </div>
       </div>
 
-      <FormBox title="Dados da avaliação" icon={Activity}>
+      <FormBox title="Dados da avaliação" icon={Activity} tour="assessment-data">
         <div className="grid gap-4 sm:grid-cols-2">
           <StudentSelect id="assessment-student" students={options.students} value={values.studentId} onChange={(value) => set("studentId", value)} error={errors.studentId} disabled={isSaving} />
           <TextField id="assessment-name" label="Nome" placeholder="Ex.: Avaliação inicial" value={values.name} onChange={(value) => set("name", value)} disabled={isSaving} />
