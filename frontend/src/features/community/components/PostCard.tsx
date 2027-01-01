@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Hint } from "@/components/ui/tooltip";
 import { AuthorLine } from "@/features/community/components/AuthorLine";
 import { ImageLightbox } from "@/features/community/components/ImageLightbox";
 import { PostComments } from "@/features/community/components/PostComments";
@@ -110,12 +111,16 @@ export function PostCard({ api, post, company, today, canLike, canPublish, canMo
       )}
 
       <div className="flex items-center gap-1 px-2">
-        <Button type="button" variant="ghost" className="h-11 gap-2 text-base" aria-pressed={post.liked} aria-label={`${post.liked ? "Descurtir" : "Curtir"}, ${plural(post.likes, "curtida")}`} disabled={!canLike || isLiking} onClick={toggleLike}>
-          <Heart className={cn("size-6", post.liked && "fill-brand text-brand")} /> {post.likes}
-        </Button>
-        <Button type="button" variant="ghost" className="h-11 gap-2 text-base" aria-expanded={isOpen} aria-label={`Comentários, ${post.comments}`} onClick={() => setIsOpen((current) => !current)}>
-          <MessageCircle className="size-6" /> {post.comments}
-        </Button>
+        <Hint label={post.liked ? "Descurtir" : "Curtir"}>
+          <Button type="button" variant="ghost" className="h-11 gap-2 text-base" aria-pressed={post.liked} aria-label={`${post.liked ? "Descurtir" : "Curtir"}, ${plural(post.likes, "curtida")}`} disabled={!canLike || isLiking} onClick={toggleLike}>
+            <Heart className={cn("size-6", post.liked && "fill-brand text-brand")} /> {post.likes}
+          </Button>
+        </Hint>
+        <Hint label="Comentários">
+          <Button type="button" variant="ghost" className="h-11 gap-2 text-base" aria-expanded={isOpen} aria-label={`Comentários, ${post.comments}`} onClick={() => setIsOpen((current) => !current)}>
+            <MessageCircle className="size-6" /> {post.comments}
+          </Button>
+        </Hint>
       </div>
 
       {post.imagePath && text}

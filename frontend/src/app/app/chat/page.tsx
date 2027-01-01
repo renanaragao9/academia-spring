@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,6 +12,7 @@ import { brazilTodayIso } from "@/lib/dates";
 export const metadata = { title: "Chat" };
 
 async function ChatContent() {
+  await connection();
   const { permissions, company } = await getPanelContext();
   if (!company || !can(permissions, "chat.view")) redirect("/app");
   const students = can(permissions, "students.view") ? await getStudents({ search: "" }) : [];

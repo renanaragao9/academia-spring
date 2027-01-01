@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ResetPasswordButton } from "@/features/student/components/ResetPasswordButton";
 import { StudentAvatar } from "@/features/student/components/StudentAvatar";
+import { StudentChatButton } from "@/features/student/components/StudentChatButton";
 import { StudentPhotoEditor } from "@/features/student/components/StudentPhotoEditor";
 import type { Student } from "@/features/student/types/studentTypes";
 import { bodyMassIndex, formatStudentDate } from "@/features/student/utils/studentDisplay";
@@ -22,22 +23,24 @@ const measure = (value: number | null, unit: string, digits: number) =>
 interface StudentProfileHeaderProps {
   student: Student;
   canUpdate: boolean;
+  canChat: boolean;
   today: string;
   isLate: boolean;
 }
 
-export function StudentProfileHeader({ student, canUpdate, today, isLate }: StudentProfileHeaderProps) {
+export function StudentProfileHeader({ student, canUpdate, canChat, today, isLate }: StudentProfileHeaderProps) {
   const age = ageInYears(student.birthDate, today);
   const birthday = birthdayStatus(student.birthDate, today);
   const firstName = student.name.split(" ")[0];
-  const messages = [
-    { label: "Cobrar no WhatsApp", show: isLate, text: `Olá, ${firstName}! Identificamos uma mensalidade em aberto. Podemos ajudar a regularizar?` },
-    { label: "Parabenizar no WhatsApp", show: birthday === "today", text: `Feliz aniversário, ${firstName}! Muita saúde e bons treinos!` },
-  ].filter((message) => message.show);
-  const actions = (messages.length > 0 ? messages : [{ label: "Chamar no WhatsApp", text: `Olá, ${firstName}!` }]).flatMap(({ label, text }) => {
+  const alerts = [
+    { verb: "Cobrar", show: isLate, text: `Olá, ${firstName}! Identificamos uma mensalidade em aberto. Podemos ajudar a regularizar?` },
+    { verb: "Parabenizar", show: birthday === "today", text: `Feliz aniversário, ${firstName}! Muita saúde e bons treinos!` },
+  ].filter((alert) => alert.show);
+  const messages = alerts.length > 0 ? alerts : [{ verb: "Chamar", text: `Olá, ${firstName}!` }];
+  const whatsappActions = messages.flatMap(({ verb, text }) => {
     const href = whatsappUrl(student.phone, text);
 
-    return href ? [{ label, href }] : [];
+    return href ? [{ label: `${verb} no WhatsApp`, href }] : [];
   });
   const contacts = [
     { icon: Hash, value: `Código ${student.code}`, href: null },
@@ -120,15 +123,16 @@ export function StudentProfileHeader({ student, canUpdate, today, isLate }: Stud
                 })}
               </ul>
             </div>
-            {actions.length > 0 && (
+            {(whatsappActions.length > 0 || canChat) && (
               <div className="flex w-full flex-col gap-2 sm:w-auto">
-                {actions.map((action) => (
+                {whatsappActions.map((action) => (
                   <Button key={action.label} asChild variant="outline" className="h-11 gap-2 border-emerald-500/50 px-4 text-emerald-500 hover:text-emerald-500">
                     <a href={action.href} target="_blank" rel="noopener noreferrer">
                       <MessageCircle aria-hidden="true" /> {action.label}
                     </a>
                   </Button>
                 ))}
+                {canChat && messages.map(({ verb, text }) => <StudentChatButton key={verb} studentId={student.id} label={`${verb} no chat`} text={text} />)}
               </div>
             )}
           </div>

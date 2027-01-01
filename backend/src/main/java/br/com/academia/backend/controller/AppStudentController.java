@@ -5,6 +5,8 @@ import br.com.academia.backend.dto.requests.PasswordRequest;
 import br.com.academia.backend.dto.resources.AppStudentLoginResponse;
 import br.com.academia.backend.dto.resources.AppStudentResponse;
 import br.com.academia.backend.security.AuthThrottle;
+import br.com.academia.backend.dto.requests.StudentEventRequest;
+import br.com.academia.backend.service.studentevent.StudentEventService;
 import br.com.academia.backend.service.appstudent.AppStudentAuthService;
 import br.com.academia.backend.service.appstudent.AppStudentService;
 import br.com.academia.backend.service.exercise.ExerciseMediaKind;
@@ -39,10 +41,13 @@ public class AppStudentController {
 
 	private final AuthThrottle authThrottle;
 
-	public AppStudentController(AppStudentAuthService auth, AppStudentService app, AuthThrottle authThrottle) {
+	private final StudentEventService events;
+
+	public AppStudentController(AppStudentAuthService auth, AppStudentService app, AuthThrottle authThrottle, StudentEventService events) {
 		this.auth = auth;
 		this.app = app;
 		this.authThrottle = authThrottle;
+		this.events = events;
 	}
 
 	@GetMapping("/exercises/{id}/gif")
@@ -53,6 +58,12 @@ public class AppStudentController {
 	@GetMapping("/exercises/{id}/image")
 	public ResponseEntity<byte[]> exerciseImage(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
 		return ImageDownload.response(app.exercise(token, id, ExerciseMediaKind.IMAGE));
+	}
+
+	@PostMapping("/events")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void events(@RequestHeader(value = TOKEN, required = false) String token, @Valid @RequestBody StudentEventRequest eventRequest) {
+		events.store(auth.require(token), StudentEventService.APP, eventRequest);
 	}
 
 	@GetMapping("/logo")

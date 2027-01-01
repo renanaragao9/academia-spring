@@ -25,6 +25,11 @@ export interface SheetDivision {
   exercises: SheetExercise[];
 }
 
+export interface SheetSummary {
+  trainings: { id: number; name: string; value: string }[];
+  deadline: string | null;
+}
+
 export interface FullTrainingSheet {
   sheet: TrainingSheet;
   divisions: SheetDivision[];

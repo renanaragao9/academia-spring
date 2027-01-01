@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageTitle } from "@/components/PageTitle";
@@ -24,6 +25,7 @@ async function AssessmentsContent({ searchParams }: { searchParams: Promise<RawS
 
   const lookups = await getAssessmentOptions();
   const [allAssessments, drafts] = await Promise.all([getAssessments({ search: "", students: lookups.students }), getAssessmentDrafts()]);
+  await connection();
   const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isAssessmentStatFilter(filterParam) ? filterParam : null;

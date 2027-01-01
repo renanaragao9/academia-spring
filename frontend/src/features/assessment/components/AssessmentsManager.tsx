@@ -1,14 +1,16 @@
 "use client";
 
-import { Activity, EllipsisVertical, FilePen, Pencil, Plus, Trash2 } from "lucide-react";
+import { Activity, EllipsisVertical, FilePen, Pencil, Plus, Trash2, Ruler } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import { ActionsDrawer } from "@/components/ActionsDrawer";
 import { CardStat, CardStatGrid } from "@/components/CardStat";
+import { ChipList } from "@/components/ChipList";
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { EmptyState } from "@/components/EmptyState";
+import { SectionTitle } from "@/components/SectionTitle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,10 +18,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatPeriod } from "@/lib/dates";
 import { toast } from "@/lib/toast";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
+import { cn } from "@/lib/utils";
 import { StudentLink } from "@/features/student/components/StudentLink";
 import { StudentThumbnail } from "@/features/student/components/StudentThumbnail";
 import { assessmentService } from "@/features/assessment/services/assessmentService";
-import type { Assessment, AssessmentDraft, AssessmentOptions } from "@/features/assessment/types/assessmentTypes";
+import type { Assessment, AssessmentDraft, AssessmentOptions, MeasureValue } from "@/features/assessment/types/assessmentTypes";
 import { formatIsoDate, optionName } from "@/features/assessment/utils/assessmentDisplay";
 
 interface AssessmentsManagerProps {
@@ -27,18 +30,20 @@ interface AssessmentsManagerProps {
   drafts: AssessmentDraft[];
   lookups: AssessmentOptions;
   defaultStudentId?: number;
+  measures?: Record<number, MeasureValue[]>;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   search?: ReactNode;
 }
 
-export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, defaultStudentId, canCreate, canUpdate, canDelete, search }: AssessmentsManagerProps) {
+export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, defaultStudentId, measures, canCreate, canUpdate, canDelete, search }: AssessmentsManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(assessments);
   const [assessmentToDelete, setAssessmentToDelete] = useState<Assessment | null>(null);
   const [actionsAssessment, setActionsAssessment] = useState<Assessment | null>(null);
 
+  const studentName = (assessment: Assessment) => optionName(lookups.students, assessment.studentId);
   const label = (assessment: Assessment) => assessment.name ?? optionName(lookups.students, assessment.studentId);
 
   const drafts = defaultStudentId ? allDrafts.filter((draft) => draft.studentId === defaultStudentId) : allDrafts;
@@ -66,6 +71,7 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3" data-tour="list-toolbar">
         {search}
+        {defaultStudentId && <SectionTitle icon={Ruler} title="Avaliações realizadas" />}
         {canCreate && (
           <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
             <Link href={newHref}>
@@ -110,49 +116,57 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
         </div>
       )}
 
-      <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {!defaultStudentId && <TableHead>Aluno</TableHead>}
-              <TableHead>Nome</TableHead>
-              <TableHead>Período</TableHead>
-              <TableHead>Ativa</TableHead>
-              <TableHead className="w-24" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((assessment) => (
-              <TableRow key={assessment.id}>
-                {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={assessment.studentId} hasAvatar /></TableCell>}
-                <TableCell className="max-w-xs truncate text-muted-foreground">{assessment.name ?? "-"}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {formatPeriod(assessment.startDate, assessment.endDate)}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={assessment.isActive ? "default" : "secondary"}>{assessment.isActive ? "Sim" : "Não"}</Badge>
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-1">
-                    {canUpdate && (
-                      <Button asChild variant="ghost" size="icon-sm">
-                        <Link href={editHref(assessment)} aria-label={`Editar avaliação ${assessment.id}`}>
-                          <Pencil />
-                        </Link>
-                      </Button>
-                    )}
-                    {canDelete && (
-                      <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar avaliação ${assessment.id}`} onClick={() => setAssessmentToDelete(assessment)}>
-                        <Trash2 />
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
+      {assessments.length > 0 && (
+        <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                {!defaultStudentId && <TableHead>Aluno</TableHead>}
+                <TableHead>Nome</TableHead>
+                {measures && <TableHead>Medidas</TableHead>}
+                <TableHead>Período</TableHead>
+                <TableHead>Ativa</TableHead>
+                <TableHead className="w-24" />
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {visible.map((assessment) => (
+                <TableRow key={assessment.id}>
+                  {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={assessment.studentId} hasAvatar /></TableCell>}
+                  <TableCell className={cn("max-w-xs truncate", defaultStudentId ? "font-medium" : "text-muted-foreground")}>{assessment.name ?? "-"}</TableCell>
+                  {measures && (
+                    <TableCell className="whitespace-normal">
+                      <ChipList chips={measures[assessment.id] ?? []} label="Medidas" empty="Nenhuma medida" />
+                    </TableCell>
+                  )}
+                  <TableCell className="text-muted-foreground">
+                    {formatPeriod(assessment.startDate, assessment.endDate)}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={assessment.isActive ? "default" : "secondary"}>{assessment.isActive ? "Sim" : "Não"}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
+                      {canUpdate && (
+                        <Button asChild variant="ghost" size="icon-sm">
+                          <Link href={editHref(assessment)} aria-label={`Editar avaliação de ${studentName(assessment)}`}>
+                            <Pencil />
+                          </Link>
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar avaliação de ${studentName(assessment)}`} onClick={() => setAssessmentToDelete(assessment)}>
+                          <Trash2 />
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
       {assessments.length > 0 && (
         <div className="md:hidden" data-tour="list-items">
@@ -161,15 +175,16 @@ export function AssessmentsManager({ assessments, drafts: allDrafts, lookups, de
               <Card key={assessment.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, assessment.studentId) : <StudentLink students={lookups.students} studentId={assessment.studentId} hasAvatar />}</div>
+                    <div className="min-w-0 truncate font-semibold">{defaultStudentId ? (assessment.name ?? "Avaliação") : <StudentLink students={lookups.students} studentId={assessment.studentId} hasAvatar />}</div>
                     {(canUpdate || canDelete) && (
-                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da avaliação ${assessment.id}`} onClick={() => setActionsAssessment(assessment)}>
+                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da avaliação de ${studentName(assessment)}`} onClick={() => setActionsAssessment(assessment)}>
                         <EllipsisVertical />
                       </Button>
                     )}
                   </div>
+                  {measures && <ChipList chips={measures[assessment.id] ?? []} label="Medidas" empty="Nenhuma medida" />}
                   <CardStatGrid>
-                    <CardStat label="Nome" value={assessment.name ?? "-"} />
+                    {!defaultStudentId && <CardStat label="Nome" value={assessment.name ?? "-"} />}
                     <CardStat label="Início" value={formatIsoDate(assessment.startDate)} />
                     <CardStat label="Fim" value={formatIsoDate(assessment.endDate)} />
                     <CardStat label="Ativa" value={assessment.isActive ? "Sim" : "Não"} />

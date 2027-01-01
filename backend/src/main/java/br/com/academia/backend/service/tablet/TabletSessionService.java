@@ -23,6 +23,7 @@ import br.com.academia.backend.security.AuthThrottle;
 import br.com.academia.backend.service.auth.AuthTokenService;
 import br.com.academia.backend.service.checkin.CheckInService;
 import br.com.academia.backend.service.landing.LandingSettingsMapper;
+import br.com.academia.backend.service.studentevent.StudentEventService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -50,6 +51,8 @@ public class TabletSessionService {
 
 	private final AuthThrottle authThrottle;
 
+	private final StudentEventService studentEvents;
+
 	public TabletSessionService(
 			TabletRepository tabletRepository,
 			ConfigurationRepository configurationRepository,
@@ -58,7 +61,8 @@ public class TabletSessionService {
 			CheckInService checkInService,
 			TabletStudentAssembler assembler,
 			LandingSettingsMapper landingSettings,
-			AuthThrottle authThrottle
+			AuthThrottle authThrottle,
+			StudentEventService studentEvents
 	) {
 		this.tabletRepository = tabletRepository;
 		this.configurationRepository = configurationRepository;
@@ -68,6 +72,7 @@ public class TabletSessionService {
 		this.assembler = assembler;
 		this.landingSettings = landingSettings;
 		this.authThrottle = authThrottle;
+		this.studentEvents = studentEvents;
 	}
 
 	@Transactional
@@ -109,6 +114,7 @@ public class TabletSessionService {
 	public TabletStudentResponse checkIn(String token) {
 		Student student = student(token);
 		checkInService.store(student.getId());
+		studentEvents.checkIn(student);
 
 		return assembler.assemble(student);
 	}

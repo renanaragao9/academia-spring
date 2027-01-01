@@ -40,6 +40,7 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
 						.requestMatchers("/api/tablet/**", "/api/app-student/**").permitAll()
 						.requestMatchers("/api/auth/**").authenticated()
+						.requestMatchers(HttpMethod.POST, "/api/usage").authenticated()
 						.requestMatchers("/api/companies/**").hasAuthority(AuthenticatedUser.SUPER_ADMIN)
 						.requestMatchers(HttpMethod.GET, "/api/permissions/**").access(SecurityConfig::byPermission)
 						.requestMatchers("/api/permissions/**").hasAuthority(AuthenticatedUser.SUPER_ADMIN)

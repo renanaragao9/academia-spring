@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui/button";
+import { Hint } from "@/components/ui/tooltip";
 import { CARD_HEIGHT, CARD_WIDTH, cardPosition, type TourStep } from "@/features/tour/utils/tourSteps";
 
 const PADDING = 6;
@@ -95,9 +96,11 @@ function Tour({ steps, onFinish }: PageTourProps) {
           </Button>
           <div className="flex gap-2">
             {index > 0 && (
-              <Button type="button" variant="outline" size="sm" className="px-3" aria-label="Passo anterior" onClick={() => setIndex(index - 1)}>
-                <ArrowLeft aria-hidden="true" />
-              </Button>
+              <Hint label="Passo anterior">
+                <Button type="button" variant="outline" size="sm" className="px-3" aria-label="Passo anterior" onClick={() => setIndex(index - 1)}>
+                  <ArrowLeft aria-hidden="true" />
+                </Button>
+              </Hint>
             )}
             <Button type="button" size="sm" autoFocus onClick={() => (isLast ? onFinish() : setIndex(index + 1))}>
               {isLast ? "Concluir" : "Próximo"}

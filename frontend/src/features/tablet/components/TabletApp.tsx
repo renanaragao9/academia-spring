@@ -14,6 +14,7 @@ import { TabletHeader } from "@/features/tablet/components/TabletHeader";
 import { tabletService } from "@/features/tablet/services/tabletService";
 import type { TabletStudent } from "@/features/tablet/types/tabletTypes";
 import { useWakeLock } from "@/features/tablet/utils/useWakeLock";
+import { tabletTracker } from "@/features/usage/services/studentTracker";
 import { ApiError } from "@/lib/api/errors";
 import { brandThemes } from "@/lib/brandTheme";
 import { brazilTodayIso } from "@/lib/dates";
@@ -56,8 +57,10 @@ export function TabletApp({ initialCompany }: { initialCompany: PublicCompany })
   const goToStart = useCallback(() => {
     setScreen({ name: "start" });
     setIsResting(false);
-    void tabletService
-      .leave()
+    tabletTracker.pause();
+    void tabletTracker
+      .flush()
+      .then(tabletService.leave)
       .catch(() => null)
       .then(refreshHome);
   }, [refreshHome]);

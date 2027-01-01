@@ -45,7 +45,15 @@ Aluno inativo não pode fazer check-in.
 
 As abas mostram o histórico só deste aluno. O que você incluir por aqui **já vem com o aluno escolhido**, e ao salvar você volta para o perfil.
 
-Na aba **Avaliações** fica a **Evolução física**: um gráfico para cada medida, montado com as avaliações que têm data de início. Para o gráfico ficar contínuo, use sempre a mesma medida e a mesma unidade.
+Na aba **Fichas**, o **Resumo do treino** mostra a ficha atual, com o prazo, os treinos e os exercícios dela. Se houver mais de uma ficha ativa, vale a que termina por último. Abaixo, cada ficha mostra os treinos que tem, quantos exercícios há em cada um e quanto falta para terminar.
+
+Na aba **Mensalidades**, o **Resumo financeiro** soma o que o aluno já pagou, o que está em aberto e mostra o próximo vencimento. Mensalidades canceladas não entram na conta.
+
+Na aba **Avaliações** fica a **Evolução física**: um gráfico para cada medida, montado com as avaliações que têm data de início. O gráfico aparece a partir da segunda avaliação. Para ele ficar contínuo, use sempre a mesma medida e a mesma unidade.
+
+Logo abaixo, **Avaliações realizadas** lista cada avaliação com as medidas anotadas nela.
+
+Na aba **Atividades** ficam os **Registros de atividades**: cada treino que o aluno fez pelo app ou pelo totem, com duração, exercícios, séries, pausas e o passo a passo com os horários. Ela aparece para quem pode ver fichas de treino.
 
 ## Se algo não aparecer para você
 

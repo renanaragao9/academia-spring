@@ -20,6 +20,7 @@ export const HELP_TOPICS = [
   { id: "paymentTypes", title: "Formas de pagamento", route: "/app/formas-pagamento" },
   { id: "expenseTypes", title: "Tipos de despesa", route: "/app/tipos-despesa" },
   { id: "planTypes", title: "Tipos de plano", route: "/app/tipos-plano" },
+  { id: "reports", title: "Relatórios", route: "/app/relatorios" },
   { id: "users", title: "Usuários", route: "/app/usuarios" },
   { id: "roles", title: "Perfis", route: "/app/perfis" },
   { id: "landing", title: "Página institucional", route: "/app/pagina-institucional" },

@@ -13,6 +13,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   "student-health": "Saúde do aluno",
   community: "Comunidade",
   chat: "Chat com alunos",
+  reports: "Relatórios",
   users: "Usuários",
   roles: "Perfis",
   permissions: "Permissões",

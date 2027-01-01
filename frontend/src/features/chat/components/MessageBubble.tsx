@@ -7,6 +7,7 @@ import { useRef, useState, type TouchEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Hint } from "@/components/ui/tooltip";
 import { AttachmentView } from "@/features/chat/components/AttachmentView";
 import { EmojiGrid } from "@/features/chat/components/EmojiGrid";
 import { MessageMenu, type MessageActions } from "@/features/chat/components/MessageMenu";
@@ -81,10 +82,12 @@ function Reactions({ message, onReact }: { message: ChatMessage; onReact?: (emoj
   return (
     <div className={cn("relative -mt-2 flex gap-1", mine ? "justify-end pr-2" : "pl-2")}>
       {myReaction && (
-        <button type="button" title="Tirar a reação" aria-label={`Tirar a reação ${myReaction}`} disabled={!onReact} onClick={() => onReact?.(null)} className="flex min-h-7 cursor-pointer items-center gap-1 rounded-full border border-brand/40 bg-card px-2 text-sm shadow-sm">
-          {myReaction}
-          {isSame && <span className="text-xs font-bold">2</span>}
-        </button>
+        <Hint label="Tirar a reação">
+          <button type="button" aria-label={`Tirar a reação ${myReaction}`} disabled={!onReact} onClick={() => onReact?.(null)} className="flex min-h-7 cursor-pointer items-center gap-1 rounded-full border border-brand/40 bg-card px-2 text-sm shadow-sm">
+            {myReaction}
+            {isSame && <span className="text-xs font-bold">2</span>}
+          </button>
+        </Hint>
       )}
       {otherReaction && !isSame && <span className="flex min-h-7 items-center rounded-full border bg-card px-2 text-sm shadow-sm">{otherReaction}</span>}
     </div>

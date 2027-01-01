@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type PointerEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Hint } from "@/components/ui/tooltip";
 import { useChat } from "@/features/chat/components/ChatProvider";
 import { ConversationList } from "@/features/chat/components/ConversationList";
 import { StudentThread, type ChatPermissions } from "@/features/chat/components/StudentThread";
@@ -74,6 +75,10 @@ function DockWindow({ today, permissions, onClose }: ChatDockProps & { onClose: 
   );
 }
 
+export function ChatDockSpace() {
+  return usePathname().startsWith(PAGE) ? null : <div aria-hidden="true" className="h-12 shrink-0" />;
+}
+
 export function ChatDock({ today, permissions }: ChatDockProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -110,22 +115,23 @@ export function ChatDock({ today, permissions }: ChatDockProps) {
   }
 
   return (
-    <button
-      type="button"
-      data-tour="app-chat"
-      aria-label={unread > 0 ? `Abrir chat, ${unread} não lidas` : "Abrir chat"}
-      title="Chat (arraste para mover)"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerCancel={() => {
-        dragRef.current = null;
-      }}
-      onClick={open}
-      style={{ right: position?.right ?? MARGIN, bottom: position?.bottom ?? MARGIN, width: SIZE, height: SIZE }}
-      className={cn("fixed z-30 grid cursor-pointer touch-none place-items-center rounded-full bg-brand text-brand-foreground shadow-lg outline-none select-none hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring/50")}
-    >
-      <MessageCircle className="size-7" aria-hidden="true" />
-      {unread > 0 && <span className="absolute -top-1 -right-1 min-w-6 rounded-full border-2 border-background bg-destructive px-1 text-center text-xs leading-5 font-bold text-white tabular-nums">{badgeLabel(unread)}</span>}
-    </button>
+    <Hint label="Chat (arraste para mover)">
+      <button
+        type="button"
+        data-tour="app-chat"
+        aria-label={unread > 0 ? `Abrir chat, ${unread} não lidas` : "Abrir chat"}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerCancel={() => {
+          dragRef.current = null;
+        }}
+        onClick={open}
+        style={{ right: position?.right ?? MARGIN, bottom: position?.bottom ?? MARGIN, width: SIZE, height: SIZE }}
+        className={cn("fixed z-30 grid cursor-pointer touch-none place-items-center rounded-full bg-brand text-brand-foreground shadow-lg outline-none select-none hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring/50")}
+      >
+        <MessageCircle className="size-7" aria-hidden="true" />
+        {unread > 0 && <span className="absolute -top-1 -right-1 min-w-6 rounded-full border-2 border-background bg-destructive px-1 text-center text-xs leading-5 font-bold text-white tabular-nums">{badgeLabel(unread)}</span>}
+      </button>
+    </Hint>
   );
 }

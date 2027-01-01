@@ -5,6 +5,7 @@ import { useId, useRef, useState, type ClipboardEvent, type FormEvent, type Keyb
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Hint } from "@/components/ui/tooltip";
 import { ChatCameraDialog } from "@/features/chat/components/ChatCameraDialog";
 import { EmojiGifPicker } from "@/features/chat/components/EmojiGifPicker";
 import { FormatBar } from "@/features/chat/components/FormatBar";
@@ -127,7 +128,7 @@ export function ChatComposer({ text, hasFiles, isSending, isCompact, inputRef, s
           }}
         />
         <Button asChild variant="outline" size="icon" className="size-11 shrink-0 cursor-pointer rounded-full peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50">
-          <label htmlFor={fileId} title="Anexar arquivo">
+          <label htmlFor={fileId} aria-label="Anexar arquivo">
             <Paperclip />
             <span className="sr-only">Anexar arquivo</span>
           </label>
@@ -138,9 +139,11 @@ export function ChatComposer({ text, hasFiles, isSending, isCompact, inputRef, s
         <div className="relative min-w-0 flex-1">
           <Textarea ref={inputRef} aria-label="Mensagem" placeholder="Escreva uma mensagem" maxLength={MAX_MESSAGE} rows={1} value={text} onChange={(event) => change(event.target.value)} onKeyDown={handleKeyDown} onPaste={handlePaste} className="field-sizing-content max-h-32 min-h-11 resize-none rounded-3xl py-2.5 pr-20 pl-4" />
           <div className="absolute right-1.5 bottom-1 flex">
-            <button type="button" title="Formatação do texto" aria-label="Formatação do texto" aria-pressed={isFormatting} onClick={() => setIsFormatting(!isFormatting)} className={cn("grid size-9 cursor-pointer place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50", isFormatting && "bg-brand/15 text-foreground")}>
-              <Type className="size-5" />
-            </button>
+            <Hint label="Formatação do texto">
+              <button type="button" aria-label="Formatação do texto" aria-pressed={isFormatting} onClick={() => setIsFormatting(!isFormatting)} className={cn("grid size-9 cursor-pointer place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50", isFormatting && "bg-brand/15 text-foreground")}>
+                <Type className="size-5" />
+              </button>
+            </Hint>
             <EmojiGifPicker searchGifs={searchGifs} onEmoji={insertEmoji} onGif={onGif} />
           </div>
         </div>

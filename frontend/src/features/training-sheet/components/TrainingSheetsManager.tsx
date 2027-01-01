@@ -7,8 +7,10 @@ import { useState, type ReactNode } from "react";
 
 import { ActionsDrawer } from "@/components/ActionsDrawer";
 import { CardStat, CardStatGrid } from "@/components/CardStat";
+import { ChipList } from "@/components/ChipList";
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { EmptyState } from "@/components/EmptyState";
+import { SectionTitle } from "@/components/SectionTitle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,10 +18,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatPeriod } from "@/lib/dates";
 import { toast } from "@/lib/toast";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
+import { cn } from "@/lib/utils";
 import { StudentLink } from "@/features/student/components/StudentLink";
 import { StudentThumbnail } from "@/features/student/components/StudentThumbnail";
 import { trainingSheetService } from "@/features/training-sheet/services/trainingSheetService";
-import type { SheetDraft, TrainingSheet, TrainingSheetOptions } from "@/features/training-sheet/types/trainingSheetTypes";
+import type { SheetDraft, SheetSummary, TrainingSheet, TrainingSheetOptions } from "@/features/training-sheet/types/trainingSheetTypes";
 import { formatIsoDate, optionName } from "@/features/training-sheet/utils/trainingSheetDisplay";
 
 interface TrainingSheetsManagerProps {
@@ -27,13 +30,14 @@ interface TrainingSheetsManagerProps {
   drafts: SheetDraft[];
   lookups: TrainingSheetOptions;
   defaultStudentId?: number;
+  summaries?: Record<number, SheetSummary>;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   search?: ReactNode;
 }
 
-export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defaultStudentId, canCreate, canUpdate, canDelete, search }: TrainingSheetsManagerProps) {
+export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defaultStudentId, summaries, canCreate, canUpdate, canDelete, search }: TrainingSheetsManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(sheets);
   const [sheetToDelete, setSheetToDelete] = useState<TrainingSheet | null>(null);
@@ -50,6 +54,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
   }
 
   const label = (sheet: TrainingSheet) => sheet.name;
+  const studentName = (sheet: TrainingSheet) => optionName(lookups.students, sheet.studentId);
   const backParam = defaultStudentId ? `?voltar=/app/alunos/${defaultStudentId}` : "";
   const newHref = `/app/fichas/nova${defaultStudentId ? `?aluno=${defaultStudentId}` : ""}`;
   const draftHref = (draft: SheetDraft) => `/app/fichas/nova?rascunho=${draft.id}${defaultStudentId ? `&aluno=${defaultStudentId}` : ""}`;
@@ -69,6 +74,7 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3" data-tour="list-toolbar">
         {search}
+        {defaultStudentId && <SectionTitle icon={ClipboardList} title="Fichas de treino" />}
         {canCreate && (
           <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
             <Link href={newHref}>
@@ -113,58 +119,67 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
         </div>
       )}
 
-      <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {!defaultStudentId && <TableHead>Aluno</TableHead>}
-              <TableHead>Ficha</TableHead>
-              <TableHead>Período</TableHead>
-              <TableHead>Ativa</TableHead>
-              <TableHead className="w-24" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((sheet) => (
-              <TableRow key={sheet.id}>
-                {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={sheet.studentId} hasAvatar /></TableCell>}
-                <TableCell className="max-w-xs truncate">
-                  <Link href={viewHref(sheet)} className="text-brand hover:underline">
-                    {sheet.name}
-                  </Link>
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {formatPeriod(sheet.startDate, sheet.endDate)}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={sheet.isActive ? "default" : "secondary"}>{sheet.isActive ? "Sim" : "Não"}</Badge>
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-1">
-                    <Button asChild variant="ghost" size="icon-sm">
-                      <Link href={viewHref(sheet)} aria-label={`Ver ficha ${sheet.id}`}>
-                        <Eye />
-                      </Link>
-                    </Button>
-                    {canUpdate && (
+      {sheets.length > 0 && (
+        <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                {!defaultStudentId && <TableHead>Aluno</TableHead>}
+                <TableHead>Ficha</TableHead>
+                {summaries && <TableHead>Treinos</TableHead>}
+                <TableHead>Período</TableHead>
+                <TableHead>Ativa</TableHead>
+                <TableHead className="w-24" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visible.map((sheet) => (
+                <TableRow key={sheet.id}>
+                  {!defaultStudentId && <TableCell className="font-medium"><StudentLink students={lookups.students} studentId={sheet.studentId} hasAvatar /></TableCell>}
+                  <TableCell className={cn("max-w-xs truncate", defaultStudentId && "font-medium")}>
+                    <Link href={viewHref(sheet)} className="text-brand hover:underline">
+                      {sheet.name}
+                    </Link>
+                  </TableCell>
+                  {summaries && (
+                    <TableCell className="whitespace-normal">
+                      <ChipList chips={summaries[sheet.id]?.trainings ?? []} label="Treinos" empty="Nenhum treino" />
+                    </TableCell>
+                  )}
+                  <TableCell className="text-muted-foreground">
+                    {formatPeriod(sheet.startDate, sheet.endDate)}
+                    {summaries?.[sheet.id]?.deadline && <span className="block text-xs">{summaries[sheet.id].deadline}</span>}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={sheet.isActive ? "default" : "secondary"}>{sheet.isActive ? "Sim" : "Não"}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
                       <Button asChild variant="ghost" size="icon-sm">
-                        <Link href={editHref(sheet)} aria-label={`Editar ficha ${sheet.id}`}>
-                          <Pencil />
+                        <Link href={viewHref(sheet)} aria-label={`Ver ficha de ${studentName(sheet)}`}>
+                          <Eye />
                         </Link>
                       </Button>
-                    )}
-                    {canDelete && (
-                      <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar ficha ${sheet.id}`} onClick={() => setSheetToDelete(sheet)}>
-                        <Trash2 />
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                      {canUpdate && (
+                        <Button asChild variant="ghost" size="icon-sm">
+                          <Link href={editHref(sheet)} aria-label={`Editar ficha de ${studentName(sheet)}`}>
+                            <Pencil />
+                          </Link>
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar ficha de ${studentName(sheet)}`} onClick={() => setSheetToDelete(sheet)}>
+                          <Trash2 />
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
       {sheets.length > 0 && (
         <div className="md:hidden" data-tour="list-items">
@@ -173,16 +188,18 @@ export function TrainingSheetsManager({ sheets, drafts: allDrafts, lookups, defa
               <Card key={sheet.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, sheet.studentId) : <StudentLink students={lookups.students} studentId={sheet.studentId} hasAvatar />}</div>
-                    <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da ficha ${sheet.id}`} onClick={() => setActionsSheet(sheet)}>
+                    <div className="min-w-0 truncate font-semibold">{defaultStudentId ? <Link href={viewHref(sheet)} className="text-brand hover:underline">{sheet.name}</Link> : <StudentLink students={lookups.students} studentId={sheet.studentId} hasAvatar />}</div>
+                    <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da ficha de ${studentName(sheet)}`} onClick={() => setActionsSheet(sheet)}>
                       <EllipsisVertical />
                     </Button>
                   </div>
+                  {summaries && <ChipList chips={summaries[sheet.id]?.trainings ?? []} label="Treinos" empty="Nenhum treino" />}
                   <CardStatGrid>
-                    <CardStat label="Ficha" value={sheet.name} />
+                    {!defaultStudentId && <CardStat label="Ficha" value={sheet.name} />}
                     <CardStat label="Início" value={formatIsoDate(sheet.startDate)} />
                     <CardStat label="Fim" value={formatIsoDate(sheet.endDate)} />
                     <CardStat label="Ativa" value={sheet.isActive ? "Sim" : "Não"} />
+                    {summaries?.[sheet.id]?.deadline && <CardStat label="Prazo" value={summaries[sheet.id].deadline} />}
                   </CardStatGrid>
                 </CardContent>
               </Card>

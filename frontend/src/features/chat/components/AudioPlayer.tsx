@@ -3,6 +3,7 @@
 import { Loader2, Pause, Play } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { Hint } from "@/components/ui/tooltip";
 import { useBlobUrl } from "@/features/chat/hooks/useBlobUrl";
 import { formatSeconds } from "@/features/chat/utils/chat";
 import { playExclusive } from "@/features/chat/utils/exclusiveAudio";
@@ -69,14 +70,18 @@ export function AudioPlayer({ src, className }: { src: string; className?: strin
           }}
         />
       )}
-      <button type="button" disabled={!url} onClick={toggle} aria-label={isPlaying ? "Pausar áudio" : "Tocar áudio"} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-brand text-brand-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        {!url ? <Loader2 className="size-4 animate-spin" /> : isPlaying ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
-      </button>
+      <Hint label={isPlaying ? "Pausar áudio" : "Tocar áudio"}>
+        <button type="button" disabled={!url} onClick={toggle} aria-label={isPlaying ? "Pausar áudio" : "Tocar áudio"} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-brand text-brand-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          {!url ? <Loader2 className="size-4 animate-spin" /> : isPlaying ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
+        </button>
+      </Hint>
       <input type="range" min={0} max={length || 1} step={0.1} value={Math.min(time, length || 1)} disabled={!length} aria-label="Posição do áudio" onChange={(event) => seek(Number(event.target.value))} className="h-1.5 min-w-0 flex-1 cursor-pointer accent-brand" />
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{formatSeconds(isPlaying || time > 0 ? time : length)}</span>
-      <button type="button" onClick={changeRate} aria-label={`Velocidade ${rate}x`} className="shrink-0 cursor-pointer rounded-full bg-muted px-2 py-1 text-xs font-bold text-muted-foreground hover:text-foreground">
-        {rate}x
-      </button>
+      <Hint label="Velocidade">
+        <button type="button" onClick={changeRate} aria-label={`Velocidade ${rate}x`} className="shrink-0 cursor-pointer rounded-full bg-muted px-2 py-1 text-xs font-bold text-muted-foreground hover:text-foreground">
+          {rate}x
+        </button>
+      </Hint>
     </div>
   );
 }

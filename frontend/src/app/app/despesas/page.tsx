@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageTitle } from "@/components/PageTitle";
@@ -24,6 +25,7 @@ async function ExpensesContent({ searchParams }: { searchParams: Promise<RawSear
 
   const expenseTypes = await getExpenseTypeOptions();
   const allExpenses = await getExpenses({ search: "", expenseTypes });
+  await connection();
   const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isExpenseStatFilter(filterParam) ? filterParam : null;

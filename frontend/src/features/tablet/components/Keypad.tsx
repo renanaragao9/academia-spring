@@ -1,3 +1,4 @@
+import { Hint } from "@/components/ui/tooltip";
 import { Delete } from "lucide-react";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -24,9 +25,11 @@ export function Keypad({ disabled, onDigit, onErase, onClear }: KeypadProps) {
       <button type="button" disabled={disabled} onClick={() => onDigit("0")} className={KEY_CLASS}>
         0
       </button>
-      <button type="button" disabled={disabled} onClick={onErase} aria-label="Apagar" className={KEY_CLASS}>
-        <Delete className="size-8" aria-hidden="true" />
-      </button>
+      <Hint label="Apagar">
+        <button type="button" disabled={disabled} onClick={onErase} aria-label="Apagar" className={KEY_CLASS}>
+          <Delete className="size-8" aria-hidden="true" />
+        </button>
+      </Hint>
     </div>
   );
 }

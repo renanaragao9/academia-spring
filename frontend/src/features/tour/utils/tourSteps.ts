@@ -58,7 +58,7 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
       { target: "student-emergency", title: "Contato de emergência", text: "Quem avisar se algo acontecer, com botão para ligar na hora." },
       { target: "student-health", title: "Restrições de saúde", text: "Lesões e cuidados do aluno. Só vê quem tem permissão, e o mesmo aviso aparece ao montar a ficha dele." },
       { target: "student-situation", title: "Financeiro e treino", text: "Mostra se há mensalidade atrasada e quando a ficha vence. A cor indica o que precisa de atenção." },
-      { target: "student-tabs", title: "Histórico", text: "Fichas, mensalidades e avaliações só deste aluno. O que você incluir por aqui já vem com o aluno escolhido." },
+      { target: "student-tabs", title: "Histórico", text: "Fichas, mensalidades, avaliações e atividades de treino só deste aluno. O que você incluir por aqui já vem com o aluno escolhido." },
     ],
   },
   {
@@ -189,6 +189,13 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
       { target: "landing-tabs", title: "Partes da página", text: "Abertura, seções, aparência e publicação. O link da página e a chave para deixar no ar ficam em Publicação." },
       { target: "landing-save", title: "Situação e salvar", text: "Mostra se a página está no ar e se há mudanças não salvas. Nada muda para o visitante até você salvar." },
       { target: "landing-preview", title: "Prévia", text: "Mostra o resultado enquanto você edita. Alterne entre computador e celular." },
+    ],
+  },
+  {
+    route: "/app/relatorios",
+    steps: [
+      { target: "report-filters", title: "Período e usuário", text: "Escolha o intervalo e, se quiser, uma pessoa. Todos os números da tela seguem este filtro." },
+      { target: "report-content", title: "Relatórios", text: "Na aba Sistema, o uso das telas pela equipe. Na aba Aluno, a frequência, os mais assíduos e os sumidos." },
     ],
   },
   {

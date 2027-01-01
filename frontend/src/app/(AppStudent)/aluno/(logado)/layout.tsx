@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,12 +10,14 @@ import { AppStudentProvider } from "@/features/AppStudent/components/AppStudentP
 import { getAppStudent } from "@/features/AppStudent/server/appStudentServer";
 import { APP_STUDENT_LOGIN } from "@/features/AppStudent/utils/appStudentPaths";
 import { BrandStyle } from "@/features/panel/components/BrandStyle";
+import { AppStudentUsageTracker } from "@/features/usage/components/StudentUsageTracker";
 import { brandCss } from "@/lib/brandTheme";
 import { brazilTodayIso } from "@/lib/dates";
 
 export const metadata = { robots: { index: false, follow: false } };
 
 async function AppStudentFrame({ children }: { children: ReactNode }) {
+  await connection();
   const data = await getAppStudent();
   if (!data) redirect(APP_STUDENT_LOGIN);
   const css = brandCss(data.company.settings.color ?? data.company.primaryColor);
@@ -22,6 +25,7 @@ async function AppStudentFrame({ children }: { children: ReactNode }) {
   return (
     <AppStudentProvider data={data} today={brazilTodayIso(new Date())}>
       {css && <BrandStyle css={css} />}
+      <AppStudentUsageTracker />
       <AppStudentHeader />
       <AppStudentMain>{children}</AppStudentMain>
       <AppStudentNav />

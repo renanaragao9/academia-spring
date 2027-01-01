@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ProfileCard } from "@/features/student/components/ProfileCard";
 import { studentService } from "@/features/student/services/studentService";
 import type { CheckIn } from "@/features/student/types/studentTypes";
-import { attendance, shortDate } from "@/features/student/utils/studentInsights";
+import { attendance, shortDate, type Tone } from "@/features/student/utils/studentInsights";
 import { ApiError } from "@/lib/api/errors";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+
+const BORDERS: Record<Tone, string> = { good: "border-l-emerald-500", warning: "border-l-amber-500", critical: "border-l-destructive", neutral: "border-l-brand" };
 
 interface StudentAttendanceProps {
   studentId: number;
@@ -42,24 +45,29 @@ export function StudentAttendance({ studentId, checkIns, today, canCreate, canDe
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-sm border bg-card p-4" aria-label="Frequência" data-tour="student-attendance">
-      <div className="flex flex-wrap items-center gap-4">
-        <Footprints className={cn("size-6 shrink-0", situation.tone === "critical" ? "text-destructive" : "text-brand")} aria-hidden="true" />
-        <div className="min-w-0 flex-1 basis-60">
-          <h2 className="font-semibold">{situation.title}</h2>
-          <p className="text-sm text-muted-foreground">{situation.detail}</p>
-        </div>
-        {!todays && canCreate && (
-          <Button type="button" disabled={busy} onClick={() => run(() => studentService.checkIn(studentId), "Check-in registrado.")}>
-            {busy ? <Loader2 className="animate-spin" /> : <LogIn />} Registrar check-in
-          </Button>
-        )}
-        {todays && canDelete && (
-          <Button type="button" variant="outline" disabled={busy} onClick={() => run(() => studentService.undoCheckIn(todays.id), "Check-in desfeito.")}>
-            {busy ? <Loader2 className="animate-spin" /> : <Undo2 />} Desfazer
-          </Button>
-        )}
-      </div>
+    <ProfileCard
+      label="Frequência"
+      icon={Footprints}
+      iconClassName={cn(situation.tone === "critical" && "bg-destructive/15 text-destructive")}
+      borderClassName={BORDERS[situation.tone]}
+      title={situation.title}
+      detail={situation.detail}
+      tour="student-attendance"
+      action={
+        <>
+          {!todays && canCreate && (
+            <Button type="button" disabled={busy} onClick={() => run(() => studentService.checkIn(studentId), "Check-in registrado.")}>
+              {busy ? <Loader2 className="animate-spin" /> : <LogIn />} Registrar check-in
+            </Button>
+          )}
+          {todays && canDelete && (
+            <Button type="button" variant="outline" disabled={busy} onClick={() => run(() => studentService.undoCheckIn(todays.id), "Check-in desfeito.")}>
+              {busy ? <Loader2 className="animate-spin" /> : <Undo2 />} Desfazer
+            </Button>
+          )}
+        </>
+      }
+    >
       {checkIns.length > 0 && (
         <ul className="flex flex-wrap gap-2 text-xs text-muted-foreground" aria-label="Últimas presenças">
           {checkIns.slice(0, 8).map((checkIn) => (
@@ -69,6 +77,6 @@ export function StudentAttendance({ studentId, checkIns, today, canCreate, canDe
           ))}
         </ul>
       )}
-    </section>
+    </ProfileCard>
   );
 }

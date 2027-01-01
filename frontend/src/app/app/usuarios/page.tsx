@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageTitle } from "@/components/PageTitle";
@@ -23,6 +24,7 @@ async function UsersContent({ searchParams }: { searchParams: Promise<RawSearchP
   if (!can(permissions, "users.view")) redirect("/app");
 
   const [allUsers, roles] = await Promise.all([getUsers({ search: "" }), getRoleOptions()]);
+  await connection();
   const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isUserStatFilter(filterParam) ? filterParam : null;

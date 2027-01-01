@@ -2,6 +2,7 @@ import {
   Activity,
   Banknote,
   BookCopy,
+  ChartColumn,
   ClipboardList,
   CreditCard,
   Dumbbell,
@@ -81,6 +82,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   {
     label: "Administração",
     items: [
+      { label: "Relatórios", href: "/app/relatorios", icon: ChartColumn, permission: "reports.view" },
       { label: "Usuários", href: "/app/usuarios", icon: UserCog, permission: "users.view" },
       { label: "Perfis", href: "/app/perfis", icon: ShieldCheck, permission: "roles.view" },
       { label: "Página institucional", href: "/app/pagina-institucional", icon: Globe, permission: "configurations.view" },

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { tabletFetch } from "@/features/tablet/server/tabletServer";
 
 const SHARED_IMAGE = /^(logo|cover|exercises\/\d+\/(image|gif))$/;
-const ALLOWED = /^(home|session|check-in|photo|logo|cover|exercises\/\d+\/(image|gif))$/;
+const ALLOWED = /^(home|session|check-in|events|photo|logo|cover|exercises\/\d+\/(image|gif))$/;
 
 async function proxy(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path.join("/");

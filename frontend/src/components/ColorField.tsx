@@ -4,6 +4,7 @@ import { Check, Pipette, X } from "lucide-react";
 
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
+import { Hint } from "@/components/ui/tooltip";
 import { normalizeHex } from "@/lib/color";
 import { cn } from "@/lib/utils";
 
@@ -52,19 +53,19 @@ export function ColorField({ id, label, value, onChange, error, disabled = false
       {error && <FieldError>{error}</FieldError>}
       <div role="group" aria-label="Cores prontas" className="flex flex-wrap gap-2">
         {PRESETS.map((preset) => (
-          <button
-            key={preset.value}
-            type="button"
-            title={preset.name}
-            aria-label={preset.name}
-            aria-pressed={color === preset.value}
-            disabled={disabled}
-            onClick={() => onChange(preset.value)}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full border text-white outline-none transition-transform hover:scale-110 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
-            style={{ backgroundColor: preset.value }}
-          >
-            {color === preset.value && <Check className="size-4" aria-hidden="true" />}
-          </button>
+          <Hint key={preset.value} label={preset.name}>
+            <button
+              type="button"
+              aria-label={preset.name}
+              aria-pressed={color === preset.value}
+              disabled={disabled}
+              onClick={() => onChange(preset.value)}
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full border text-white outline-none transition-transform hover:scale-110 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+              style={{ backgroundColor: preset.value }}
+            >
+              {color === preset.value && <Check className="size-4" aria-hidden="true" />}
+            </button>
+          </Hint>
         ))}
       </div>
     </Field>

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageTitle } from "@/components/PageTitle";
@@ -23,6 +24,7 @@ async function StudentsContent({ searchParams }: { searchParams: Promise<RawSear
   if (!can(permissions, "students.view")) redirect("/app");
 
   const allStudents = await getStudents({ search: "" });
+  await connection();
   const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isStudentStatFilter(filterParam) ? filterParam : null;

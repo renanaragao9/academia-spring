@@ -24,6 +24,7 @@ interface ExerciseScreenProps {
   nextName?: string;
   onNext?: () => void;
   onClose: () => void;
+  onRestSkip: (seconds: number) => void;
 }
 
 function Fact({ icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
@@ -38,7 +39,7 @@ function Fact({ icon, label, value }: { icon: LucideIcon; label: string; value: 
   );
 }
 
-export function ExerciseScreen({ exercise, position, doneCount, onDoneChange, onRestingChange, onPrevious, nextName, onNext, onClose }: ExerciseScreenProps) {
+export function ExerciseScreen({ exercise, position, doneCount, onDoneChange, onRestingChange, onPrevious, nextName, onNext, onClose, onRestSkip }: ExerciseScreenProps) {
   const [restLeft, setRestLeft] = useState(0);
   const media = exercise.gifPath ?? exercise.imagePath;
   const total = seriesCount(exercise);
@@ -108,7 +109,7 @@ export function ExerciseScreen({ exercise, position, doneCount, onDoneChange, on
                 const isDone = number <= doneCount;
 
                 return (
-                  <button key={number} type="button" aria-pressed={isDone} aria-label={`Série ${number}`} onClick={() => toggleSeries(number)} className={cn("flex size-14 cursor-pointer items-center justify-center rounded-full border-2 text-2xl font-extrabold outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring active:scale-95", isDone ? "border-brand bg-brand text-brand-foreground" : "border-border")}>
+                  <button key={number} type="button" data-track="Marcar série" aria-pressed={isDone} aria-label={`Série ${number}`} onClick={() => toggleSeries(number)} className={cn("flex size-14 cursor-pointer items-center justify-center rounded-full border-2 text-2xl font-extrabold outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring active:scale-95", isDone ? "border-brand bg-brand text-brand-foreground" : "border-border")}>
                     {isDone ? <Check className="size-8" strokeWidth={3} aria-hidden="true" /> : number}
                   </button>
                 );
@@ -138,7 +139,10 @@ export function ExerciseScreen({ exercise, position, doneCount, onDoneChange, on
               <IconCircle icon={Timer} tone="inverted" />
               <span className="text-xl font-bold">Descanse</span>
               <span className="ml-auto text-5xl font-extrabold tabular-nums">{formatRest(restLeft)}</span>
-              <button type="button" aria-label="Pular descanso" onClick={() => setRestLeft(0)} className="flex h-14 cursor-pointer items-center gap-2 rounded-full bg-brand-foreground px-5 text-lg font-bold text-brand outline-none focus-visible:ring-4 focus-visible:ring-ring">
+              <button type="button" aria-label="Pular descanso" onClick={() => {
+                  onRestSkip(restLeft);
+                  setRestLeft(0);
+                }} className="flex h-14 cursor-pointer items-center gap-2 rounded-full bg-brand-foreground px-5 text-lg font-bold text-brand outline-none focus-visible:ring-4 focus-visible:ring-ring">
                 <X className="size-6" aria-hidden="true" /> Pular
               </button>
             </div>

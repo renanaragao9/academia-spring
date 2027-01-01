@@ -54,7 +54,7 @@ export function HomeScreen() {
         </p>
       )}
 
-      <Link href="/aluno/treino" className="flex items-center gap-4 rounded-xl bg-brand p-5 text-brand-foreground transition-transform active:scale-[0.98]">
+      <Link data-track="Começar treino" href="/aluno/treino" className="flex items-center gap-4 rounded-xl bg-brand p-5 text-brand-foreground transition-transform active:scale-[0.98]">
         <IconCircle icon={Dumbbell} tone="inverted" size="lg" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-xl leading-tight font-extrabold">{sheet ? "Começar treino" : "Você ainda não tem ficha"}</span>

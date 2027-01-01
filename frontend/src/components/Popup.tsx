@@ -49,7 +49,7 @@ export function Popup({ tone, title, description, icon, action, onClose }: Popup
           {action.label}
         </Button>
       )}
-      <button type="button" aria-label="Fechar aviso" onClick={onClose} className="grid size-8 shrink-0 cursor-pointer place-items-center self-start rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+      <button type="button" aria-label="Fechar aviso" title="Fechar aviso" onClick={onClose} className="grid size-8 shrink-0 cursor-pointer place-items-center self-start rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
         <X className="size-4" aria-hidden="true" />
       </button>
     </div>

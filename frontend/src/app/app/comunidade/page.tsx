@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageTitle } from "@/components/PageTitle";
@@ -11,6 +12,7 @@ import { brazilTodayIso } from "@/lib/dates";
 export const metadata = { title: "Comunidade" };
 
 async function CommunityContent() {
+  await connection();
   const { user, permissions, company } = await getPanelContext();
   if (!company || !can(permissions, "community.view")) redirect("/app");
 

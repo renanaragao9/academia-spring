@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Hint } from "@/components/ui/tooltip";
 
 interface PhotoZoomProps {
   name: string;
@@ -18,12 +19,14 @@ export function PhotoZoom({ name, imagePath, children }: PhotoZoomProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button type="button" aria-label={`Ampliar foto de ${name}`} title="Ampliar foto" className="group/photo relative z-1 shrink-0 cursor-zoom-in rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring">
-          {children}
-          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white opacity-0 transition-opacity group-hover/photo:opacity-100 group-focus-visible/photo:opacity-100">
-            <ZoomIn className="size-1/2 max-h-7 max-w-7" aria-hidden="true" />
-          </span>
-        </button>
+        <Hint label="Ampliar foto">
+          <button type="button" aria-label={`Ampliar foto de ${name}`} className="group/photo relative z-1 shrink-0 cursor-zoom-in rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring">
+            {children}
+            <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white opacity-0 transition-opacity group-hover/photo:opacity-100 group-focus-visible/photo:opacity-100">
+              <ZoomIn className="size-1/2 max-h-7 max-w-7" aria-hidden="true" />
+            </span>
+          </button>
+        </Hint>
       </DialogTrigger>
       <DialogContent className="w-[min(calc(100%-2rem),80dvh)] sm:max-w-xl">
         <DialogHeader>

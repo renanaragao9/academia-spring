@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageTitle } from "@/components/PageTitle";
@@ -24,6 +25,7 @@ async function MonthlyFeesContent({ searchParams }: { searchParams: Promise<RawS
 
   const lookups = await getMonthlyFeeOptions();
   const allFees = await getMonthlyFees({ search: "", students: lookups.students });
+  await connection();
   const today = brazilTodayIso(new Date());
   const filterParam = readParam(params.filtro);
   const active = isFeeStatFilter(filterParam) ? filterParam : null;

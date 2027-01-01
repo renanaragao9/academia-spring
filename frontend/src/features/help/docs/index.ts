@@ -9,6 +9,7 @@ import { monthlyFeesDoc } from "@/features/help/docs/monthlyFees";
 import { overviewDoc } from "@/features/help/docs/overview";
 import { profileDoc } from "@/features/help/docs/profile";
 import { equipmentTypesDoc, expenseTypesDoc, measurementTypesDoc, muscleGroupsDoc, paymentTypesDoc, planTypesDoc, trainingDivisionsDoc } from "@/features/help/docs/registries";
+import { reportsDoc } from "@/features/help/docs/reports";
 import { rolesDoc } from "@/features/help/docs/roles";
 import { sheetTemplatesDoc } from "@/features/help/docs/sheetTemplates";
 import { studentProfileDoc } from "@/features/help/docs/studentProfile";
@@ -39,6 +40,7 @@ export const HELP_DOCS: Record<HelpTopicId, string> = {
   paymentTypes: paymentTypesDoc,
   expenseTypes: expenseTypesDoc,
   planTypes: planTypesDoc,
+  reports: reportsDoc,
   users: usersDoc,
   roles: rolesDoc,
   landing: landingDoc,

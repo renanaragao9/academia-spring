@@ -4,6 +4,7 @@ import { ChevronDown, Copy, Forward, Pencil, Pin, PinOff, Plus, Reply, Trash2, t
 import { useRef } from "react";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Hint } from "@/components/ui/tooltip";
 import { QUICK_REACTIONS } from "@/features/chat/constants/chatConstants";
 import type { ChatMessage } from "@/features/chat/types/chatTypes";
 import { toast } from "@/lib/toast";
@@ -59,9 +60,11 @@ export function MessageMenu({ message, isPinned, isOpen, onOpenChange, onMoreRea
   return (
     <DropdownMenu open={isOpen} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
-        <button type="button" aria-label="Opções da mensagem" title="Opções da mensagem" className="absolute top-1 right-1 z-10 grid size-7 cursor-pointer place-items-center rounded-full bg-black/50 text-white opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:opacity-100">
-          <ChevronDown className="size-4" />
-        </button>
+        <Hint label="Opções da mensagem">
+          <button type="button" aria-label="Opções da mensagem" className="absolute top-1 right-1 z-10 grid size-7 cursor-pointer place-items-center rounded-full bg-black/50 text-white opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:opacity-100">
+            <ChevronDown className="size-4" />
+          </button>
+        </Hint>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align={message.mine ? "end" : "start"}

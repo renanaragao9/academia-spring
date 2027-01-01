@@ -31,6 +31,12 @@ export interface AssessmentItem {
   measurementTypeId: number;
 }
 
+export interface MeasureValue {
+  id: number;
+  name: string;
+  value: string;
+}
+
 export interface FullAssessment {
   assessment: Assessment;
   items: AssessmentItem[];

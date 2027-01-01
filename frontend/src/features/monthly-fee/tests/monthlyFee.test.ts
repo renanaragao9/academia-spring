@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EMPTY_MONTHLY_FEE_FORM, type MonthlyFee } from "@/features/monthly-fee/types/monthlyFeeTypes";
-import { filterMonthlyFees, formatIsoDate, monthlyFeeStats, monthlyFeeToForm, statusLabel, withNetPaid, withPlanAmount, withPlanDates } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
+import { feeSummary, filterMonthlyFees, formatIsoDate, monthlyFeeStats, monthlyFeeToForm, statusLabel, withNetPaid, withPlanAmount, withPlanDates } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
 import { toMonthlyFeePayload, validateMonthlyFee } from "@/features/monthly-fee/validators/monthlyFeeValidators";
 import { statusColor } from "@/lib/paymentStatus";
 
@@ -124,5 +124,24 @@ describe("monthlyFeeStats", () => {
     ];
 
     expect(monthlyFeeStats(fees, "2026-12-10")).toEqual({ overdueCount: 1, overdueAmount: 100, pendingCount: 3, dueSoonCount: 1, toReceiveAmount: 300, paidMonthCount: 1, receivedMonthAmount: 100 });
+  });
+});
+
+describe("feeSummary", () => {
+  it("soma pagas e em aberto, sem as canceladas, e acha o próximo vencimento", () => {
+    const fees: MonthlyFee[] = [
+      { ...fee, id: 1, status: "paid", amountPaid: 90 },
+      { ...fee, id: 2, status: "paid" },
+      { ...fee, id: 3, overdue: true, dueDate: "2026-12-10" },
+      { ...fee, id: 4, dueDate: "2027-02-01" },
+      { ...fee, id: 5, dueDate: "2027-01-10", discountPayment: null },
+      { ...fee, id: 6, status: "canceled", dueDate: "2027-01-02" },
+    ];
+
+    expect(feeSummary(fees, "2027-01-01")).toEqual({ paidCount: 2, paidAmount: 190, openCount: 3, openAmount: 320, overdueAmount: 100, next: { dueDate: "2027-01-10", amount: 120 } });
+  });
+
+  it("sem nada em aberto, não tem próximo vencimento", () => {
+    expect(feeSummary([{ ...fee, status: "paid" }], "2027-01-01")).toMatchObject({ openCount: 0, openAmount: 0, next: null });
   });
 });

@@ -1,4 +1,4 @@
-import type { FullAssessment, Option } from "@/features/assessment/types/assessmentTypes";
+import type { FullAssessment, MeasureValue, Option } from "@/features/assessment/types/assessmentTypes";
 import type { MonthlyFee } from "@/features/monthly-fee/types/monthlyFeeTypes";
 import type { TrainingSheet } from "@/features/training-sheet/types/trainingSheetTypes";
 import { daysBetween } from "@/lib/dates";
@@ -96,6 +96,19 @@ export function whatsappUrl(phone: string | null, message: string): string | nul
   return `https://wa.me/${international}?text=${encodeURIComponent(message)}`;
 }
 
+export const formatMeasure = (value: number, unit: string) => `${value.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}${unit ? ` ${unit}` : ""}`;
+
+const measureName = (types: readonly Option[], id: number) => types.find((type) => type.id === id)?.name ?? "Medida";
+
+export function assessmentMeasures(assessments: readonly FullAssessment[], types: readonly Option[]): Record<number, MeasureValue[]> {
+  return Object.fromEntries(
+    assessments.map(({ assessment, items }) => [
+      assessment.id,
+      [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((item) => ({ id: item.id, name: measureName(types, item.measurementTypeId), value: formatMeasure(item.value, item.unit ?? "") })),
+    ]),
+  );
+}
+
 export function measureSeries(assessments: readonly FullAssessment[], types: readonly Option[]): MeasureSeries[] {
   const series = new Map<string, MeasureSeries>();
   const dated = assessments
@@ -106,7 +119,7 @@ export function measureSeries(assessments: readonly FullAssessment[], types: rea
     for (const item of items) {
       const unit = item.unit ?? "";
       const key = `${item.measurementTypeId}|${unit}`;
-      const current = series.get(key) ?? { id: item.measurementTypeId, name: types.find((type) => type.id === item.measurementTypeId)?.name ?? "Medida", unit, points: [] };
+      const current = series.get(key) ?? { id: item.measurementTypeId, name: measureName(types, item.measurementTypeId), unit, points: [] };
       current.points.push({ date, value: item.value });
       series.set(key, current);
     }

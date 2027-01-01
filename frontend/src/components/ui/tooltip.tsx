@@ -53,4 +53,16 @@ function TooltipContent({
   )
 }
 
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }
+function Hint({
+  label,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Trigger> & { label: React.ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild {...props} />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+export { Hint, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }

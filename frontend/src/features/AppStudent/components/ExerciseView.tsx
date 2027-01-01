@@ -21,6 +21,7 @@ interface ExerciseViewProps {
   onPrevious?: () => void;
   onNext?: () => void;
   onClose: () => void;
+  onRestSkip: (seconds: number) => void;
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -32,7 +33,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function ExerciseView({ exercise, position, doneCount, onDoneChange, nextName, onPrevious, onNext, onClose }: ExerciseViewProps) {
+export function ExerciseView({ exercise, position, doneCount, onDoneChange, nextName, onPrevious, onNext, onClose, onRestSkip }: ExerciseViewProps) {
   const rest = useRestTimer();
   const media = exercise.gifPath ?? exercise.imagePath;
   const total = seriesCount(exercise);
@@ -76,7 +77,7 @@ export function ExerciseView({ exercise, position, doneCount, onDoneChange, next
           const isDone = number <= doneCount;
 
           return (
-            <button key={number} type="button" aria-pressed={isDone} aria-label={`Série ${number}`} onClick={() => toggleSeries(number)} className={cn("flex size-12 cursor-pointer items-center justify-center rounded-full border-2 text-lg font-extrabold outline-none focus-visible:ring-3 focus-visible:ring-ring/50", isDone && "border-brand bg-brand text-brand-foreground")}>
+            <button key={number} type="button" data-track="Marcar série" aria-pressed={isDone} aria-label={`Série ${number}`} onClick={() => toggleSeries(number)} className={cn("flex size-12 cursor-pointer items-center justify-center rounded-full border-2 text-lg font-extrabold outline-none focus-visible:ring-3 focus-visible:ring-ring/50", isDone && "border-brand bg-brand text-brand-foreground")}>
               {isDone ? <Check className="size-6" strokeWidth={3} aria-hidden="true" /> : number}
             </button>
           );
@@ -100,7 +101,10 @@ export function ExerciseView({ exercise, position, doneCount, onDoneChange, next
           <IconCircle icon={Timer} tone="inverted" />
           <span className="font-bold">Descanse</span>
           <span className="ml-auto text-3xl font-extrabold tabular-nums">{formatRest(rest.left)}</span>
-          <button type="button" onClick={rest.stop} className="h-11 cursor-pointer rounded-full bg-brand-foreground px-4 text-sm font-bold text-brand">
+          <button type="button" onClick={() => {
+              onRestSkip(rest.left);
+              rest.stop();
+            }} className="h-11 cursor-pointer rounded-full bg-brand-foreground px-4 text-sm font-bold text-brand">
             Pular
           </button>
         </div>

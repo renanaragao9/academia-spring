@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import Image from "next/image";
 
 import { useFilePreview } from "@/components/FileDropzone";
+import { Hint } from "@/components/ui/tooltip";
 import { FileBadge } from "@/features/chat/components/AttachmentView";
 import { formatSize } from "@/features/chat/utils/chat";
 
@@ -17,9 +18,11 @@ function ComposerFile({ file, onRemove }: { file: File; onRemove: () => void }) 
         <span className="truncate text-sm font-semibold">{file.name}</span>
         <span className="text-xs text-muted-foreground">{formatSize(file.size)}</span>
       </span>
-      <button type="button" onClick={onRemove} aria-label={`Remover ${file.name}`} className="absolute -top-2 -right-2 grid size-7 cursor-pointer place-items-center rounded-full border bg-card shadow-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
-        <X className="size-4" />
-      </button>
+      <Hint label={`Remover ${file.name}`}>
+        <button type="button" onClick={onRemove} aria-label={`Remover ${file.name}`} className="absolute -top-2 -right-2 grid size-7 cursor-pointer place-items-center rounded-full border bg-card shadow-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
+          <X className="size-4" />
+        </button>
+      </Hint>
     </li>
   );
 }

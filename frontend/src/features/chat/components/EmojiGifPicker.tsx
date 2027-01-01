@@ -4,6 +4,7 @@ import { Smile } from "lucide-react";
 import { useState } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Hint } from "@/components/ui/tooltip";
 import { EmojiGrid } from "@/features/chat/components/EmojiGrid";
 import { GifSearch } from "@/features/chat/components/GifSearch";
 import type { ChatGif } from "@/features/chat/types/chatTypes";
@@ -27,9 +28,11 @@ export function EmojiGifPicker({ searchGifs, onEmoji, onGif }: EmojiGifPickerPro
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label="Emojis e GIFs" className="grid size-9 cursor-pointer place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
-          <Smile className="size-5" />
-        </button>
+        <Hint label="Emojis e GIFs">
+          <button type="button" aria-label="Emojis e GIFs" className="grid size-9 cursor-pointer place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+            <Smile className="size-5" />
+          </button>
+        </Hint>
       </PopoverTrigger>
       <PopoverContent side="top" align="end" className="w-88 max-w-(--radix-popover-content-available-width) gap-2 p-3">
         <div className="flex gap-1">

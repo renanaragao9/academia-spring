@@ -11,6 +11,8 @@ import { ProgressScreen } from "@/features/tablet/components/ProgressScreen";
 import { StudentHome } from "@/features/tablet/components/StudentHome";
 import { WorkoutScreen } from "@/features/tablet/components/WorkoutScreen";
 import type { DoneSeries, TabletStudent } from "@/features/tablet/types/tabletTypes";
+import { StudentUsageTracker } from "@/features/usage/components/StudentUsageTracker";
+import { tabletTracker } from "@/features/usage/services/studentTracker";
 import { UserAvatar } from "@/features/user/components/UserAvatar";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +43,7 @@ export function StudentArea({ company, student, today, onCheckIn, onPhoto, onExi
 
   return (
     <>
+      <StudentUsageTracker tracker={tabletTracker} screen={TABS.find(({ id }) => id === tab)?.label ?? tab} />
       <header className="flex shrink-0 items-center gap-4 px-6 py-4 lg:px-10">
         <UserAvatar name={profile.name} imagePath={profile.imagePath} className="size-14" />
         <div className="min-w-0">

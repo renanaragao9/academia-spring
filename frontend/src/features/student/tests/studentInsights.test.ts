@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Student } from "@/features/student/types/studentTypes";
 import { matchesStudentStat } from "@/features/student/utils/studentDisplay";
 
-import { ageInYears, attendance, birthdayStatus, feeSituation, measureSeries, sheetSituation, whatsappUrl } from "@/features/student/utils/studentInsights";
+import { ageInYears, assessmentMeasures, attendance, birthdayStatus, feeSituation, measureSeries, sheetSituation, whatsappUrl } from "@/features/student/utils/studentInsights";
 
 const today = "2026-12-31";
 const fee = (dueDate: string, status = "pending") => ({ id: 1, status, overdue: false, datePayment: null, startDate: dueDate, endDate: dueDate, dueDate, fullPayment: 100, discountPayment: 10, amountPaid: null, studentId: 1, paymentTypeId: 1, planTypeId: 1 });
@@ -59,5 +59,14 @@ describe("studentInsights", () => {
     expect(measureSeries([full("2026-12-01", 60), full("2026-10-01", 64)], [{ id: 7, name: "Peso" }])).toEqual([
       { id: 7, name: "Peso", unit: "kg", points: [{ date: "2026-10-01", value: 64 }, { date: "2026-12-01", value: 60 }] },
     ]);
+  });
+
+  it("lista as medidas de cada avaliação na ordem em que foram anotadas", () => {
+    const item = (id: number, measurementTypeId: number, value: number, unit: string | null, order: number) => ({ id, unit, notes: null, value, order, measurementTypeId });
+    const assessment = { id: 5, name: null, observations: null, startDate: null, endDate: null, isActive: true, studentId: 1 };
+
+    expect(assessmentMeasures([{ assessment, items: [item(1, 7, 70.5, "kg", 2), item(2, 8, 12, null, 1)] }], [{ id: 7, name: "Peso" }])).toEqual({
+      5: [{ id: 2, name: "Medida", value: "12" }, { id: 1, name: "Peso", value: "70,5 kg" }],
+    });
   });
 });

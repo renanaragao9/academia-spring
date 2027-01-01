@@ -1,9 +1,11 @@
 package br.com.academia.backend.controller;
 
+import br.com.academia.backend.dto.requests.StudentEventRequest;
 import br.com.academia.backend.dto.requests.TabletSessionRequest;
 import br.com.academia.backend.dto.resources.PublicCompanyResponse;
 import br.com.academia.backend.dto.resources.TabletStudentResponse;
 import br.com.academia.backend.service.exercise.ExerciseMediaKind;
+import br.com.academia.backend.service.studentevent.StudentEventService;
 import br.com.academia.backend.service.tablet.TabletMediaService;
 import br.com.academia.backend.service.tablet.TabletSessionService;
 import jakarta.validation.Valid;
@@ -33,9 +35,12 @@ public class TabletSessionController {
 
 	private final TabletMediaService media;
 
-	public TabletSessionController(TabletSessionService sessions, TabletMediaService media) {
+	private final StudentEventService events;
+
+	public TabletSessionController(TabletSessionService sessions, TabletMediaService media, StudentEventService events) {
 		this.sessions = sessions;
 		this.media = media;
+		this.events = events;
 	}
 
 	@GetMapping("/cover")
@@ -56,6 +61,12 @@ public class TabletSessionController {
 	@GetMapping("/home")
 	public PublicCompanyResponse home(@RequestHeader(value = TOKEN, required = false) String token) {
 		return sessions.home(token);
+	}
+
+	@PostMapping("/events")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void events(@RequestHeader(value = TOKEN, required = false) String token, @Valid @RequestBody StudentEventRequest request) {
+		events.store(sessions.student(token), StudentEventService.TOTEM, request);
 	}
 
 	@GetMapping("/logo")

@@ -28,7 +28,7 @@ interface MainActionProps {
 
 function MainAction({ icon, title, description, isLoading = false, onClick }: MainActionProps) {
   return (
-    <button type="button" disabled={isLoading} onClick={onClick} className="flex min-h-40 flex-1 cursor-pointer items-center gap-6 rounded-xl bg-brand p-6 text-left text-brand-foreground outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring active:scale-[0.98] disabled:opacity-70 lg:p-8">
+    <button data-track={title} type="button" disabled={isLoading} onClick={onClick} className="flex min-h-40 flex-1 cursor-pointer items-center gap-6 rounded-xl bg-brand p-6 text-left text-brand-foreground outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring active:scale-[0.98] disabled:opacity-70 lg:p-8">
       <IconCircle icon={isLoading ? Loader2 : icon} tone="inverted" size="xl" className={isLoading ? "animate-spin" : undefined} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-3xl leading-tight font-extrabold lg:text-4xl">{title}</span>
@@ -41,7 +41,7 @@ function MainAction({ icon, title, description, isLoading = false, onClick }: Ma
 
 function ShortcutTile({ icon, title, description, onClick }: { icon: LucideIcon; title: string; description: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex cursor-pointer items-center gap-4 rounded-xl bg-card p-5 text-left outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring active:scale-[0.98]">
+    <button data-track={title} type="button" onClick={onClick} className="flex cursor-pointer items-center gap-4 rounded-xl bg-card p-5 text-left outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring active:scale-[0.98]">
       <IconCircle icon={icon} size="lg" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-xl leading-tight font-extrabold">{title}</span>

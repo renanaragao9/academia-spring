@@ -48,12 +48,14 @@ function Button({
   }) {
   const Comp = asChild ? Slot.Root : "button";
 
-  const label = props["aria-label"];
+  const child = asChild && React.isValidElement<React.ComponentProps<"a">>(props.children) ? props.children.props : undefined;
+  const label = props.title ?? props["aria-label"] ?? child?.["aria-label"];
   const iconOnly = [size, props["data-size" as keyof typeof props]].some((value) => String(value ?? "").startsWith("icon"));
+  const hasHint = Boolean(label) && iconOnly;
 
-  const button = <Comp data-slot="button" data-variant={variant} data-size={size} className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+  const button = <Comp data-slot="button" data-variant={variant} data-size={size} className={cn(buttonVariants({ variant, size, className }))} {...props} title={hasHint ? undefined : props.title} />;
 
-  if (!label || !iconOnly) return button;
+  if (!hasHint) return button;
 
   return (
     <Tooltip>

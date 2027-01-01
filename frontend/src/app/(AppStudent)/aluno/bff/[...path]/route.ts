@@ -6,7 +6,7 @@ const SHARED_IMAGE = /^(logo|exercises\/\d+\/(image|gif)|community\/posts\/\d+\/
 const CHAT_FILE = /^chat\/attachments\/\d+$/;
 const ALLOWED: Record<string, RegExp> = {
   GET: /^(photo|logo|exercises\/\d+\/(image|gif)|chat\/(ticket|unread|presence|gifs|messages(\/\d+)?|attachments\/\d+)|community\/highlights|community\/posts(\/\d+\/(comments|image))?|community\/students\/\d+\/photo)$/,
-  POST: /^(chat\/(messages|gif)|community\/posts(\/\d+\/comments)?)$/,
+  POST: /^(events|chat\/(messages|gif)|community\/posts(\/\d+\/comments)?)$/,
   PUT: /^(photo|password|chat\/(read|pin|messages\/\d+(\/reaction)?)|community\/posts\/\d+\/like)$/,
   DELETE: /^(photo|chat\/messages\/\d+|community\/(posts|comments)\/\d+)$/,
 };

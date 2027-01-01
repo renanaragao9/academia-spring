@@ -36,6 +36,7 @@ export function ExpensesManager({ expenses, expenseTypes, today, canCreate, canU
   const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
   const [actionsExpense, setActionsExpense] = useState<Expense | null>(null);
 
+  const label = (expense: Expense) => expense.description || optionName(expenseTypes, expense.expenseTypeId);
   const editHref = (expense: Expense) => `/app/despesas/${expense.id}/editar`;
 
   function statusBadge(expense: Expense): ReactNode {
@@ -97,13 +98,13 @@ export function ExpensesManager({ expenses, expenseTypes, today, canCreate, canU
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
                       <Button asChild variant="ghost" size="icon-sm">
-                        <Link href={editHref(expense)} aria-label={`Editar despesa ${expense.id}`}>
+                        <Link href={editHref(expense)} aria-label={`Editar despesa ${label(expense)}`}>
                           <Pencil />
                         </Link>
                       </Button>
                     )}
                     {canDelete && (
-                      <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar despesa ${expense.id}`} onClick={() => setExpenseToDelete(expense)}>
+                      <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar despesa ${label(expense)}`} onClick={() => setExpenseToDelete(expense)}>
                         <Trash2 />
                       </Button>
                     )}
@@ -124,7 +125,7 @@ export function ExpensesManager({ expenses, expenseTypes, today, canCreate, canU
                   <div className="flex items-start justify-between gap-3">
                     <p className="min-w-0 truncate font-semibold">{expense.description ?? optionName(expenseTypes, expense.expenseTypeId)}</p>
                     {(canUpdate || canDelete) && (
-                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da despesa ${expense.id}`} onClick={() => setActionsExpense(expense)}>
+                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da despesa ${label(expense)}`} onClick={() => setActionsExpense(expense)}>
                         <EllipsisVertical />
                       </Button>
                     )}
@@ -147,10 +148,10 @@ export function ExpensesManager({ expenses, expenseTypes, today, canCreate, canU
 
       <div ref={sentinelRef} />
 
-      <ActionsDrawer title={actionsExpense ? `Despesa ${actionsExpense.id}` : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExpense(null)} />
+      <ActionsDrawer title={actionsExpense ? label(actionsExpense) : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExpense(null)} />
 
       <DeleteDialog
-        name={expenseToDelete ? (expenseToDelete.description ?? formatBrl(expenseToDelete.totalAmount)) : null}
+        name={expenseToDelete ? label(expenseToDelete) : null}
         title="Apagar despesa"
         description="Esta ação não pode ser desfeita."
         warning="Para manter o histórico, prefira marcar a despesa como cancelada."

@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisVertical, Pencil, Plus, Banknote, Trash2, CircleDollarSign, CalendarPlus } from "lucide-react";
+import { EllipsisVertical, Pencil, Plus, Banknote, Trash2, CircleDollarSign, CalendarPlus, Receipt } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -9,6 +9,7 @@ import { ActionsDrawer } from "@/components/ActionsDrawer";
 import { CardStat, CardStatGrid } from "@/components/CardStat";
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { EmptyState } from "@/components/EmptyState";
+import { SectionTitle } from "@/components/SectionTitle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatPeriod } from "@/lib/dates";
 import { toast } from "@/lib/toast";
 import { useInfiniteSlice } from "@/lib/useInfiniteSlice";
+import { cn } from "@/lib/utils";
 import { StudentLink } from "@/features/student/components/StudentLink";
 import { monthlyFeeService } from "@/features/monthly-fee/services/monthlyFeeService";
 import type { MonthlyFee, MonthlyFeeOptions } from "@/features/monthly-fee/types/monthlyFeeTypes";
@@ -71,6 +73,8 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
       "Próxima mensalidade criada.",
     );
 
+  const studentName = (fee: MonthlyFee) => optionName(lookups.students, fee.studentId);
+  const label = (fee: MonthlyFee) => (defaultStudentId ? `${optionName(lookups.planTypes, fee.planTypeId)}, ${formatPeriod(fee.startDate, fee.endDate)}` : optionName(lookups.students, fee.studentId));
   const newHref = `/app/mensalidades/nova${defaultStudentId ? `?aluno=${defaultStudentId}` : ""}`;
   const editHref = (fee: MonthlyFee) => `/app/mensalidades/${fee.id}/editar${defaultStudentId ? `?voltar=/app/alunos/${defaultStudentId}` : ""}`;
 
@@ -87,6 +91,7 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3" data-tour="list-toolbar">
         {search}
+        {defaultStudentId && <SectionTitle icon={Receipt} title="Histórico de mensalidades" />}
         {canCreate && (
           <Button asChild className="ml-auto h-10 w-full px-4 text-sm sm:w-auto">
             <Link href={newHref}>
@@ -102,66 +107,71 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
         </div>
       )}
 
-      <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {!defaultStudentId && <TableHead>Aluno</TableHead>}
-              <TableHead>Plano</TableHead>
-              <TableHead>Período</TableHead>
-              <TableHead>Valor</TableHead>
-              <TableHead>Situação</TableHead>
-              <TableHead>Pago em</TableHead>
-              <TableHead>Valor pago</TableHead>
-              <TableHead className="w-24" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((fee) => (
-              <TableRow key={fee.id}>
-                {!defaultStudentId && <TableCell className="max-w-xs truncate font-medium"><StudentLink students={lookups.students} studentId={fee.studentId} hasAvatar /></TableCell>}
-                <TableCell className="text-muted-foreground">{optionName(lookups.planTypes, fee.planTypeId)}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {formatPeriod(fee.startDate, fee.endDate)}
-                  <span className="block text-xs">Vence {formatIsoDate(fee.dueDate)}</span>
-                </TableCell>
-                <TableCell>{formatBrl(fee.fullPayment - (fee.discountPayment ?? 0))}</TableCell>
-                <TableCell>
-                  <Badge className={statusColor(fee)}>{statusLabel(fee)}</Badge>
-                </TableCell>
-                <TableCell className="text-muted-foreground">{fee.datePayment ? formatIsoDate(fee.datePayment) : "-"}</TableCell>
-                <TableCell>{fee.amountPaid === null ? "-" : formatBrl(fee.amountPaid)}</TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-1">
-                    {canUpdate && fee.status === "pending" && (
-                      <Button size="icon-sm" aria-label={`Registrar pagamento da mensalidade ${fee.id}`} title="Registrar pagamento" onClick={() => void pay(fee)}>
-                        <CircleDollarSign />
-                      </Button>
-                    )}
-                    {canCreate && fee.status !== "canceled" && (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Gerar próxima mensalidade de ${fee.id}`} title="Gerar próxima mensalidade" onClick={() => void generateNext(fee)}>
-                        <CalendarPlus />
-                      </Button>
-                    )}
-                    {canUpdate && (
-                      <Button asChild variant="ghost" size="icon-sm">
-                        <Link href={editHref(fee)} aria-label={`Editar mensalidade ${fee.id}`}>
-                          <Pencil />
-                        </Link>
-                      </Button>
-                    )}
-                    {canDelete && (
-                      <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar mensalidade ${fee.id}`} onClick={() => setFeeToDelete(fee)}>
-                        <Trash2 />
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
+      {fees.length > 0 && (
+        <div className="hidden overflow-hidden rounded-sm border bg-card md:block" data-tour="list-items">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                {!defaultStudentId && <TableHead>Aluno</TableHead>}
+                <TableHead>Plano</TableHead>
+                <TableHead>Período</TableHead>
+                <TableHead>Valor</TableHead>
+                <TableHead>Situação</TableHead>
+                <TableHead>Pago em</TableHead>
+                <TableHead>Valor pago</TableHead>
+                <TableHead className="w-24" />
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {visible.map((fee) => (
+                <TableRow key={fee.id}>
+                  {!defaultStudentId && <TableCell className="max-w-xs truncate font-medium"><StudentLink students={lookups.students} studentId={fee.studentId} hasAvatar /></TableCell>}
+                  <TableCell className={cn(defaultStudentId ? "font-medium" : "text-muted-foreground")}>
+                    {optionName(lookups.planTypes, fee.planTypeId)}
+                    {defaultStudentId && <span className="block text-xs font-normal text-muted-foreground">{optionName(lookups.paymentTypes, fee.paymentTypeId)}</span>}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatPeriod(fee.startDate, fee.endDate)}
+                    <span className="block text-xs">Vence {formatIsoDate(fee.dueDate)}</span>
+                  </TableCell>
+                  <TableCell className={cn(defaultStudentId && "font-semibold tabular-nums")}>{formatBrl(fee.fullPayment - (fee.discountPayment ?? 0))}</TableCell>
+                  <TableCell>
+                    <Badge className={statusColor(fee)}>{statusLabel(fee)}</Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{fee.datePayment ? formatIsoDate(fee.datePayment) : "-"}</TableCell>
+                  <TableCell>{fee.amountPaid === null ? "-" : formatBrl(fee.amountPaid)}</TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
+                      {canUpdate && fee.status === "pending" && (
+                        <Button size="icon-sm" aria-label={`Registrar pagamento de ${studentName(fee)}`} onClick={() => void pay(fee)}>
+                          <CircleDollarSign />
+                        </Button>
+                      )}
+                      {canCreate && fee.status !== "canceled" && (
+                        <Button variant="ghost" size="icon-sm" aria-label={`Gerar próxima mensalidade de ${studentName(fee)}`} onClick={() => void generateNext(fee)}>
+                          <CalendarPlus />
+                        </Button>
+                      )}
+                      {canUpdate && (
+                        <Button asChild variant="ghost" size="icon-sm">
+                          <Link href={editHref(fee)} aria-label={`Editar mensalidade de ${studentName(fee)}`}>
+                            <Pencil />
+                          </Link>
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Apagar mensalidade de ${studentName(fee)}`} onClick={() => setFeeToDelete(fee)}>
+                          <Trash2 />
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
       {fees.length > 0 && (
         <div className="md:hidden" data-tour="list-items">
@@ -170,15 +180,15 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
               <Card key={fee.id} className="rounded-sm">
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.students, fee.studentId) : <StudentLink students={lookups.students} studentId={fee.studentId} hasAvatar />}</div>
+                    <div className="min-w-0 truncate font-semibold">{defaultStudentId ? optionName(lookups.planTypes, fee.planTypeId) : <StudentLink students={lookups.students} studentId={fee.studentId} hasAvatar />}</div>
                     {(canUpdate || canDelete) && (
-                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da mensalidade ${fee.id}`} onClick={() => setActionsFee(fee)}>
+                      <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={`Ações da mensalidade de ${studentName(fee)}`} onClick={() => setActionsFee(fee)}>
                         <EllipsisVertical />
                       </Button>
                     )}
                   </div>
                   <CardStatGrid>
-                    <CardStat label="Plano" value={optionName(lookups.planTypes, fee.planTypeId)} />
+                    {!defaultStudentId && <CardStat label="Plano" value={optionName(lookups.planTypes, fee.planTypeId)} />}
                     <CardStat label="Forma de pagamento" value={optionName(lookups.paymentTypes, fee.paymentTypeId)} />
                     <CardStat label="Início" value={formatIsoDate(fee.startDate)} />
                     <CardStat label="Fim" value={formatIsoDate(fee.endDate)} />
@@ -202,10 +212,10 @@ export function MonthlyFeesManager({ fees, lookups, defaultStudentId, canCreate,
 
       <div ref={sentinelRef} />
 
-      <ActionsDrawer title={actionsFee ? optionName(lookups.students, actionsFee.studentId) : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsFee(null)} />
+      <ActionsDrawer title={actionsFee ? label(actionsFee) : null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsFee(null)} />
 
       <DeleteDialog
-        name={feeToDelete ? optionName(lookups.students, feeToDelete.studentId) : null}
+        name={feeToDelete ? label(feeToDelete) : null}
         title="Apagar mensalidade"
         description="Esta ação não pode ser desfeita."
         warning="Para manter o histórico, prefira marcar a mensalidade como cancelada."

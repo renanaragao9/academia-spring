@@ -119,3 +119,27 @@ export function monthlyFeeStats(fees: readonly MonthlyFee[], today: string): Mon
     receivedMonthAmount: sum("pagas-mes", (fee) => fee.amountPaid ?? owed(fee)),
   };
 }
+
+export interface FeeSummary {
+  paidCount: number;
+  paidAmount: number;
+  openCount: number;
+  openAmount: number;
+  overdueAmount: number;
+  next: { dueDate: string; amount: number } | null;
+}
+
+export function feeSummary(fees: readonly MonthlyFee[], today: string): FeeSummary {
+  const paid = fees.filter((fee) => fee.status === "paid");
+  const next = fees.filter((fee) => fee.status === "pending" && fee.dueDate >= today).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+  const { pendingCount, toReceiveAmount, overdueAmount } = monthlyFeeStats(fees, today);
+
+  return {
+    paidCount: paid.length,
+    paidAmount: paid.reduce((total, fee) => total + (fee.amountPaid ?? owed(fee)), 0),
+    openCount: pendingCount,
+    openAmount: toReceiveAmount,
+    overdueAmount,
+    next: next ? { dueDate: next.dueDate, amount: owed(next) } : null,
+  };
+}
