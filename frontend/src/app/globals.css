@@ -181,6 +181,83 @@ select:-webkit-autofill {
   transition: background-color 9999s ease-in-out 0s;
 }
 
+@utility parallax-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      view-timeline-name: --parallax-scene;
+    }
+
+    @supports not (animation-timeline: view()) {
+      clip-path: inset(0);
+    }
+  }
+}
+
+@utility parallax-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      inset: calc(var(--parallax-room, 0.45) * -100%) 0;
+      animation-name: parallax-photo;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --parallax-scene;
+    }
+
+    @supports not (animation-timeline: view()) {
+      position: fixed;
+      height: 100lvh;
+    }
+  }
+}
+
+@utility parallax-shade {
+  background-image:
+    radial-gradient(closest-side, oklch(0 0 0 / 0.55), transparent), linear-gradient(to bottom, oklch(0 0 0 / 0.6), oklch(0 0 0 / 0.3) 35%, oklch(0 0 0 / 0.3) 65%, oklch(0 0 0 / 0.6));
+
+  @media (width < 48rem) {
+    background-color: oklch(0 0 0 / 0.3);
+  }
+}
+
+@utility parallax-text {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation-name: parallax-text;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --parallax-scene;
+    }
+  }
+}
+
+@keyframes parallax-photo {
+  from {
+    transform: translateY(calc(var(--parallax-room, 0.45) / (1 + 2 * var(--parallax-room, 0.45)) * -100%)) scale(1.15);
+  }
+
+  to {
+    transform: translateY(calc(var(--parallax-room, 0.45) / (1 + 2 * var(--parallax-room, 0.45)) * 100%)) scale(1);
+  }
+}
+
+@keyframes parallax-text {
+  from {
+    transform: translateY(3rem);
+  }
+
+  to {
+    transform: translateY(-3rem);
+  }
+}
+
 @utility public-surface {
   :root:not(.dark) & {
     --background: oklch(1 0 0);

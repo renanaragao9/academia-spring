@@ -1,9 +1,9 @@
 "use client";
 
-import { Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { AppLogo } from "@/components/AppLogo";
 import { APP_NAME } from "@/lib/appName";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar";
 import { useChat } from "@/features/chat/components/ChatProvider";
@@ -22,9 +22,7 @@ export function AppSidebar({ permissions }: { permissions: string[] }) {
     <Sidebar collapsible="icon" data-tour="app-menu">
       <SidebarHeader>
         <Link href="/app" onClick={closeMobile} className="flex items-center gap-2 px-2 py-1.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
-            <Dumbbell className="size-5" aria-hidden="true" />
-          </span>
+          <AppLogo className="size-8" />
           <span className="truncate text-lg font-extrabold tracking-tight group-data-[collapsible=icon]:hidden">{APP_NAME}</span>
         </Link>
       </SidebarHeader>

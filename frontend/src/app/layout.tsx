@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { APP_NAME } from "@/lib/appName";
+import { APP_LOGO } from "@/lib/brand";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   title: { default: APP_NAME, template: `${APP_NAME} | %s` },
   description: SITE_DESCRIPTION,
+  icons: { icon: APP_LOGO },
 };
 
 export const viewport: Viewport = {

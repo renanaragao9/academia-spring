@@ -19,7 +19,7 @@ function positions({ points }: MeasureSeries) {
   }));
 }
 
-function MeasureChart({ series }: { series: MeasureSeries }) {
+export function MeasureChart({ series }: { series: MeasureSeries }) {
   const points = positions(series);
   const first = points[0];
   const last = points[points.length - 1];
