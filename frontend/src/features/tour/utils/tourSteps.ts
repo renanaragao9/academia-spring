@@ -90,7 +90,7 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
       { target: "sheet-data", title: "Dados da ficha", text: "Aluno, nome e período. Só ficha ativa e dentro do período aparece para o aluno no app e no totem." },
       { target: "sheet-templates", title: "Modelos", text: "Importe um modelo pronto para ganhar tempo ou salve os treinos desta ficha como modelo para usar com outros alunos." },
       SHEET_WORKOUTS,
-      { target: "form-save", title: "Publicar ou guardar", text: "Publicar ficha libera para o aluno. Ao criar, o rascunho é salvo sozinho enquanto você monta." },
+      { target: "form-save", title: "Publicar ou guardar", text: "Ao publicar ou salvar, o aluno passa a ver esta versão. Em uma ficha nova, o rascunho é guardado sozinho enquanto você monta." },
     ],
   },
   {
@@ -128,7 +128,7 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
     steps: [
       { target: "assessment-data", title: "Dados da avaliação", text: "Aluno, nome e datas. A data de início entra no gráfico de evolução e a de fim serve como prazo para reavaliar." },
       { target: "assessment-measures", title: "Medidas", text: "Escolha a medida, o valor e a unidade. Use sempre a mesma unidade para o gráfico ficar contínuo." },
-      { target: "form-save", title: "Concluir ou guardar", text: "Concluir grava a avaliação. Ao criar, o rascunho é salvo sozinho enquanto você mede." },
+      { target: "form-save", title: "Concluir ou guardar", text: "Ao concluir ou salvar, as medidas vão para o perfil do aluno. Em uma avaliação nova, o rascunho é guardado sozinho enquanto você mede." },
     ],
   },
   { route: "/app/tipos-medida", steps: catalogSteps("São as opções de medida das avaliações, como Peso ou Cintura. Tipo usado em avaliações não pode ser apagado.") },
@@ -189,7 +189,8 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
     route: "/app/configuracoes",
     steps: [
       { target: "config-photo", title: "Imagem da academia", text: "Aparece no topo do painel e identifica a academia para os alunos." },
-      { target: "config-company", title: "Dados da academia", text: "Nome, horário e descrição. Estes dados e os de contato alimentam a página institucional, o totem e o app do aluno." },
+      { target: "config-company", title: "Dados da academia", text: "Nome, horário e descrição. Estes dados alimentam a página institucional, o totem e o app do aluno." },
+      { target: "config-contact", title: "Contato", text: "Telefones e WhatsApp, sempre com DDD. O público usa estes números para falar com a academia." },
       { target: "config-address", title: "Endereço", text: "O CEP preenche rua, bairro e cidade. A cidade também define o clima mostrado no topo do painel." },
       { target: "config-online", title: "Presença online e cor", text: "Site, redes sociais e a cor principal, usada nos botões e destaques do sistema." },
     ],
