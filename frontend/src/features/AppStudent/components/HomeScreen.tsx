@@ -1,14 +1,20 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, Cake, CalendarDays, ChartNoAxesColumn, Check, CircleCheck, Dumbbell, MapPin, Package, TriangleAlert, type LucideIcon } from "lucide-react";
+import { ArrowRight, BadgeCheck, Cake, CalendarDays, ChartNoAxesColumn, Check, CircleCheck, Dumbbell, House, Loader2, MapPinCheck, Package, TriangleAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition, type ReactNode } from "react";
 
+import { ScreenTitle } from "@/features/AppStudent/components/ScreenTitle";
 import { useAppStudent } from "@/features/AppStudent/components/AppStudentProvider";
+import { appStudentService } from "@/features/AppStudent/services/appStudentService";
 import { birthdayStatus } from "@/features/student/utils/studentInsights";
 import { IconCircle } from "@/features/tablet/components/IconCircle";
 import { checkInTime, firstName, greeting, longDate, planProgress, weekDays, weekStreak } from "@/features/tablet/utils/tablet";
 import { useCurrentMinute } from "@/features/tablet/utils/useCurrentMinute";
+import { ApiError } from "@/lib/api/errors";
 import { plural } from "@/lib/plural";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 function Shortcut({ href, icon, title, description }: { href: string; icon: LucideIcon; title: string; description: string }) {
@@ -24,7 +30,7 @@ function Shortcut({ href, icon, title, description }: { href: string; icon: Luci
   );
 }
 
-export function HomeScreen() {
+export function HomeScreen({ weather }: { weather?: ReactNode }) {
   const { student, today } = useAppStudent();
   const now = useCurrentMinute();
   const { profile, plan, checkIns } = student;
@@ -32,15 +38,27 @@ export function HomeScreen() {
   const time = checkInTime(checkIns, today);
   const streak = weekStreak(checkIns, today);
   const week = weekDays(checkIns, today);
+  const router = useRouter();
+  const [isSending, setIsSending] = useState(false);
+  const [isRefreshing, startRefresh] = useTransition();
+  const isChecking = isSending || isRefreshing;
+
+  async function checkIn(): Promise<void> {
+    setIsSending(true);
+    try {
+      await appStudentService.checkIn();
+      toast.success("Check-in feito. Bom treino!");
+      startRefresh(() => router.refresh());
+    } catch (caught) {
+      toast.error(caught instanceof ApiError ? caught.message : "Não foi possível fazer o check-in. Tente de novo.");
+    } finally {
+      setIsSending(false);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-3xl leading-tight font-extrabold tracking-tight wrap-anywhere">
-          {now ? greeting(now.getHours()) : "Olá"}, {firstName(profile.name)}
-        </h1>
-        <p className="text-muted-foreground first-letter:uppercase">{longDate(today)}</p>
-      </div>
+      <ScreenTitle icon={House} title={`${now ? greeting(now.getHours()) : "Olá"}, ${firstName(profile.name)}`} subtitle={longDate(today)} aside={weather} />
 
       {birthdayStatus(profile.birthDate, today) === "today" && (
         <p className="flex items-center gap-4 rounded-xl border bg-card p-4 font-bold">
@@ -52,6 +70,16 @@ export function HomeScreen() {
         <p className="flex items-center gap-4 rounded-xl border bg-card p-4 font-medium">
           <IconCircle icon={TriangleAlert} /> Sua mensalidade venceu. Fale com a recepção.
         </p>
+      )}
+
+      {!time && (
+        <button type="button" data-track="Fazer check-in" disabled={isChecking} onClick={() => void checkIn()} className="flex cursor-pointer items-center gap-4 rounded-xl bg-brand p-5 text-left text-brand-foreground outline-none transition-transform focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] disabled:opacity-70">
+          <IconCircle icon={isChecking ? Loader2 : MapPinCheck} tone="inverted" size="lg" className={cn(isChecking && "[&_svg]:animate-spin")} />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xl leading-tight font-extrabold">Fazer check-in</span>
+            <span className="font-medium">Toque para marcar que você veio hoje</span>
+          </span>
+        </button>
       )}
 
       <Link data-track="Começar treino" href="/aluno/treino" className="flex items-center gap-4 rounded-xl bg-brand p-5 text-brand-foreground transition-transform active:scale-[0.98]">
@@ -84,10 +112,12 @@ export function HomeScreen() {
             </li>
           ))}
         </ol>
-        <p className="flex items-center gap-2 text-sm font-medium">
-          {time ? <CircleCheck className="size-5 shrink-0 text-brand" aria-hidden="true" /> : <MapPin className="size-5 shrink-0 text-brand" aria-hidden="true" />}
-          {time ? `Check-in feito hoje às ${time}` : "Faça o check-in no totem ou na recepção."}
-        </p>
+        {time && (
+          <p role="status" className="flex items-center gap-2 text-sm font-medium">
+            <CircleCheck className="size-5 shrink-0 text-brand" aria-hidden="true" />
+            Check-in feito hoje às {time}
+          </p>
+        )}
       </section>
 
       <Shortcut href="/aluno/evolucao" icon={ChartNoAxesColumn} title="Evolução" description="Presenças e medidas" />

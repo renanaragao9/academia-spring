@@ -115,7 +115,7 @@ export function ChatComposer({ text, hasFiles, isSending, isCompact, inputRef, s
   return (
     <form onSubmit={handleSubmit} className="flex shrink-0 flex-col gap-2 border-t bg-card p-3">
       {isFormatting && <FormatBar onFormat={format} />}
-      <div className="flex items-end gap-2">
+      <div className="flex flex-wrap items-end gap-2">
         <input
           id={fileId}
           type="file"
@@ -136,7 +136,7 @@ export function ChatComposer({ text, hasFiles, isSending, isCompact, inputRef, s
         <Button type="button" variant="outline" size="icon" title="Tirar foto" aria-label="Tirar foto" className={cn("size-11 shrink-0 rounded-full max-sm:hidden", isCompact && "hidden")} onClick={() => setHasCamera(true)}>
           <Camera />
         </Button>
-        <div className="relative min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1 max-sm:order-last max-sm:basis-full">
           <Textarea ref={inputRef} aria-label="Mensagem" placeholder="Escreva uma mensagem" maxLength={MAX_MESSAGE} rows={1} value={text} onChange={(event) => change(event.target.value)} onKeyDown={handleKeyDown} onPaste={handlePaste} className="field-sizing-content max-h-32 min-h-11 resize-none rounded-3xl py-2.5 pr-20 pl-4" />
           <div className="absolute right-1.5 bottom-1 flex">
             <Hint label="Formatação do texto">
@@ -148,11 +148,11 @@ export function ChatComposer({ text, hasFiles, isSending, isCompact, inputRef, s
           </div>
         </div>
         {canSend || isSending ? (
-          <Button type="submit" size="icon" className="size-11 shrink-0 rounded-full" aria-label="Enviar mensagem" disabled={isSending}>
+          <Button type="submit" size="icon" className="size-11 shrink-0 rounded-full max-sm:ml-auto" aria-label="Enviar mensagem" disabled={isSending}>
             {isSending ? <Loader2 className="animate-spin" /> : <Send />}
           </Button>
         ) : (
-          <Button type="button" size="icon" className="size-11 shrink-0 rounded-full" title="Gravar áudio" aria-label="Gravar áudio" onClick={() => setIsRecording(true)}>
+          <Button type="button" size="icon" className="size-11 shrink-0 rounded-full max-sm:ml-auto" title="Gravar áudio" aria-label="Gravar áudio" onClick={() => setIsRecording(true)}>
             <Mic />
           </Button>
         )}

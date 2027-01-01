@@ -3,6 +3,7 @@
 import { Cake, CalendarCheck, CalendarPlus, CalendarX, Camera, Dumbbell, HeartPulse, LogOut, Mail, Package, Phone, Ruler, Target, Weight, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 
+import { InfoNotice } from "@/components/InfoNotice";
 import { PhotoDialog } from "@/components/PhotoDialog";
 import { Button } from "@/components/ui/button";
 import { useAppStudent } from "@/features/AppStudent/components/AppStudentProvider";
@@ -113,7 +114,7 @@ export function ProfileScreen() {
             [CalendarPlus, "Aluno desde", profile.entryDate && formatStudentDate(profile.entryDate)],
           ]}
         />
-        <p className="border-t pt-4 text-center text-sm text-muted-foreground">Algum dado errado? Peça a correção na recepção.</p>
+        <InfoNotice message="Algum dado errado? Peça a correção na recepção." />
       </section>
 
       <ChangePasswordForm email={email} onChangePassword={appStudentService.changePassword} />

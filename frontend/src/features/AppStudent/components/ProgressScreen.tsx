@@ -1,7 +1,9 @@
 "use client";
 
-import { Activity, CalendarCheck, CalendarDays, Clock, Flame, type LucideIcon } from "lucide-react";
+import { Activity, CalendarCheck, CalendarDays, ChartNoAxesColumn, Clock, Flame, type LucideIcon } from "lucide-react";
 
+import { ScreenTitle } from "@/features/AppStudent/components/ScreenTitle";
+import { InfoNotice } from "@/components/InfoNotice";
 import { EmptyState } from "@/components/EmptyState";
 import { useAppStudent } from "@/features/AppStudent/components/AppStudentProvider";
 import { shortDate } from "@/features/student/utils/studentInsights";
@@ -32,10 +34,7 @@ export function ProgressScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-3xl leading-tight font-extrabold tracking-tight">Sua evolução</h1>
-        <p className="text-muted-foreground">{encouragement(visits, streak)}</p>
-      </div>
+      <ScreenTitle icon={ChartNoAxesColumn} title="Sua evolução" subtitle={encouragement(visits, streak)} />
 
       <dl className="grid grid-cols-2 gap-3">
         <div className="col-span-2 flex items-center gap-4 rounded-xl bg-brand p-5 text-brand-foreground">
@@ -78,7 +77,7 @@ export function ProgressScreen() {
                 <MeasureTile key={index} measure={measure} change={measureChange(measure, previous)} />
               ))}
             </dl>
-            {!previous && <p className="text-sm text-muted-foreground">Na próxima avaliação, você vê aqui o que mudou.</p>}
+            {!previous && <InfoNotice message="Na próxima avaliação, você vê aqui o que mudou." />}
           </>
         ) : (
           <EmptyState icon={Activity} title="Nenhuma medida registrada" description="Peça uma avaliação ao professor." />

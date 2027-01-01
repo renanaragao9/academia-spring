@@ -78,14 +78,14 @@ export function PostComposer({ api, placeholder, onPublished }: PostComposerProp
       )}
       {error && <FormErrorAlert message={error} />}
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <input id={fileId} type="file" accept={MEDIA_TYPES.image.join(",")} className="peer sr-only" disabled={isPublishing} onChange={handleFile} />
         <Button asChild variant="outline" className="h-11 cursor-pointer peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50">
           <label htmlFor={fileId}>
             <ImagePlus /> {file ? "Trocar foto" : "Foto"}
           </label>
         </Button>
-        <Button type="submit" className="h-11 px-5 font-bold" disabled={!canPublish}>
+        <Button type="submit" className="h-11 grow px-5 font-bold sm:grow-0" disabled={!canPublish}>
           {isPublishing ? <Loader2 className="animate-spin" /> : <Send />} {isPublishing ? "Publicando..." : "Publicar"}
         </Button>
       </div>

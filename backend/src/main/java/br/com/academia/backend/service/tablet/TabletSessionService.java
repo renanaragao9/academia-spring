@@ -114,7 +114,7 @@ public class TabletSessionService {
 	public TabletStudentResponse checkIn(String token) {
 		Student student = student(token);
 		checkInService.store(student.getId());
-		studentEvents.checkIn(student);
+		studentEvents.checkIn(student, StudentEventService.TOTEM);
 
 		return assembler.assemble(student);
 	}

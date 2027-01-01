@@ -1,11 +1,10 @@
 "use client";
 
-import { MessageCircle, Package } from "lucide-react";
+import { Package } from "lucide-react";
 
+import { ScreenTitle } from "@/features/AppStudent/components/ScreenTitle";
 import { EmptyState } from "@/components/EmptyState";
-import { Button } from "@/components/ui/button";
 import { useAppStudent } from "@/features/AppStudent/components/AppStudentProvider";
-import { contactAction } from "@/features/landing/utils/landing";
 import { IconCircle } from "@/features/tablet/components/IconCircle";
 import { planGroups, planOffers, type PlanOffer } from "@/features/tablet/utils/planOffers";
 import { formatBrl } from "@/lib/numbers";
@@ -46,23 +45,11 @@ function PlanCard({ offer, isCurrent }: { offer: PlanOffer; isCurrent: boolean }
 
 export function PlansScreen() {
   const { company, student } = useAppStudent();
-  const contact = contactAction(company, `Olá! Sou ${student.profile.name}, código ${student.profile.code}, e quero saber sobre os planos.`);
   const groups = planGroups(planOffers(company.plans));
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-3xl leading-tight font-extrabold tracking-tight">Planos</h1>
-        <p className="text-muted-foreground">Para contratar ou trocar, fale com a recepção.</p>
-      </div>
-
-      {contact && (
-        <Button asChild className="h-12 rounded-xl text-base font-bold">
-          <a href={contact.href} target={contact.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-            <MessageCircle /> {contact.label}
-          </a>
-        </Button>
-      )}
+      <ScreenTitle icon={Package} title="Planos" subtitle="Para contratar ou trocar, fale com a recepção." />
 
       {groups.length === 0 && <EmptyState icon={Package} title="Nenhum plano disponível agora" />}
       {groups.map((group) => (

@@ -52,8 +52,8 @@ public class StudentEventService {
 	}
 
 	@Transactional
-	public void checkIn(Student student) {
-		jdbc.update(EVENT, companyId(student), student.getId(), TOTEM, "CHECKIN", "Início", "Check-in", 0, Timestamp.valueOf(LocalDateTime.now()));
+	public void checkIn(Student student, String source) {
+		jdbc.update(EVENT, companyId(student), student.getId(), source, "CHECKIN", "Início", "Check-in", 0, Timestamp.valueOf(LocalDateTime.now()));
 	}
 
 	private void log(Long studentId, Long companyId, String source, StudentEventRequest.Workout entry, Timestamp now) {

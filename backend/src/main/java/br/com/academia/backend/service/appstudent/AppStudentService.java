@@ -1,14 +1,19 @@
 package br.com.academia.backend.service.appstudent;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 import br.com.academia.backend.dto.resources.AppStudentResponse;
 import br.com.academia.backend.dto.resources.PublicCompanyResponse;
 import br.com.academia.backend.entity.Company;
 import br.com.academia.backend.entity.Configuration;
+import br.com.academia.backend.entity.MonthlyFee;
 import br.com.academia.backend.entity.PlanType;
 import br.com.academia.backend.entity.Student;
 import br.com.academia.backend.repository.ConfigurationRepository;
+import br.com.academia.backend.repository.MonthlyFeeRepository;
 import br.com.academia.backend.repository.PlanTypeRepository;
 import br.com.academia.backend.service.exercise.ExerciseMediaKind;
 import br.com.academia.backend.service.exercise.ExerciseMediaService;
@@ -40,6 +45,8 @@ public class AppStudentService {
 
 	private final LandingSettingsMapper landingSettings;
 
+	private final MonthlyFeeRepository monthlyFeeRepository;
+
 	public AppStudentService(
 			AppStudentAuthService auth,
 			TabletStudentAssembler assembler,
@@ -47,7 +54,8 @@ public class AppStudentService {
 			StudentPhotoService studentPhotoService,
 			ConfigurationRepository configurationRepository,
 			PlanTypeRepository planTypeRepository,
-			LandingSettingsMapper landingSettings
+			LandingSettingsMapper landingSettings,
+			MonthlyFeeRepository monthlyFeeRepository
 	) {
 		this.auth = auth;
 		this.assembler = assembler;
@@ -56,12 +64,13 @@ public class AppStudentService {
 		this.configurationRepository = configurationRepository;
 		this.planTypeRepository = planTypeRepository;
 		this.landingSettings = landingSettings;
+		this.monthlyFeeRepository = monthlyFeeRepository;
 	}
 
 	public AppStudentResponse show(String token) {
 		Student student = auth.require(token);
 
-		return new AppStudentResponse(student.getEmail(), student.getPhone(), company(student.getCompany()), assembler.assemble(student, MEDIA));
+		return new AppStudentResponse(student.getEmail(), student.getPhone(), company(student.getCompany()), assembler.assemble(student, MEDIA), payments(monthlyFeeRepository.findByStudentId(student.getId()), LocalDate.now()), assembler.pastSheets(student, MEDIA));
 	}
 
 	public PhotoStorage.Photo logo(String token) {
@@ -82,6 +91,32 @@ public class AppStudentService {
 
 	public ExerciseMediaService.Media exercise(String token, Long id, ExerciseMediaKind kind) {
 		return media.exercise(auth.require(token), id, kind);
+	}
+
+	static List<AppStudentResponse.Payment> payments(List<MonthlyFee> fees, LocalDate today) {
+		return fees.stream()
+				.filter(fee -> !"canceled".equals(fee.getStatus()))
+				.sorted(Comparator.comparing(MonthlyFee::getDueDate).reversed())
+				.map(fee -> new AppStudentResponse.Payment(
+						fee.getId(),
+						fee.getPlanType().getName(),
+						fee.getPaymentType().getName(),
+						fee.getStatus(),
+						"pending".equals(fee.getStatus()) && fee.getDueDate().isBefore(today),
+						fee.getStartDate(),
+						fee.getEndDate(),
+						fee.getDueDate(),
+						fee.getDatePayment(),
+						amount(fee)))
+				.toList();
+	}
+
+	private static BigDecimal amount(MonthlyFee fee) {
+		if ("paid".equals(fee.getStatus()) && fee.getAmountPaid() != null) {
+			return fee.getAmountPaid();
+		}
+
+		return fee.getDiscountPayment() == null ? fee.getFullPayment() : fee.getFullPayment().subtract(fee.getDiscountPayment());
 	}
 
 	private PublicCompanyResponse company(Company company) {

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
+import { ScreenTitle } from "@/features/AppStudent/components/ScreenTitle";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { useAppStudent } from "@/features/AppStudent/components/AppStudentProvider";
@@ -104,10 +105,7 @@ export function WorkoutScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-3xl leading-tight font-extrabold tracking-tight wrap-break-word">{sheet.name}</h1>
-        {(sheet.startDate || sheet.endDate) && <p className="text-muted-foreground">{formatPeriod(sheet.startDate, sheet.endDate)}</p>}
-      </div>
+      <ScreenTitle icon={Dumbbell} title={sheet.name} subtitle={(sheet.startDate || sheet.endDate) && formatPeriod(sheet.startDate, sheet.endDate)} />
 
       {student.sheets.length > 1 && (
         <div role="group" aria-label="Suas fichas" className="flex flex-wrap gap-2">

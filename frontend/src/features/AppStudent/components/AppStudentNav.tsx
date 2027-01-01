@@ -1,26 +1,18 @@
 "use client";
 
-import { ChartNoAxesColumn, Dumbbell, House, MessagesSquare, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { SHORTCUT_ITEMS } from "@/features/AppStudent/constants/navigation";
 import { cn } from "@/lib/utils";
-
-const ITEMS = [
-  { href: "/aluno", label: "Início", icon: House },
-  { href: "/aluno/treino", label: "Treino", icon: Dumbbell },
-  { href: "/aluno/evolucao", label: "Evolução", icon: ChartNoAxesColumn },
-  { href: "/aluno/comunidade", label: "Comunidade", icon: MessagesSquare },
-  { href: "/aluno/perfil", label: "Perfil", icon: UserRound },
-];
 
 export function AppStudentNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Área do aluno" className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <ul className="mx-auto grid h-16 max-w-2xl grid-cols-5">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
+    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <ul className="mx-auto grid h-16 max-w-2xl grid-cols-3">
+        {SHORTCUT_ITEMS.map(({ href, label, icon: Icon }) => {
           const isCurrent = pathname === href;
 
           return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Dumbbell, MessageSquareText, PartyPopper, Timer } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Dumbbell, MessageSquareText, PartyPopper, Repeat, Timer, Weight, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
@@ -24,11 +24,14 @@ interface ExerciseViewProps {
   onRestSkip: (seconds: number) => void;
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="flex flex-col-reverse rounded-xl border bg-card p-3 text-center">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-xl leading-tight font-extrabold wrap-anywhere">{value}</dd>
+    <div className="flex flex-col items-center gap-2 rounded-xl border bg-card p-3 text-center">
+      <IconCircle icon={icon} />
+      <div className="flex flex-col-reverse">
+        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dd className="text-xl leading-tight font-extrabold wrap-anywhere">{value}</dd>
+      </div>
     </div>
   );
 }
@@ -67,9 +70,9 @@ export function ExerciseView({ exercise, position, doneCount, onDoneChange, next
       </div>
 
       <dl className="grid grid-cols-3 gap-2">
-        <Fact label="Repetições" value={exercise.repetitions} />
-        <Fact label="Carga" value={exercise.load === null ? "Livre" : `${formatDecimal(exercise.load)} kg`} />
-        <Fact label="Descanso" value={exercise.restSeconds ? formatRest(exercise.restSeconds) : "Livre"} />
+        <Fact icon={Repeat} label="Repetições" value={exercise.repetitions} />
+        <Fact icon={Weight} label="Carga" value={exercise.load === null ? "Livre" : `${formatDecimal(exercise.load)} kg`} />
+        <Fact icon={Timer} label="Descanso" value={exercise.restSeconds ? formatRest(exercise.restSeconds) : "Livre"} />
       </dl>
 
       <div className="flex flex-wrap items-center gap-2">

@@ -3,6 +3,7 @@
 import { KeyRound, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { InfoNotice } from "@/components/InfoNotice";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { TextField } from "@/components/FormFields";
 import { FormBox } from "@/components/RecordFormPage";
@@ -56,9 +57,10 @@ export function ChangePasswordForm({ email, onChangePassword = profileService.ch
       <FormBox title="Trocar senha" icon={KeyRound} tour="profile-password">
         {formError && <FormErrorAlert message={formError} />}
         <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
-        <TextField id="password-current" label="Senha atual" type="password" required autoComplete="current-password" value={values.currentPassword} onChange={(value) => set("currentPassword", value)} error={errors.currentPassword} disabled={isSaving} />
+        <TextField id="password-current" label="Senha atual" type="password" required autoComplete="current-password" placeholder="Digite sua senha atual" value={values.currentPassword} onChange={(value) => set("currentPassword", value)} error={errors.currentPassword} disabled={isSaving} />
         <TextField id="password-new" label="Nova senha" type="password" required autoComplete="new-password" placeholder="8 caracteres ou mais" value={values.newPassword} onChange={(value) => set("newPassword", value)} error={errors.newPassword} disabled={isSaving} />
-        <TextField id="password-confirmation" label="Repita a nova senha" type="password" required autoComplete="new-password" value={values.confirmation} onChange={(value) => set("confirmation", value)} error={errors.confirmation} disabled={isSaving} hint="Ao trocar, você continua conectado só neste aparelho." />
+        <TextField id="password-confirmation" label="Repita a nova senha" type="password" required autoComplete="new-password" placeholder="Digite a nova senha novamente" value={values.confirmation} onChange={(value) => set("confirmation", value)} error={errors.confirmation} disabled={isSaving} />
+        <InfoNotice message="Ao trocar, você continua conectado só neste aparelho." />
         <Button type="submit" disabled={isSaving} className="self-end">
           {isSaving ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />} Trocar senha
         </Button>

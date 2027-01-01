@@ -35,6 +35,8 @@ public class TabletStudentAssembler {
 
 	private static final int ASSESSMENTS = 2;
 
+	private static final int PAST_SHEETS = 10;
+
 	private final CheckInRepository checkInRepository;
 
 	private final MonthlyFeeRepository monthlyFeeRepository;
@@ -89,6 +91,21 @@ public class TabletStudentAssembler {
 						.limit(ASSESSMENTS)
 						.map(this::assessment)
 						.toList());
+	}
+
+	public List<TabletStudentResponse.Sheet> pastSheets(Student student, String media) {
+		LocalDate today = LocalDate.now();
+
+		return trainingSheetRepository.findByStudentId(student.getId()).stream()
+				.filter(sheet -> isPast(sheet, today))
+				.sorted(Comparator.comparing(TrainingSheet::getId).reversed())
+				.limit(PAST_SHEETS)
+				.map(sheet -> sheet(sheet, media))
+				.toList();
+	}
+
+	static boolean isPast(TrainingSheet sheet, LocalDate today) {
+		return !isCurrent(sheet, today) && (sheet.getStartDate() == null || !sheet.getStartDate().isAfter(today));
 	}
 
 	static boolean isCurrent(TrainingSheet sheet, LocalDate today) {

@@ -58,6 +58,8 @@ const STUDENT_SCREENS: Record<string, string> = {
   "/aluno": "Início",
   "/aluno/treino": "Treino",
   "/aluno/evolucao": "Evolução",
+  "/aluno/historico": "Fichas anteriores",
+  "/aluno/pagamentos": "Pagamentos",
   "/aluno/planos": "Planos",
   "/aluno/perfil": "Perfil",
   "/aluno/chat": "Chat",

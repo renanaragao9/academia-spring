@@ -63,6 +63,22 @@ class TabletStudentAssemblerTest {
 	}
 
 	@Test
+	void keepsEndedAndInactiveSheetsAsHistory() {
+		TrainingSheet sheet = new TrainingSheet();
+		assertFalse(TabletStudentAssembler.isPast(sheet, TODAY));
+
+		sheet.setEndDate(TODAY.minusDays(1));
+		assertTrue(TabletStudentAssembler.isPast(sheet, TODAY));
+
+		sheet.setEndDate(null);
+		sheet.setActive(false);
+		assertTrue(TabletStudentAssembler.isPast(sheet, TODAY));
+
+		sheet.setStartDate(TODAY.plusDays(1));
+		assertFalse(TabletStudentAssembler.isPast(sheet, TODAY));
+	}
+
+	@Test
 	void acceptsOnlyTheNumberOfTheCode() {
 		assertEquals("AL007", TabletSessionService.studentCode("7"));
 		assertEquals("AL1234", TabletSessionService.studentCode("1234"));

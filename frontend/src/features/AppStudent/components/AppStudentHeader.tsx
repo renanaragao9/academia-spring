@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Hint } from "@/components/ui/tooltip";
+import { AppStudentMenu } from "@/features/AppStudent/components/AppStudentMenu";
 import { useAppStudent } from "@/features/AppStudent/components/AppStudentProvider";
 import { APP_STUDENT_HOME, companyLogoPath } from "@/features/AppStudent/utils/appStudentPaths";
 import { useContentWidth } from "@/features/AppStudent/utils/useContentWidth";
@@ -21,6 +22,7 @@ export function AppStudentHeader() {
   return (
     <header className="sticky top-0 z-20 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className={cn("mx-auto flex h-16 w-full items-center gap-3 px-4", width)}>
+        <AppStudentMenu />
         <Link href={APP_STUDENT_HOME} className="flex min-w-0 flex-1 items-center gap-3">
           <UserAvatar name={company.name} imagePath={companyLogoPath(company.photoVersion)} className="size-10" />
           <span className="truncate font-bold">{company.name}</span>

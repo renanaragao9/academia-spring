@@ -4,11 +4,13 @@ import br.com.academia.backend.dto.requests.AppStudentLoginRequest;
 import br.com.academia.backend.dto.requests.PasswordRequest;
 import br.com.academia.backend.dto.resources.AppStudentLoginResponse;
 import br.com.academia.backend.dto.resources.AppStudentResponse;
+import br.com.academia.backend.entity.Student;
 import br.com.academia.backend.security.AuthThrottle;
 import br.com.academia.backend.dto.requests.StudentEventRequest;
 import br.com.academia.backend.service.studentevent.StudentEventService;
 import br.com.academia.backend.service.appstudent.AppStudentAuthService;
 import br.com.academia.backend.service.appstudent.AppStudentService;
+import br.com.academia.backend.service.checkin.CheckInService;
 import br.com.academia.backend.service.exercise.ExerciseMediaKind;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -43,11 +45,14 @@ public class AppStudentController {
 
 	private final StudentEventService events;
 
-	public AppStudentController(AppStudentAuthService auth, AppStudentService app, AuthThrottle authThrottle, StudentEventService events) {
+	private final CheckInService checkInService;
+
+	public AppStudentController(AppStudentAuthService auth, AppStudentService app, AuthThrottle authThrottle, StudentEventService events, CheckInService checkInService) {
 		this.auth = auth;
 		this.app = app;
 		this.authThrottle = authThrottle;
 		this.events = events;
+		this.checkInService = checkInService;
 	}
 
 	@GetMapping("/exercises/{id}/gif")
@@ -58,6 +63,14 @@ public class AppStudentController {
 	@GetMapping("/exercises/{id}/image")
 	public ResponseEntity<byte[]> exerciseImage(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
 		return ImageDownload.response(app.exercise(token, id, ExerciseMediaKind.IMAGE));
+	}
+
+	@PostMapping("/check-in")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void checkIn(@RequestHeader(value = TOKEN, required = false) String token) {
+		Student student = auth.require(token);
+		checkInService.store(student.getId());
+		events.checkIn(student, StudentEventService.APP);
 	}
 
 	@PostMapping("/events")

@@ -22,5 +22,6 @@ export const appStudentService = {
 
     return appStudentApi<null>("photo", { method: "PUT", body });
   },
+  checkIn: () => appStudentApi<null>("check-in", { method: "POST" }),
   removePhoto: () => appStudentApi<null>("photo", { method: "DELETE" }),
 };
