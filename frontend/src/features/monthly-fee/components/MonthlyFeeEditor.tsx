@@ -13,6 +13,7 @@ import { monthlyFeeService } from "@/features/monthly-fee/services/monthlyFeeSer
 import { EMPTY_MONTHLY_FEE_FORM, MONTHLY_FEE_STATUSES, type MonthlyFee, type MonthlyFeeFormValues, type MonthlyFeeOptions, type Option } from "@/features/monthly-fee/types/monthlyFeeTypes";
 import { monthlyFeeToForm, withNetPaid, withPlanAmount, withPlanDates } from "@/features/monthly-fee/utils/monthlyFeeDisplay";
 import { toMonthlyFeePayload, validateMonthlyFee, type MonthlyFeeFormErrors } from "@/features/monthly-fee/validators/monthlyFeeValidators";
+import { activeOptions } from "@/lib/activeOptions";
 import { ApiError } from "@/lib/api/errors";
 import { todayIso } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -87,8 +88,8 @@ export function MonthlyFeeEditor({ fee, options, defaultStudentId, backHref }: M
       <FormBox title="Aluno e plano" icon={UserRound}>
         <StudentSelect id="fee-student" students={options.students} value={values.studentId} onChange={(value) => set("studentId", value)} error={errors.studentId} disabled={isSaving} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <ChoiceSelect id="fee-plan" label="Plano" choices={toChoices(options.planTypes)} value={values.planTypeId} onChange={(value) => set("planTypeId", value)} error={errors.planTypeId} disabled={isSaving} />
-          <ChoiceSelect id="fee-payment-type" label="Forma de pagamento" choices={toChoices(options.paymentTypes)} value={values.paymentTypeId} onChange={(value) => set("paymentTypeId", value)} error={errors.paymentTypeId} disabled={isSaving} />
+          <ChoiceSelect id="fee-plan" label="Plano" choices={toChoices(activeOptions(options.planTypes, values.planTypeId, String(fee?.planTypeId)))} value={values.planTypeId} onChange={(value) => set("planTypeId", value)} error={errors.planTypeId} disabled={isSaving} />
+          <ChoiceSelect id="fee-payment-type" label="Forma de pagamento" choices={toChoices(activeOptions(options.paymentTypes, values.paymentTypeId, String(fee?.paymentTypeId)))} value={values.paymentTypeId} onChange={(value) => set("paymentTypeId", value)} error={errors.paymentTypeId} disabled={isSaving} />
         </div>
       </FormBox>
 

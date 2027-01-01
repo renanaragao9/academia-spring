@@ -11,9 +11,7 @@ const panelPaths = globSync("src/app/app/**/page.tsx").map((file) =>
     .replace("[id]", "1"),
 );
 
-const markedTargets = new Set(
-  globSync("src/**/*.tsx").flatMap((file) => Array.from(readFileSync(file, "utf8").matchAll(/\s(?:data-)?tour="([a-z-]+)"/g), ([, target]) => target)),
-);
+const markedTargets = new Set(globSync("src/**/*.tsx").flatMap((file) => Array.from(readFileSync(file, "utf8").matchAll(/\s(?:data-)?tour="([a-z-]+)"/g), ([, target]) => target)));
 
 describe("stepsFor", () => {
   it("tem passos próprios em todas as telas do painel", () => {

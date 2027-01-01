@@ -28,7 +28,7 @@ export function StatLinkCard({
   hint: string;
   tone?: "danger" | "warning";
   href: string;
-  active: boolean;
+  active?: boolean;
 }) {
   return (
     <Link href={href} aria-pressed={active} className="rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">

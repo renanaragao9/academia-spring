@@ -51,5 +51,5 @@ Mudanças em uma ficha publicada valem para o aluno assim que você salva. Apaga
 
 ## Se algo não aparecer para você
 
-Incluir, editar e apagar fichas e modelos depende das permissões do seu perfil. Se um exercício não estiver na lista, cadastre em **Exercícios**.
+Incluir, editar e apagar fichas e modelos depende das permissões do seu perfil. Se um exercício não estiver na lista, cadastre em **Exercícios** ou veja se ele está **Ativo**.
 `;

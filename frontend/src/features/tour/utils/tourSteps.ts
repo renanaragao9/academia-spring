@@ -10,9 +10,16 @@ const SHELL_STEPS: TourStep[] = [
   { target: "app-help", title: "Ajuda e tour", text: "Ajuda abre o guia completo desta tela. Tour mostra de novo este passo a passo." },
 ];
 
-const FORM_SAVE: TourStep = { target: "form-save", title: "Salvar", text: "Salvar grava e volta para a lista. Cancelar sai sem gravar. Se faltar algo, a tela mostra o campo que precisa de correção." };
+const FORM_SAVE: TourStep = {
+  target: "form-save",
+  title: "Salvar",
+  text: "Salvar grava e volta para a lista. Cancelar sai sem gravar. Se faltar algo, a tela mostra o campo que precisa de correção.",
+};
 
-const FORM_STEPS: TourStep[] = [{ target: "form-fields", title: "Campos do cadastro", text: "Os campos com asterisco são obrigatórios. Os outros você pode deixar em branco e preencher depois." }, FORM_SAVE];
+const FORM_STEPS: TourStep[] = [
+  { target: "form-fields", title: "Campos do cadastro", text: "Os campos com asterisco são obrigatórios. Os outros você pode deixar em branco e preencher depois." },
+  FORM_SAVE,
+];
 
 const SHEET_WORKOUTS: TourStep = {
   target: "sheet-workouts",
@@ -29,7 +36,9 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
   {
     route: "/app",
     steps: [
-      { target: "overview-cards", title: "Resumo da academia", text: "Quantos alunos, fichas, mensalidades e usuários estão cadastrados. O link de cada cartão abre a lista completa." },
+      { target: "overview-shortcuts", title: "Atalhos", text: "Abrem direto os cadastros mais usados e o chat, com o total de mensagens que faltam ler." },
+      { target: "overview-attention", title: "Precisa de atenção", text: "O que atrasou vem primeiro, depois o que vence em até 7 dias. Toque em um item para abrir a lista já filtrada." },
+      { target: "overview-cards", title: "Números da academia", text: "O dinheiro do mês e o movimento dos alunos. Toque em um cartão para abrir a lista já filtrada." },
       { target: "overview-catalog", title: "Catálogo de exercícios", text: "Importe exercícios prontos, com grupo muscular, equipamento e demonstração, em vez de cadastrar um por um." },
     ],
   },
@@ -128,7 +137,11 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
     steps: [
       { target: "assessment-data", title: "Dados da avaliação", text: "Aluno, nome e datas. A data de início entra no gráfico de evolução e a de fim serve como prazo para reavaliar." },
       { target: "assessment-measures", title: "Medidas", text: "Escolha a medida, o valor e a unidade. Use sempre a mesma unidade para o gráfico ficar contínuo." },
-      { target: "form-save", title: "Concluir ou guardar", text: "Ao concluir ou salvar, as medidas vão para o perfil do aluno. Em uma avaliação nova, o rascunho é guardado sozinho enquanto você mede." },
+      {
+        target: "form-save",
+        title: "Concluir ou guardar",
+        text: "Ao concluir ou salvar, as medidas vão para o perfil do aluno. Em uma avaliação nova, o rascunho é guardado sozinho enquanto você mede.",
+      },
     ],
   },
   { route: "/app/tipos-medida", steps: catalogSteps("São as opções de medida das avaliações, como Peso ou Cintura. Tipo usado em avaliações não pode ser apagado.") },
@@ -222,11 +235,7 @@ export const CARD_HEIGHT = 220;
 const GAP = 12;
 const MARGIN = 16;
 
-export function cardPosition(
-  box: { top: number; bottom: number; left: number } | null,
-  viewport: { width: number; height: number },
-  cardHeight = CARD_HEIGHT,
-): { top: number; left: number } {
+export function cardPosition(box: { top: number; bottom: number; left: number } | null, viewport: { width: number; height: number }, cardHeight = CARD_HEIGHT): { top: number; left: number } {
   const width = Math.min(CARD_WIDTH, viewport.width - MARGIN * 2);
 
   if (!box) return { top: Math.max(MARGIN, (viewport.height - cardHeight) / 2), left: (viewport.width - width) / 2 };

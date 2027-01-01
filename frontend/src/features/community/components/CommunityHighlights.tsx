@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { IconCircle } from "@/components/IconCircle";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CommunityApi } from "@/features/community/services/communityApi";
@@ -15,11 +16,11 @@ import { cn } from "@/lib/utils";
 
 const VISIBLE = 4;
 
-function SideCard({ icon: Icon, title, count, children }: { icon: LucideIcon; title: string; count?: number; children: ReactNode }) {
+function SideCard({ icon, title, count, children }: { icon: LucideIcon; title: string; count?: number; children: ReactNode }) {
   return (
     <section className="rounded-xl border bg-card p-4">
       <h3 className="mb-3 flex items-center gap-2 font-bold">
-        <Icon className="size-5 shrink-0 text-brand" aria-hidden="true" />
+        <IconCircle icon={icon} className="size-9 [&_svg]:size-5" />
         {title}
         {count !== undefined && count > 0 && <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-xs text-brand-foreground tabular-nums">{count}</span>}
       </h3>

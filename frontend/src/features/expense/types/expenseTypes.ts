@@ -13,6 +13,7 @@ export interface Expense {
 export interface Option {
   id: number;
   name: string;
+  isActive?: boolean;
 }
 
 export interface ExpenseFormValues {

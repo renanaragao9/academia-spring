@@ -45,7 +45,7 @@ Incluir, editar e apagar dependem das permissões desta área no seu **perfil**.
 
 const NAME = "**Nome:** como o item aparece nas listas e nos formulários.";
 const DESCRIPTION = "**Descrição:** explicação opcional para a equipe.";
-const ACTIVE = "**Ativo:** mostra na lista se o item está em uso.";
+const ACTIVE = "**Ativo:** desligado, o item some das opções dos cadastros novos. Os registros que já o usam continuam como estão.";
 
 export const muscleGroupsDoc = registryDoc({
   title: "Grupos musculares",
@@ -109,10 +109,11 @@ export const planTypesDoc = registryDoc({
     DESCRIPTION,
     "**Valor:** preenche o valor da mensalidade.",
     "**Duração em dias:** calcula a data de fim da mensalidade. Um plano mensal costuma ter 30 dias.",
-    "**Ativo:** ligado, o plano aparece para os alunos e visitantes.",
+    "**Ativo:** desligado, o plano some das mensalidades novas e deixa de aparecer para os alunos e visitantes. As mensalidades que já o usam continuam como estão.",
   ],
   examples: "Escreva na descrição o que o plano inclui. Os alunos e visitantes leem esse texto.",
   usage: "No lançamento de **Mensalidades**. Os planos **ativos** também aparecem no totem, no app do aluno e na página institucional, onde você decide se mostra os valores.",
-  extra: "Mudar o valor de um plano **não altera as mensalidades já lançadas**. O valor novo vale para as próximas que você incluir. Ao usar **Gerar próxima mensalidade**, o valor da anterior é mantido.",
+  extra:
+    "Mudar o valor de um plano **não altera as mensalidades já lançadas**. O valor novo vale para as próximas que você incluir. Ao usar **Gerar próxima mensalidade**, o valor da anterior é mantido.",
   deletion: "Plano usado em mensalidades não pode ser apagado. Para parar de oferecer, desligue **Ativo**.",
 });

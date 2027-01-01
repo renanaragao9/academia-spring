@@ -2,7 +2,7 @@
 
 import { Dumbbell, ImagePlay } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { RequiredMark } from "@/components/RequiredMark";
@@ -16,6 +16,7 @@ import { exerciseService } from "@/features/exercise/services/exerciseService";
 import { EMPTY_EXERCISE_FORM, type Exercise, type ExerciseFormValues, type ExerciseMediaKind, type Option } from "@/features/exercise/types/exerciseTypes";
 import { exerciseToForm } from "@/features/exercise/utils/exerciseDisplay";
 import { toExercisePayload, validateExercise, type ExerciseFormErrors } from "@/features/exercise/validators/exerciseValidators";
+import { activeOptions } from "@/lib/activeOptions";
 import { ApiError } from "@/lib/api/errors";
 import { MEDIA_TYPES, validateMedia } from "@/lib/media";
 import { useSavingState } from "@/lib/useSavingState";
@@ -39,10 +40,12 @@ interface OptionSelectProps {
 const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 function OptionSelect({ id, label, options, value, onChange, error, disabled }: OptionSelectProps) {
+  const [initialValue] = useState(value);
+  const available = useMemo(() => activeOptions(options, value, initialValue), [options, value, initialValue]);
   const search = useCallback(
     async (query: string) =>
-      options.filter((option) => normalize(option.name).includes(normalize(query))).map((option) => ({ value: String(option.id), label: option.name })),
-    [options],
+      available.filter((option) => normalize(option.name).includes(normalize(query))).map((option) => ({ value: String(option.id), label: option.name })),
+    [available],
   );
 
   return (
@@ -51,9 +54,9 @@ function OptionSelect({ id, label, options, value, onChange, error, disabled }: 
       <SearchSelect
         id={id}
         value={value}
-        selectedLabel={options.find((option) => String(option.id) === value)?.name ?? ""}
-        placeholder={options.length === 0 ? "Nenhum cadastrado" : "Selecione"}
-        disabled={disabled || options.length === 0}
+        selectedLabel={available.find((option) => String(option.id) === value)?.name ?? ""}
+        placeholder={available.length === 0 ? "Nenhum cadastrado" : "Selecione"}
+        disabled={disabled || available.length === 0}
         invalid={Boolean(error)}
         search={search}
         onChange={(option) => onChange(option?.value ?? "")}

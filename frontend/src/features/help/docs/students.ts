@@ -9,6 +9,7 @@ No topo ficam os cartões de resumo. **Cada cartão também é um filtro**: toqu
 | Cartão | Quem aparece |
 | --- | --- |
 | **Ativos** | Alunos com acesso liberado. |
+| **Presentes hoje** | Quem fez check-in hoje. |
 | **Inativos** | Alunos com o acesso suspenso. |
 | **Novos no mês** | Quem tem data de entrada neste mês. |
 | **Aniversariantes** | Quem faz aniversário neste mês. |

@@ -1,10 +1,13 @@
 export const overviewDoc = `# Visão geral
 
-É a primeira tela do painel. Ela resume os números da academia e dá atalhos para as listas principais.
+É a primeira tela do painel. Ela mostra o que precisa de você hoje, resume os números da academia e dá atalhos para as tarefas mais comuns.
 
 ## O que aparece na tela
 
-- **Alunos**, **Fichas de treino**, **Mensalidades** e **Equipe**: quantos registros existem em cada área. O link do cartão abre a lista completa.
+- **Atalhos**: abrem direto os cadastros mais usados e o chat. O número no chat são as mensagens que faltam ler.
+- **Precisa de atenção**: mensalidades, despesas, fichas e reavaliações atrasadas ou que vencem em até 7 dias, e alunos há 14 dias ou mais sem vir. Toque em um item para abrir a lista já filtrada.
+- **Financeiro**: o que entrou e o que foi pago no mês, e o que falta receber e pagar.
+- **Alunos**: quem fez check-in hoje, quantos estão ativos, quem entrou e quem faz aniversário neste mês.
 - **Catálogo de exercícios**: importa exercícios prontos para a academia começar a montar fichas.
 
 ## O topo do painel
@@ -40,5 +43,5 @@ O catálogo traz 99 exercícios, 14 grupos musculares e 13 tipos de equipamento,
 
 ## Se algo não aparecer para você
 
-Cada cartão depende da permissão de ver aquela área, e o catálogo depende da permissão de criar e editar exercícios, grupos musculares e tipos de equipamento. Se faltar algo, peça para quem administra o sistema revisar o seu **perfil**.
+Cada número depende da permissão de ver aquela área, e cada atalho, da permissão de incluir. **Presentes hoje** e **Alunos sumidos** também dependem de ver check-ins. O catálogo depende da permissão de criar e editar exercícios, grupos musculares e tipos de equipamento. Se faltar algo, peça para quem administra o sistema revisar o seu **perfil**.
 `;

@@ -62,6 +62,13 @@ describe("studentStats", () => {
       { ...base, id: 3, weight: null, birthDate: null, entryDate: null },
     ];
 
-    expect(studentStats(students, "2026-12-10")).toEqual({ total: 3, active: 2, inactive: 1, newThisMonth: 1, birthdays: 1, noContact: 1, noMeasures: 1, absent: 0 });
+    expect(studentStats(students, "2026-12-10")).toEqual({ total: 3, active: 2, inactive: 1, newThisMonth: 1, birthdays: 1, noContact: 1, noMeasures: 1, absent: 0, presentToday: 0 });
+  });
+
+  it("conta como presente só quem fez check-in hoje", () => {
+    const visited = (id: number, lastCheckInAt: string | null): Student => ({ ...student("A", String(id)), id, lastCheckInAt });
+    const students = [visited(1, "2026-12-10T06:00:00"), visited(2, "2026-12-09T22:00:00"), visited(3, null)];
+
+    expect(studentStats(students, "2026-12-10").presentToday).toBe(1);
   });
 });

@@ -15,6 +15,7 @@ export type ExerciseMediaKind = "image" | "gif";
 export interface Option {
   id: number;
   name: string;
+  isActive?: boolean;
 }
 
 export interface ExerciseFormValues {

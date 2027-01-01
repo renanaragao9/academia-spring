@@ -17,8 +17,8 @@ async function options<T extends Option>(path: string, pick: (option: T) => T): 
 export async function getMonthlyFeeOptions(): Promise<MonthlyFeeOptions> {
   const [students, planTypes, paymentTypes] = await Promise.all([
     options<Option>("students", ({ id, name, imagePath }) => ({ id, name, imagePath })),
-    options<PlanOption>("plan-types", ({ id, name, periodDays, amountBase }) => ({ id, name, periodDays, amountBase })),
-    options<Option>("payment-types", ({ id, name }) => ({ id, name })),
+    options<PlanOption>("plan-types", ({ id, name, periodDays, amountBase, isActive }) => ({ id, name, periodDays, amountBase, isActive })),
+    options<Option>("payment-types", ({ id, name, isActive }) => ({ id, name, isActive })),
   ]);
 
   return { students, planTypes, paymentTypes };

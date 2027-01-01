@@ -7,7 +7,7 @@ import { apiServer } from "@/lib/api/server";
 
 async function options(path: string): Promise<Option[]> {
   try {
-    return (await apiServer<Option[]>(path)).map(({ id, name, imagePath }) => (path === "students" ? { id, name, imagePath } : { id, name }));
+    return (await apiServer<Option[]>(path)).map(({ id, name, imagePath, isActive }) => (path === "students" ? { id, name, imagePath } : { id, name, isActive }));
   } catch (error) {
     if (error instanceof ApiError && error.status === 403) return [];
     throw error;

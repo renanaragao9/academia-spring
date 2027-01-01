@@ -12,6 +12,7 @@ import { expenseService } from "@/features/expense/services/expenseService";
 import { EMPTY_EXPENSE_FORM, EXPENSE_KINDS, EXPENSE_STATUSES, type Expense, type ExpenseFormValues, type Option } from "@/features/expense/types/expenseTypes";
 import { expenseToForm, withPaidAmount } from "@/features/expense/utils/expenseDisplay";
 import { toExpensePayload, validateExpense, type ExpenseFormErrors } from "@/features/expense/validators/expenseValidators";
+import { activeOptions } from "@/lib/activeOptions";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import { useSavingState } from "@/lib/useSavingState";
@@ -64,7 +65,7 @@ export function ExpenseEditor({ expense, expenseTypes }: ExpenseEditorProps) {
     }
   }
 
-  const typeChoices = expenseTypes.map((option) => ({ value: String(option.id), label: option.name }));
+  const typeChoices = activeOptions(expenseTypes, values.expenseTypeId, String(expense?.expenseTypeId)).map((option) => ({ value: String(option.id), label: option.name }));
 
   return (
     <RecordFormPage

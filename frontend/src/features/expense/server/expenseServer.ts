@@ -7,7 +7,7 @@ import { apiServer } from "@/lib/api/server";
 
 export async function getExpenseTypeOptions(): Promise<Option[]> {
   try {
-    return (await apiServer<Option[]>("expense-types")).map(({ id, name }) => ({ id, name }));
+    return (await apiServer<Option[]>("expense-types")).map(({ id, name, isActive }) => ({ id, name, isActive }));
   } catch (error) {
     if (error instanceof ApiError && error.status === 403) return [];
     throw error;

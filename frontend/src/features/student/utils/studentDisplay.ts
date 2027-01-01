@@ -50,9 +50,9 @@ export function bodyMassIndex(weight: number | null, height: number | null): str
   return (weight / (meters * meters)).toFixed(1).replace(".", ",");
 }
 
-export type StudentStatFilter = "ativos" | "inativos" | "novos-mes" | "aniversariantes" | "sem-contato" | "sem-medidas" | "sumidos";
+export type StudentStatFilter = "ativos" | "inativos" | "novos-mes" | "aniversariantes" | "sem-contato" | "sem-medidas" | "sumidos" | "presentes-hoje";
 
-export const isStudentStatFilter = (value: string): value is StudentStatFilter => ["ativos", "inativos", "novos-mes", "aniversariantes", "sem-contato", "sem-medidas", "sumidos"].includes(value);
+export const isStudentStatFilter = (value: string): value is StudentStatFilter => ["ativos", "inativos", "novos-mes", "aniversariantes", "sem-contato", "sem-medidas", "sumidos", "presentes-hoje"].includes(value);
 
 export function matchesStudentStat(student: Student, filter: StudentStatFilter, today: string): boolean {
   switch (filter) {
@@ -70,6 +70,8 @@ export function matchesStudentStat(student: Student, filter: StudentStatFilter, 
       return student.weight === null || student.height === null;
     case "sumidos":
       return student.isActive && (daysAway(student.lastCheckInAt, today) ?? 0) >= ABSENT_DAYS;
+    case "presentes-hoje":
+      return daysAway(student.lastCheckInAt, today) === 0;
   }
 }
 
@@ -82,10 +84,11 @@ export interface StudentStats {
   noContact: number;
   noMeasures: number;
   absent: number;
+  presentToday: number;
 }
 
 export function studentStats(students: readonly Student[], today: string): StudentStats {
   const count = (filter: StudentStatFilter) => students.filter((student) => matchesStudentStat(student, filter, today)).length;
 
-  return { total: students.length, active: count("ativos"), inactive: count("inativos"), newThisMonth: count("novos-mes"), birthdays: count("aniversariantes"), noContact: count("sem-contato"), noMeasures: count("sem-medidas"), absent: count("sumidos") };
+  return { total: students.length, active: count("ativos"), inactive: count("inativos"), newThisMonth: count("novos-mes"), birthdays: count("aniversariantes"), noContact: count("sem-contato"), noMeasures: count("sem-medidas"), absent: count("sumidos"), presentToday: count("presentes-hoje") };
 }

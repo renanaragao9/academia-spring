@@ -6,6 +6,8 @@ Reúne tudo sobre um aluno: contato, presença, situação financeira, treino e 
 
 No topo ficam a foto, a situação, o código, o objetivo, o contato, a idade, a data de entrada, o peso, a altura e o IMC. Toque no telefone para ligar e no e-mail para escrever.
 
+**Editar**, no alto da tela, abre o cadastro do aluno. Ao salvar ou cancelar, você volta para este perfil.
+
 Os botões do **WhatsApp** abrem a conversa com a mensagem pronta:
 
 - **Cobrar:** aparece quando há mensalidade atrasada.
@@ -45,5 +47,5 @@ Na aba **Avaliações** fica a **Evolução física**: um gráfico para cada med
 
 ## Se algo não aparecer para você
 
-Cada parte do perfil depende de uma permissão: fichas, mensalidades, avaliações e restrições de saúde são liberadas separadamente. Fale com quem administra o sistema se faltar alguma.
+Cada parte do perfil depende de uma permissão: editar o aluno, fichas, mensalidades, avaliações e restrições de saúde são liberados separadamente. Fale com quem administra o sistema se faltar alguma.
 `;

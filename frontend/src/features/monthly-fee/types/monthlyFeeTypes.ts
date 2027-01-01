@@ -18,6 +18,7 @@ export interface Option {
   id: number;
   name: string;
   imagePath?: string | null;
+  isActive?: boolean;
 }
 
 export interface PlanOption extends Option {

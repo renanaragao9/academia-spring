@@ -30,7 +30,15 @@ function ScreenHelp({ pathname }: { pathname: string }) {
   return (
     <div className="flex items-center gap-1" data-tour="app-help">
       {actions.map(({ label, description, icon: Icon, run }) => (
-        <Button key={label} type="button" variant="ghost" className="hidden h-10 gap-2 rounded-full px-3 text-sm text-muted-foreground lg:inline-flex" title={description} aria-label={description} onClick={run}>
+        <Button
+          key={label}
+          type="button"
+          variant="ghost"
+          className="hidden h-10 gap-2 rounded-full px-3 text-sm text-muted-foreground lg:inline-flex"
+          title={description}
+          aria-label={description}
+          onClick={run}
+        >
           <Icon className="size-5" aria-hidden="true" />
           <span className="hidden xl:inline">{label}</span>
         </Button>

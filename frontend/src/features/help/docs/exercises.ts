@@ -33,7 +33,7 @@ O que já existe com o mesmo nome é atualizado, sem duplicar. As imagens que vo
 
 ## Apagar
 
-Exercício usado em alguma ficha não pode ser apagado, para não deixar buracos no treino de ninguém. Apagar não pode ser desfeito.
+Exercício usado em alguma ficha não pode ser apagado, para não deixar buracos no treino de ninguém. Para parar de usar, edite e desligue **Ativo**: ele some das opções ao montar fichas e modelos, e continua nas que já o usam. Apagar não pode ser desfeito.
 
 ## Se algo não aparecer para você
 
