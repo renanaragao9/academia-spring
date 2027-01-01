@@ -4,6 +4,7 @@ import { Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { APP_NAME } from "@/lib/appName";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar";
 import { useChat } from "@/features/chat/components/ChatProvider";
 import { badgeLabel } from "@/features/chat/utils/chat";
@@ -24,7 +25,7 @@ export function AppSidebar({ permissions }: { permissions: string[] }) {
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
             <Dumbbell className="size-5" aria-hidden="true" />
           </span>
-          <span className="truncate text-lg font-extrabold tracking-tight group-data-[collapsible=icon]:hidden">Academia</span>
+          <span className="truncate text-lg font-extrabold tracking-tight group-data-[collapsible=icon]:hidden">{APP_NAME}</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>

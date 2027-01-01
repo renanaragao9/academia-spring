@@ -4,6 +4,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { HelpMenu } from "@/features/help/components/HelpMenu";
+import { PanelBell } from "@/features/notifications/components/PanelBell";
 import { UserMenu } from "@/features/panel/components/UserMenu";
 import { UserAvatar } from "@/features/user/components/UserAvatar";
 import type { AuthUser, Company } from "@/lib/auth/authTypes";
@@ -27,6 +28,7 @@ export function PanelHeader({ user, company, weather }: PanelHeaderProps) {
       )}
       {weather && <div className="shrink-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2">{weather}</div>}
       <div className="ml-auto flex shrink-0 items-center gap-1">
+        {company && <PanelBell />}
         <HelpMenu />
         <ThemeToggle />
         <UserMenu user={user} />

@@ -5,9 +5,9 @@ import { appStudentFetch } from "@/features/AppStudent/server/appStudentServer";
 const SHARED_IMAGE = /^(logo|exercises\/\d+\/(image|gif)|community\/posts\/\d+\/image|community\/students\/\d+\/photo)$/;
 const CHAT_FILE = /^chat\/attachments\/\d+$/;
 const ALLOWED: Record<string, RegExp> = {
-  GET: /^(photo|logo|exercises\/\d+\/(image|gif)|chat\/(ticket|unread|presence|gifs|messages(\/\d+)?|attachments\/\d+)|community\/highlights|community\/posts(\/\d+\/(comments|image))?|community\/students\/\d+\/photo)$/,
+  GET: /^(photo|logo|exercises\/\d+\/(image|gif)|chat\/(ticket|unread|presence|gifs|messages(\/\d+)?|attachments\/\d+)|community\/highlights|community\/posts(\/\d+\/(comments|image))?|community\/students\/\d+\/photo|notifications)$/,
   POST: /^(check-in|events|chat\/(messages|gif)|community\/posts(\/\d+\/comments)?)$/,
-  PUT: /^(photo|password|chat\/(read|pin|messages\/\d+(\/reaction)?)|community\/posts\/\d+\/like)$/,
+  PUT: /^(photo|password|chat\/(read|pin|messages\/\d+(\/reaction)?)|community\/posts\/\d+\/like|notifications\/(read|\d+\/read))$/,
   DELETE: /^(photo|chat\/messages\/\d+|community\/(posts|comments)\/\d+)$/,
 };
 

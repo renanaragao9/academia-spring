@@ -1,21 +1,27 @@
 import "server-only";
 
+import { connection } from "next/server";
 import { cache } from "react";
 
 import type { Assessment } from "@/features/assessment/types/assessmentTypes";
 import type { Expense } from "@/features/expense/types/expenseTypes";
 import type { MonthlyFee } from "@/features/monthly-fee/types/monthlyFeeTypes";
-import { overviewStats, type OverviewStats } from "@/features/panel/utils/overview";
+import { overviewStats } from "@/features/panel/utils/overview";
 import type { Student } from "@/features/student/types/studentTypes";
 import type { TrainingSheet } from "@/features/training-sheet/types/trainingSheetTypes";
+import type { StudentUsageReport } from "@/features/usage/types/usageTypes";
 import { ApiError } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
 import type { Session } from "@/lib/auth/authTypes";
 import { can } from "@/lib/auth/permissions";
 import { requireUser } from "@/lib/auth/requireUser";
-import { brazilTodayIso } from "@/lib/dates";
+import { addDaysIso, brazilTodayIso } from "@/lib/dates";
 
-export const getPanelContext = cache(async (): Promise<Session> => requireUser());
+export const getPanelContext = cache(async (): Promise<Session> => {
+  await connection();
+
+  return requireUser();
+});
 
 async function getRecords<T>(resource: string, permissions: readonly string[]): Promise<T[] | null> {
   if (!can(permissions, `${resource}.view`)) return null;
@@ -28,7 +34,7 @@ async function getRecords<T>(resource: string, permissions: readonly string[]): 
   }
 }
 
-export async function getOverviewStats(permissions: readonly string[]): Promise<OverviewStats> {
+export async function getOverview(permissions: readonly string[]) {
   const [students, fees, expenses, sheets, assessments] = await Promise.all([
     getRecords<Student>("students", permissions),
     getRecords<MonthlyFee>("monthly-fees", permissions),
@@ -37,5 +43,9 @@ export async function getOverviewStats(permissions: readonly string[]): Promise<
     getRecords<Assessment>("assessments", permissions),
   ]);
 
-  return overviewStats({ students, fees, expenses, sheets, assessments }, brazilTodayIso(new Date()));
+  const records = { students, fees, expenses, sheets, assessments };
+  const today = brazilTodayIso(new Date());
+  const attendance = can(permissions, "reports.view") ? await apiServer<StudentUsageReport>("reports/students", { query: { from: addDaysIso(today, -13), to: today } }) : null;
+
+  return { records, stats: overviewStats(records, today), attendance, today };
 }

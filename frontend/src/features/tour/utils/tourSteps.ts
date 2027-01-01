@@ -36,10 +36,10 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
   {
     route: "/app",
     steps: [
+      { target: "overview-onboarding", title: "Primeiros passos", text: "O que fazer para começar a usar o sistema. Cada passo é riscado sozinho quando você termina. Ocultar tira a lista da tela." },
       { target: "overview-shortcuts", title: "Atalhos", text: "Abrem direto os cadastros mais usados e o chat, com o total de mensagens que faltam ler." },
       { target: "overview-attention", title: "Precisa de atenção", text: "O que atrasou vem primeiro, depois o que vence em até 7 dias. Toque em um item para abrir a lista já filtrada." },
       { target: "overview-cards", title: "Números da academia", text: "O dinheiro do mês e o movimento dos alunos. Toque em um cartão para abrir a lista já filtrada." },
-      { target: "overview-catalog", title: "Catálogo de exercícios", text: "Importe exercícios prontos, com grupo muscular, equipamento e demonstração, em vez de cadastrar um por um." },
     ],
   },
   {
@@ -196,6 +196,12 @@ const PAGE_STEPS: readonly { route: string | RegExp; steps: TourStep[] }[] = [
     steps: [
       { target: "report-filters", title: "Período e usuário", text: "Escolha o intervalo e, se quiser, uma pessoa. Todos os números da tela seguem este filtro." },
       { target: "report-content", title: "Relatórios", text: "Na aba Sistema, o uso das telas pela equipe. Na aba Aluno, a frequência, os mais assíduos e os sumidos." },
+    ],
+  },
+  {
+    route: "/app/notificacoes",
+    steps: [
+      { target: "notifications-list", title: "Notificações", text: "Veja as não lidas ou todas, toque para abrir o assunto e marque como lidas." },
     ],
   },
   {

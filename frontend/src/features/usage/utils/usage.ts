@@ -37,7 +37,7 @@ export function screenName(path: string): string {
   const item = NAVIGATION_GROUPS.flatMap(({ items }) => items)
     .filter(({ href }) => isActiveRoute(path, href))
     .at(-1);
-  if (!item) return path === "/app/perfil" ? "Meu perfil" : path;
+  if (!item) return path === "/app/perfil" ? "Meu perfil" : path === "/app/notificacoes" ? "Notificações" : path;
   const rest = path.slice(item.href.length);
   if (!rest) return item.label;
   if (rest.endsWith("/editar")) return `${item.label}: edição`;
@@ -59,6 +59,7 @@ const STUDENT_SCREENS: Record<string, string> = {
   "/aluno/treino": "Treino",
   "/aluno/evolucao": "Evolução",
   "/aluno/historico": "Fichas anteriores",
+  "/aluno/notificacoes": "Notificações",
   "/aluno/pagamentos": "Pagamentos",
   "/aluno/planos": "Planos",
   "/aluno/perfil": "Perfil",

@@ -4,7 +4,7 @@ import { createChatConnection, createChatThread } from "@/features/chat/services
 import { createCommunityApi } from "@/features/community/services/communityApi";
 import { buildInit, unwrap, type ApiRequestInit } from "@/lib/api/request";
 
-const appStudentApi = async <T>(path: string, init: ApiRequestInit = {}) => unwrap<T>(await fetch(`${APP_STUDENT_BFF}/${path}`, { ...buildInit(init), credentials: "same-origin" }));
+export const appStudentApi = async <T>(path: string, init: ApiRequestInit = {}) => unwrap<T>(await fetch(`${APP_STUDENT_BFF}/${path}`, { ...buildInit(init), credentials: "same-origin" }));
 
 export const appStudentCommunityApi = createCommunityApi(appStudentApi);
 

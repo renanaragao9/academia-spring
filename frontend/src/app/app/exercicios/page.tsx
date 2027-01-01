@@ -33,7 +33,6 @@ async function ExercisesContent({ searchParams }: { searchParams: Promise<RawSea
         canUpdate={can(permissions, "exercises.update")}
         canDelete={can(permissions, "exercises.delete")}
         canImport={canImportCatalog(permissions)}
-        suggestImport={params.importar === "1"}
         search={<SearchForm action="/app/exercicios" defaultValue={search} placeholder="Buscar por nome ou grupo muscular" />}
       />
     </>

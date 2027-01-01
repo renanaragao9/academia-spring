@@ -1,3 +1,4 @@
+import { FreshOnVisit } from "@/components/FreshOnVisit";
 import { AuthHero } from "@/components/auth/AuthHero";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { RegisterForm } from "@/features/auth/register/components/RegisterForm";
@@ -11,7 +12,9 @@ export function RegisterView() {
       description="Cadastre sua academia e o administrador."
       cardClassName="max-w-xl"
     >
-      <RegisterForm />
+      <FreshOnVisit>
+        <RegisterForm />
+      </FreshOnVisit>
     </AuthShell>
   );
 }

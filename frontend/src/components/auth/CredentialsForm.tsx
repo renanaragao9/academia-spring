@@ -11,6 +11,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { ApiError } from "@/lib/api/errors";
 import type { LoginCredentials } from "@/lib/auth/authTypes";
 import { resolveRedirect, validateCredentials, type CredentialFieldErrors } from "@/lib/auth/credentials";
+import { useSavingState } from "@/lib/useSavingState";
 
 interface CredentialsFormProps {
   authenticate: (credentials: LoginCredentials) => Promise<unknown>;
@@ -27,7 +28,7 @@ export function CredentialsForm({ authenticate, defaultDestination, areaPrefix, 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useSavingState();
   const [fieldErrors, setFieldErrors] = useState<CredentialFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
 

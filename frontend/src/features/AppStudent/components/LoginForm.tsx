@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { TextField } from "@/components/FormFields";
+import { InfoNotice } from "@/components/InfoNotice";
 import { Button } from "@/components/ui/button";
 import { appStudentService } from "@/features/AppStudent/services/appStudentService";
 import type { AppStudentCompany } from "@/features/AppStudent/types/appStudentTypes";
@@ -62,12 +63,12 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       {formError && <FormErrorAlert message={formError} />}
-      <TextField id="student-email" label="E-mail" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" value={email} onChange={setEmail} error={errors.email} disabled={isEntering} />
-      <TextField id="student-password" label="Senha" type="password" autoComplete="current-password" value={password} onChange={setPassword} error={errors.password} disabled={isEntering} />
+      <TextField id="student-email" label="E-mail" placeholder="voce@email.com" className="**:data-[slot=input]:h-12" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" value={email} onChange={setEmail} error={errors.email} disabled={isEntering} />
+      <TextField id="student-password" label="Senha" placeholder="Digite sua senha" className="**:data-[slot=input-group]:h-12" type="password" autoComplete="current-password" value={password} onChange={setPassword} error={errors.password} disabled={isEntering} />
       <Button type="submit" className="h-12 text-base font-bold" disabled={isEntering}>
         {isEntering ? <Loader2 className="animate-spin" /> : <LogIn />} {isEntering ? "Entrando..." : "Entrar"}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">Esqueceu a senha? Peça uma nova na recepção da sua academia.</p>
+      <InfoNotice message="Esqueceu a senha? Peça uma nova na recepção da sua academia." />
     </form>
   );
 }

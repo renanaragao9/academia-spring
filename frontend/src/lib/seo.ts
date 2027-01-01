@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "Academia";
+import { APP_NAME } from "@/lib/appName";
+
+export const SITE_NAME = APP_NAME;
 export const SITE_DESCRIPTION = "Gestão de academia: alunos, fichas de treino, avaliações e mensalidades.";
 
 export function siteUrl(): string {

@@ -28,17 +28,16 @@ interface ExercisesManagerProps {
   canUpdate: boolean;
   canDelete: boolean;
   canImport: boolean;
-  suggestImport: boolean;
   search?: ReactNode;
 }
 
-export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canCreate, canUpdate, canDelete, canImport, suggestImport, search }: ExercisesManagerProps) {
+export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canCreate, canUpdate, canDelete, canImport, search }: ExercisesManagerProps) {
   const router = useRouter();
   const { visible, sentinelRef } = useInfiniteSlice(exercises);
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise | null>(null);
   const [actionsExercise, setActionsExercise] = useState<Exercise | null>(null);
 
-  const [importOpen, setImportOpen] = useState(canImport && suggestImport);
+  const [importOpen, setImportOpen] = useState(false);
 
   const editHref = (exercise: Exercise) => `/app/exercicios/${exercise.id}/editar`;
 
@@ -48,11 +47,6 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
         ...(canDelete ? [{ label: "Apagar exercício", icon: Trash2, destructive: true, onSelect: () => setExerciseToDelete(actionsExercise) }] : []),
       ]
     : [];
-
-  function closeImport(): void {
-    setImportOpen(false);
-    if (suggestImport) router.replace("/app/exercicios");
-  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -176,7 +170,7 @@ export function ExercisesManager({ exercises, muscleGroups, equipmentTypes, canC
 
       <ActionsDrawer title={actionsExercise?.name ?? null} options={drawerOptions} onOpenChange={(isOpen) => !isOpen && setActionsExercise(null)} />
 
-      <ImportCatalogDialog open={importOpen} onImported={() => router.refresh()} onClose={closeImport} />
+      <ImportCatalogDialog open={importOpen} onImported={() => router.refresh()} onClose={() => setImportOpen(false)} />
 
       <DeleteDialog
         name={exerciseToDelete?.name ?? null}

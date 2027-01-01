@@ -15,6 +15,7 @@ import { EMPTY_REGISTER, type RegisterValues } from "@/features/auth/register/ty
 import { toRegisterPayload, validateRegister, type RegisterErrors } from "@/features/auth/register/validators/registerValidators";
 import { ApiError } from "@/lib/api/errors";
 import { authService } from "@/lib/auth/authService";
+import { useSavingState } from "@/lib/useSavingState";
 
 const API_FIELDS: ReadonlyArray<[keyof RegisterValues, string]> = [
   ["name", "name"],
@@ -28,7 +29,7 @@ export function RegisterForm() {
   const [values, setValues] = useState<RegisterValues>(EMPTY_REGISTER);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useSavingState();
   const [showPassword, setShowPassword] = useState(false);
 
   function setValue<K extends keyof RegisterValues>(key: K, value: RegisterValues[K]): void {
@@ -46,7 +47,7 @@ export function RegisterForm() {
     setIsLoading(true);
     try {
       await authService.register(toRegisterPayload(values));
-      router.replace("/app/exercicios?importar=1");
+      router.replace("/app");
       router.refresh();
     } catch (caught) {
       if (caught instanceof ApiError) {

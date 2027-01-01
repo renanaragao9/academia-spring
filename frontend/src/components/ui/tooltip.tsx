@@ -4,6 +4,12 @@ import * as React from "react"
 import { cn } from "cn"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
 
+const TooltipsHidden = React.createContext(false)
+
+function HideTooltips({ children }: { children: React.ReactNode }) {
+  return <TooltipsHidden value={true}>{children}</TooltipsHidden>
+}
+
 function TooltipProvider({
   delayDuration = 0,
   ...props
@@ -35,6 +41,8 @@ function TooltipContent({
   children,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+  if (React.use(TooltipsHidden)) return null
+
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content
@@ -65,4 +73,4 @@ function Hint({
   )
 }
 
-export { Hint, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }
+export { HideTooltips, Hint, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }

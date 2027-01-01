@@ -8,12 +8,14 @@ import br.com.academia.backend.dto.requests.LandingSettingsRequest;
 import br.com.academia.backend.dto.resources.ConfigurationResponse;
 import br.com.academia.backend.service.configuration.DeleteConfigurationService;
 import br.com.academia.backend.service.configuration.IndexConfigurationService;
+import br.com.academia.backend.service.configuration.OnboardingService;
 import br.com.academia.backend.service.configuration.ShowConfigurationService;
 import br.com.academia.backend.service.configuration.StoreConfigurationService;
 import br.com.academia.backend.service.configuration.UpdateConfigurationService;
 import br.com.academia.backend.dto.resources.AuthCompanyResponse;
 import br.com.academia.backend.dto.resources.LandingPhotoResponse;
 import br.com.academia.backend.dto.resources.LandingResponse;
+import br.com.academia.backend.dto.resources.OnboardingResponse;
 import br.com.academia.backend.service.company.CompanyPhotoService;
 import br.com.academia.backend.service.landing.LandingService;
 import jakarta.validation.Valid;
@@ -52,6 +54,8 @@ public class ConfigurationController {
 
 	private final LandingService landingService;
 
+	private final OnboardingService onboardingService;
+
 	public ConfigurationController(
 			IndexConfigurationService indexConfigurationService,
 			ShowConfigurationService showConfigurationService,
@@ -59,7 +63,8 @@ public class ConfigurationController {
 			UpdateConfigurationService updateConfigurationService,
 			DeleteConfigurationService deleteConfigurationService,
 			CompanyPhotoService companyPhotoService,
-			LandingService landingService
+			LandingService landingService,
+			OnboardingService onboardingService
 		) {
 			this.indexConfigurationService = indexConfigurationService;
 			this.showConfigurationService = showConfigurationService;
@@ -68,6 +73,7 @@ public class ConfigurationController {
 			this.deleteConfigurationService = deleteConfigurationService;
 			this.companyPhotoService = companyPhotoService;
 			this.landingService = landingService;
+			this.onboardingService = onboardingService;
 		}
 
 	@GetMapping
@@ -83,6 +89,11 @@ public class ConfigurationController {
 	@GetMapping("/landing/photos/{name}")
 	public ResponseEntity<byte[]> landingPhoto(@PathVariable String name) {
 		return ImageDownload.response(landingService.photo(name));
+	}
+
+	@GetMapping("/onboarding")
+	public OnboardingResponse onboarding() {
+		return onboardingService.show();
 	}
 
 	@GetMapping("/{id}")
@@ -118,6 +129,12 @@ public class ConfigurationController {
 	@PutMapping("/landing")
 	public LandingResponse updateLanding(@Valid @RequestBody LandingSettingsRequest landingSettingsRequest) {
 		return landingService.update(landingSettingsRequest);
+	}
+
+	@PutMapping("/onboarding")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void finishOnboarding() {
+		onboardingService.finish();
 	}
 
 	@PutMapping(path = "/landing/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

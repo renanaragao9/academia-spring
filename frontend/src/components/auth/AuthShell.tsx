@@ -2,6 +2,7 @@ import { Dumbbell, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
+import { APP_NAME } from "@/lib/appName";
 import { AuthBackdrop } from "@/components/auth/AuthBackdrop";
 import { RedirectIfAuthenticated } from "@/components/auth/RedirectIfAuthenticated";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -25,7 +26,7 @@ export function HeroBrand() {
         <Dumbbell className="size-8" aria-hidden="true" />
       </span>
       <span className="h-8 w-px shrink-0 bg-foreground/30" aria-hidden="true" />
-      <span className="text-3xl font-extrabold tracking-tight">Academia</span>
+      <span className="text-3xl font-extrabold tracking-tight">{APP_NAME}</span>
     </div>
   );
 }
@@ -60,7 +61,7 @@ export function AuthShell({ signedInDestination, hero, icon: Icon, title, descri
                 <span className="flex size-12 items-center justify-center rounded-full bg-brand text-brand-foreground">
                   <Dumbbell className="size-7" aria-hidden="true" />
                 </span>
-                <span className="text-2xl font-extrabold tracking-tight">Academia</span>
+                <span className="text-2xl font-extrabold tracking-tight">{APP_NAME}</span>
               </div>
               <div className={cn("flex items-center gap-3.5", !Icon && "flex-col text-center")}>
                 {Icon && (

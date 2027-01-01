@@ -1,15 +1,15 @@
+import { Zap } from "lucide-react";
 import Link from "next/link";
 
 import { IconCircle } from "@/components/IconCircle";
+import { SectionTitle } from "@/components/SectionTitle";
 import { ChatUnreadBadge } from "@/features/panel/components/ChatUnreadBadge";
 import { CHAT_ROUTE, type NavItem } from "@/features/panel/constants/navigation";
 
 export function Shortcuts({ items }: { items: readonly NavItem[] }) {
   return (
-    <nav aria-labelledby="shortcuts-title" className="flex flex-col gap-3" data-tour="overview-shortcuts">
-      <h2 id="shortcuts-title" className="font-semibold">
-        Atalhos
-      </h2>
+    <nav aria-label="Atalhos" className="flex flex-col gap-3" data-tour="overview-shortcuts">
+      <SectionTitle icon={Zap} title="Atalhos" />
       <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">
         {items.map(({ href, icon, label }) => (
           <li key={href}>
