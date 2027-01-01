@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const APP_NAME = "Academia";
+const APP_NAME = "Treinorama";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.*.*"],

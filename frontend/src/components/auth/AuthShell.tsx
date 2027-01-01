@@ -1,91 +1,62 @@
-import { Dumbbell, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
-import { APP_NAME } from "@/lib/appName";
-import { AuthBackdrop } from "@/components/auth/AuthBackdrop";
+import { AuthBrand } from "@/components/auth/AuthBrand";
+import dumbbells from "@/components/auth/images/dumbbells.jpg";
 import { RedirectIfAuthenticated } from "@/components/auth/RedirectIfAuthenticated";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 
 interface AuthShellProps {
   signedInDestination?: string;
   hero: ReactNode;
-  icon?: LucideIcon;
   title: string;
   description: string;
-  cardClassName?: string;
   children: ReactNode;
 }
 
-export function HeroBrand() {
+export function AuthShell({ signedInDestination, hero, title, description, children }: AuthShellProps) {
   return (
-    <div className="ml-10 flex items-center gap-3 animate-in fade-in slide-in-from-left-4 duration-500">
-      <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
-        <Dumbbell className="size-8" aria-hidden="true" />
-      </span>
-      <span className="h-8 w-px shrink-0 bg-foreground/30" aria-hidden="true" />
-      <span className="text-3xl font-extrabold tracking-tight">{APP_NAME}</span>
-    </div>
-  );
-}
+    <main className="grid min-h-dvh bg-background lg:h-dvh lg:grid-cols-[55fr_45fr]">
+      {signedInDestination && (
+        <Suspense>
+          <RedirectIfAuthenticated destination={signedInDestination} />
+        </Suspense>
+      )}
 
-export function AuthShell({ signedInDestination, hero, icon: Icon, title, description, cardClassName, children }: AuthShellProps) {
-  return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden lg:h-dvh">
-      <AuthBackdrop />
+      <section className="hidden min-h-0 lg:block">{hero}</section>
 
-      <main className="relative z-10 grid min-h-0 flex-1 lg:grid-cols-[55fr_45fr]">
-        {signedInDestination && (
-          <Suspense>
-            <RedirectIfAuthenticated destination={signedInDestination} />
-          </Suspense>
-        )}
+      <section className="relative isolate min-h-0 overflow-hidden">
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          <Image src={dumbbells} alt="" fill sizes="64px" className="scale-125 object-cover opacity-20 blur-3xl dark:opacity-35" />
+          <div className="absolute inset-0 bg-radial-[at_100%_0%] from-brand/20 to-transparent to-70%" />
+        </div>
 
-        <section className="hidden min-h-0 lg:block">{hero}</section>
-
-        <section className="relative flex min-h-0 flex-col items-center gap-6 overflow-y-auto p-0 sm:px-6 sm:py-10">
-          <div className="absolute right-4 top-4 rounded-sm bg-card/80 backdrop-blur">
+        <div className="flex min-h-dvh flex-col px-4 py-5 sm:px-10 lg:h-full lg:min-h-0 lg:overflow-y-auto">
+          <div className="flex min-h-10 items-center justify-between">
+            <AuthBrand className="lg:invisible" />
             <ThemeToggle />
           </div>
 
-          <Card
-            className={cn(
-              "w-full max-w-lg flex-1 rounded-none border-x-0 border-t-4 border-t-brand shadow-2xl shadow-black/20 animate-in fade-in slide-in-from-bottom-6 duration-500 sm:my-auto sm:flex-none sm:shrink-0 sm:rounded-sm sm:border-x [--card-spacing:--spacing(8)]",
-              cardClassName,
-            )}
-          >
-            <CardHeader>
-              <div className="mt-10 mb-4 flex items-center justify-center gap-3 sm:mt-0 lg:hidden">
-                <span className="flex size-12 items-center justify-center rounded-full bg-brand text-brand-foreground">
-                  <Dumbbell className="size-7" aria-hidden="true" />
-                </span>
-                <span className="text-2xl font-extrabold tracking-tight">{APP_NAME}</span>
+          <div className="mx-auto my-auto w-full max-w-lg py-6">
+            <div className="flex flex-col gap-8 rounded-sm border bg-card p-6 text-card-foreground shadow-2xl shadow-black/20 sm:p-10">
+              <div className="flex flex-col gap-1">
+                <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+                <p className="text-base text-muted-foreground">{description}</p>
               </div>
-              <div className={cn("flex items-center gap-3.5", !Icon && "flex-col text-center")}>
-                {Icon && (
-                  <span className="flex size-14 shrink-0 items-center justify-center rounded-sm bg-brand-soft">
-                    <Icon className="size-7 text-brand" aria-hidden="true" />
-                  </span>
-                )}
-                <div className={cn("flex flex-col gap-0.5", !Icon && "items-center")}>
-                  <CardTitle className={cn("text-2xl", !Icon && "text-3xl")}>{title}</CardTitle>
-                  <CardDescription className={cn("text-base", !Icon && "text-lg")}>{description}</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
+
               {children}
-              <div className="mt-4 text-center text-sm">
-                <Link href="/" className="font-semibold text-primary hover:underline">
-                  Início
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-      </main>
-    </div>
+            </div>
+          </div>
+
+          <footer className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
+            <p>Desenvolvido por AragaoLabs</p>
+            <Link href="/" className="font-semibold text-primary hover:underline">
+              Início
+            </Link>
+          </footer>
+        </div>
+      </section>
+    </main>
   );
 }

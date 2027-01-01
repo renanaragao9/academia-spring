@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { APP_NAME } from "@/lib/appName";
 
 export const SITE_NAME = APP_NAME;
-export const SITE_DESCRIPTION = "Gestão de academia: alunos, fichas de treino, avaliações e mensalidades.";
+export const SITE_DESCRIPTION = "Sistema para academia de musculação: controle de alunos e mensalidades, ficha de treino, avaliação física, app do aluno e totem.";
 
 export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");

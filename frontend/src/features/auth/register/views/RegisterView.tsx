@@ -10,7 +10,6 @@ export function RegisterView() {
       hero={<AuthHero lead="Crie a conta da sua academia e comece a cadastrar alunos e fichas de treino." />}
       title="Criar conta"
       description="Cadastre sua academia e o administrador."
-      cardClassName="max-w-xl"
     >
       <FreshOnVisit>
         <RegisterForm />
