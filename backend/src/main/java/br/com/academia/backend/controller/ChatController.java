@@ -61,19 +61,9 @@ public class ChatController {
 		this.showCompanyService = showCompanyService;
 	}
 
-	@GetMapping("/ticket")
-	public ChatTicketResponse ticket() {
-		return new ChatTicketResponse(tickets.issue(ChatChannel.staff(user().companyId())));
-	}
-
-	@GetMapping("/unread")
-	public ChatUnreadResponse unread() {
-		return chat.unreadByStaff(user().companyId());
-	}
-
-	@GetMapping("/presence")
-	public ChatPresenceResponse presence() {
-		return chat.studentsOnline(user().companyId());
+	@GetMapping("/conversations/{studentId}/attachments/{id}")
+	public ResponseEntity<byte[]> attachment(@PathVariable Long studentId, @PathVariable Long id) {
+		return ChatDownload.response(chat.download(member(studentId), id));
 	}
 
 	@GetMapping("/gifs")
@@ -84,18 +74,6 @@ public class ChatController {
 	@GetMapping("/conversations")
 	public List<ChatConversationResponse> index() {
 		return chat.conversations(user().companyId());
-	}
-
-	@PutMapping("/conversations/{studentId}/state")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void updateState(@PathVariable Long studentId, @RequestBody ChatStateRequest request) {
-		chat.update(member(studentId), request);
-	}
-
-	@PostMapping("/conversations/{studentId}/messages/{id}/forward")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void forward(@PathVariable Long studentId, @PathVariable Long id, @Valid @RequestBody ChatForwardRequest request) {
-		chat.forward(member(studentId), id, request.studentIds());
 	}
 
 	@GetMapping("/conversations/{studentId}/messages")
@@ -114,9 +92,30 @@ public class ChatController {
 		return around == null ? chat.page(member, before) : chat.around(member, around);
 	}
 
+	@GetMapping("/presence")
+	public ChatPresenceResponse presence() {
+		return chat.studentsOnline(user().companyId());
+	}
+
 	@GetMapping("/conversations/{studentId}/messages/{id}")
 	public ChatMessageResponse show(@PathVariable Long studentId, @PathVariable Long id) {
 		return chat.show(member(studentId), id);
+	}
+
+	@GetMapping("/ticket")
+	public ChatTicketResponse ticket() {
+		return new ChatTicketResponse(tickets.issue(ChatChannel.staff(user().companyId())));
+	}
+
+	@GetMapping("/unread")
+	public ChatUnreadResponse unread() {
+		return chat.unreadByStaff(user().companyId());
+	}
+
+	@PostMapping("/conversations/{studentId}/messages/{id}/forward")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void forward(@PathVariable Long studentId, @PathVariable Long id, @Valid @RequestBody ChatForwardRequest request) {
+		chat.forward(member(studentId), id, request.studentIds());
 	}
 
 	@PostMapping(path = "/conversations/{studentId}/messages", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -136,25 +135,15 @@ public class ChatController {
 		return chat.sendGif(member(studentId), request.url(), request.replyToId());
 	}
 
-	@PutMapping("/conversations/{studentId}/messages/{id}")
-	public ChatMessageResponse update(@PathVariable Long studentId, @PathVariable Long id, @Valid @RequestBody ChatEditRequest request) {
-		return chat.edit(member(studentId), id, request.content());
-	}
-
-	@DeleteMapping("/conversations/{studentId}/messages/{id}")
-	public ChatMessageResponse delete(@PathVariable Long studentId, @PathVariable Long id) {
-		return chat.delete(member(studentId), id);
+	@PutMapping("/conversations/{studentId}/pin")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void pin(@PathVariable Long studentId, @RequestBody ChatPinRequest request) {
+		chat.pin(member(studentId), request.messageId());
 	}
 
 	@PutMapping("/conversations/{studentId}/messages/{id}/reaction")
 	public ChatMessageResponse react(@PathVariable Long studentId, @PathVariable Long id, @Valid @RequestBody ChatReactionRequest request) {
 		return chat.react(member(studentId), id, request.emoji());
-	}
-
-	@PutMapping("/conversations/{studentId}/pin")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void pin(@PathVariable Long studentId, @RequestBody ChatPinRequest request) {
-		chat.pin(member(studentId), request.messageId());
 	}
 
 	@PutMapping("/conversations/{studentId}/read")
@@ -163,9 +152,20 @@ public class ChatController {
 		chat.read(member(studentId));
 	}
 
-	@GetMapping("/conversations/{studentId}/attachments/{id}")
-	public ResponseEntity<byte[]> attachment(@PathVariable Long studentId, @PathVariable Long id) {
-		return ChatDownload.response(chat.download(member(studentId), id));
+	@PutMapping("/conversations/{studentId}/messages/{id}")
+	public ChatMessageResponse update(@PathVariable Long studentId, @PathVariable Long id, @Valid @RequestBody ChatEditRequest request) {
+		return chat.edit(member(studentId), id, request.content());
+	}
+
+	@PutMapping("/conversations/{studentId}/state")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void updateState(@PathVariable Long studentId, @RequestBody ChatStateRequest request) {
+		chat.update(member(studentId), request);
+	}
+
+	@DeleteMapping("/conversations/{studentId}/messages/{id}")
+	public ChatMessageResponse delete(@PathVariable Long studentId, @PathVariable Long id) {
+		return chat.delete(member(studentId), id);
 	}
 
 	private ChatMember member(Long studentId) {

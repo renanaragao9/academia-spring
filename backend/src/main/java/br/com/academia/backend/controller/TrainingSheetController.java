@@ -79,22 +79,6 @@ public class TrainingSheetController {
 		return showFullTrainingSheetService.run(id);
 	}
 
-	@PostMapping("/full")
-	public ResponseEntity<FullTrainingSheetResponse> storeFull(
-		@Valid
-		@RequestBody
-		FullTrainingSheetRequest fullTrainingSheetRequest
-	) {
-		FullTrainingSheetResponse created = storeFullTrainingSheetService.run(fullTrainingSheetRequest);
-
-		URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-				.path("/api/training-sheets/{id}/full")
-				.buildAndExpand(created.sheet().id())
-				.toUri();
-
-		return ResponseEntity.created(location).body(created);
-	}
-
 	@PostMapping
 	public ResponseEntity<TrainingSheetResponse> store(
 		@Valid
@@ -106,6 +90,22 @@ public class TrainingSheetController {
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
 				.buildAndExpand(created.id())
+				.toUri();
+
+		return ResponseEntity.created(location).body(created);
+	}
+
+	@PostMapping("/full")
+	public ResponseEntity<FullTrainingSheetResponse> storeFull(
+		@Valid
+		@RequestBody
+		FullTrainingSheetRequest fullTrainingSheetRequest
+	) {
+		FullTrainingSheetResponse created = storeFullTrainingSheetService.run(fullTrainingSheetRequest);
+
+		URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+				.path("/api/training-sheets/{id}/full")
+				.buildAndExpand(created.sheet().id())
 				.toUri();
 
 		return ResponseEntity.created(location).body(created);

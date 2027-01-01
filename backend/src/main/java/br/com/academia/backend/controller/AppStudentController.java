@@ -47,26 +47,14 @@ public class AppStudentController {
 		this.authThrottle = authThrottle;
 	}
 
-	@PostMapping("/login")
-	public AppStudentLoginResponse login(@Valid @RequestBody AppStudentLoginRequest loginRequest, HttpServletRequest request) {
-		return authThrottle.login(request, "student:" + loginRequest.email().trim(), () -> auth.login(loginRequest));
+	@GetMapping("/exercises/{id}/gif")
+	public ResponseEntity<byte[]> exerciseGif(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
+		return image(app.exercise(token, id, ExerciseMediaKind.GIF));
 	}
 
-	@PostMapping("/logout")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void logout(@RequestHeader(value = TOKEN, required = false) String token) {
-		auth.logout(token);
-	}
-
-	@GetMapping("/me")
-	public AppStudentResponse show(@RequestHeader(value = TOKEN, required = false) String token) {
-		return app.show(token);
-	}
-
-	@PutMapping("/password")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void changePassword(@RequestHeader(value = TOKEN, required = false) String token, @Valid @RequestBody PasswordRequest passwordRequest) {
-		authThrottle.changeStudentPassword(auth.require(token).getId(), () -> auth.changePassword(token, passwordRequest));
+	@GetMapping("/exercises/{id}/image")
+	public ResponseEntity<byte[]> exerciseImage(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
+		return image(app.exercise(token, id, ExerciseMediaKind.IMAGE));
 	}
 
 	@GetMapping("/logo")
@@ -79,6 +67,28 @@ public class AppStudentController {
 		return image(app.photo(token));
 	}
 
+	@GetMapping("/me")
+	public AppStudentResponse show(@RequestHeader(value = TOKEN, required = false) String token) {
+		return app.show(token);
+	}
+
+	@PostMapping("/login")
+	public AppStudentLoginResponse login(@Valid @RequestBody AppStudentLoginRequest loginRequest, HttpServletRequest request) {
+		return authThrottle.login(request, "student:" + loginRequest.email().trim(), () -> auth.login(loginRequest));
+	}
+
+	@PostMapping("/logout")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void logout(@RequestHeader(value = TOKEN, required = false) String token) {
+		auth.logout(token);
+	}
+
+	@PutMapping("/password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void changePassword(@RequestHeader(value = TOKEN, required = false) String token, @Valid @RequestBody PasswordRequest passwordRequest) {
+		authThrottle.changeStudentPassword(auth.require(token).getId(), () -> auth.changePassword(token, passwordRequest));
+	}
+
 	@PutMapping(path = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void uploadPhoto(@RequestHeader(value = TOKEN, required = false) String token, @RequestPart MultipartFile file) {
@@ -89,16 +99,6 @@ public class AppStudentController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deletePhoto(@RequestHeader(value = TOKEN, required = false) String token) {
 		app.deletePhoto(token);
-	}
-
-	@GetMapping("/exercises/{id}/image")
-	public ResponseEntity<byte[]> exerciseImage(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(app.exercise(token, id, ExerciseMediaKind.IMAGE));
-	}
-
-	@GetMapping("/exercises/{id}/gif")
-	public ResponseEntity<byte[]> exerciseGif(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(app.exercise(token, id, ExerciseMediaKind.GIF));
 	}
 
 	private static ResponseEntity<byte[]> image(PhotoStorage.Photo photo) {

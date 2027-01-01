@@ -81,22 +81,6 @@ public class AssessmentController {
 		return showFullAssessmentService.run(id);
 	}
 
-	@PostMapping("/full")
-	public ResponseEntity<FullAssessmentResponse> storeFull(
-		@Valid
-		@RequestBody
-		FullAssessmentRequest fullAssessmentRequest
-	) {
-		FullAssessmentResponse created = storeFullAssessmentService.run(fullAssessmentRequest);
-
-		URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-				.path("/api/assessments/{id}/full")
-				.buildAndExpand(created.assessment().id())
-				.toUri();
-
-		return ResponseEntity.created(location).body(created);
-	}
-
 	@PostMapping
 	public ResponseEntity<AssessmentResponse> store(
 		@Valid
@@ -108,6 +92,22 @@ public class AssessmentController {
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
 				.buildAndExpand(created.id())
+				.toUri();
+
+		return ResponseEntity.created(location).body(created);
+	}
+
+	@PostMapping("/full")
+	public ResponseEntity<FullAssessmentResponse> storeFull(
+		@Valid
+		@RequestBody
+		FullAssessmentRequest fullAssessmentRequest
+	) {
+		FullAssessmentResponse created = storeFullAssessmentService.run(fullAssessmentRequest);
+
+		URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+				.path("/api/assessments/{id}/full")
+				.buildAndExpand(created.assessment().id())
 				.toUri();
 
 		return ResponseEntity.created(location).body(created);

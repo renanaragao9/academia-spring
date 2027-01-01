@@ -76,6 +76,18 @@ public class ConfigurationController {
 		return indexConfigurationService.run();
 	}
 
+	@GetMapping("/landing")
+	public LandingResponse landing() {
+		return landingService.show();
+	}
+
+	@GetMapping("/landing/photos/{name}")
+	public ResponseEntity<byte[]> landingPhoto(@PathVariable String name) {
+		PhotoStorage.Photo photo = landingService.photo(name);
+
+		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+	}
+
 	@GetMapping("/{id}")
 	public ConfigurationResponse show(@PathVariable Long id) {
 		return showConfigurationService.run(id);
@@ -106,11 +118,6 @@ public class ConfigurationController {
 		return updateConfigurationService.run(id, configurationRequest);
 	}
 
-	@GetMapping("/landing")
-	public LandingResponse landing() {
-		return landingService.show();
-	}
-
 	@PutMapping("/landing")
 	public LandingResponse updateLanding(@Valid @RequestBody LandingSettings settings) {
 		return landingService.update(settings);
@@ -121,26 +128,19 @@ public class ConfigurationController {
 		return landingService.uploadPhoto(file);
 	}
 
-	@GetMapping("/landing/photos/{name}")
-	public ResponseEntity<byte[]> landingPhoto(@PathVariable String name) {
-		PhotoStorage.Photo photo = landingService.photo(name);
-
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
-	}
-
 	@PutMapping(path = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public AuthCompany uploadPhoto(@RequestPart MultipartFile file) {
 		return companyPhotoService.upload(file);
-	}
-
-	@DeleteMapping("/photo")
-	public AuthCompany deletePhoto() {
-		return companyPhotoService.delete();
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {
 		deleteConfigurationService.run(id);
+	}
+
+	@DeleteMapping("/photo")
+	public AuthCompany deletePhoto() {
+		return companyPhotoService.delete();
 	}
 }

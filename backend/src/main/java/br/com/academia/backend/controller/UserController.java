@@ -64,16 +64,16 @@ public class UserController {
 		return indexUserService.run();
 	}
 
-	@GetMapping("/{id}")
-	public UserResponse show(@PathVariable Long id) {
-		return showUserService.run(id);
-	}
-
 	@GetMapping("/{id}/photo")
 	public ResponseEntity<byte[]> photo(@PathVariable Long id) {
 		PhotoStorage.Photo photo = photoStorage.download(ProfilePhotoService.FOLDER, id, showUserService.find(id).getImagePath());
 
 		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+	}
+
+	@GetMapping("/{id}")
+	public UserResponse show(@PathVariable Long id) {
+		return showUserService.run(id);
 	}
 
 	@PostMapping

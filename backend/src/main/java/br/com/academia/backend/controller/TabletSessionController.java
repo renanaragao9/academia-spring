@@ -40,45 +40,14 @@ public class TabletSessionController {
 		this.media = media;
 	}
 
-	@GetMapping("/home")
-	public PublicCompanyResponse home(@RequestHeader(value = TOKEN, required = false) String token) {
-		return sessions.home(token);
-	}
-
-	@PostMapping("/session")
-	public TabletStudentResponse enter(@RequestHeader(value = TOKEN, required = false) String token, @Valid @RequestBody TabletSessionRequest request) {
-		return sessions.enter(token, request);
-	}
-
-	@DeleteMapping("/session")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void leave(@RequestHeader(value = TOKEN, required = false) String token) {
-		sessions.leave(token);
-	}
-
-	@PostMapping("/check-in")
-	public TabletStudentResponse checkIn(@RequestHeader(value = TOKEN, required = false) String token) {
-		return sessions.checkIn(token);
-	}
-
-	@GetMapping("/logo")
-	public ResponseEntity<byte[]> logo(@RequestHeader(value = TOKEN, required = false) String token) {
-		return image(media.logo(token));
-	}
-
 	@GetMapping("/cover")
 	public ResponseEntity<byte[]> cover(@RequestHeader(value = TOKEN, required = false) String token) {
 		return image(media.cover(token));
 	}
 
-	@GetMapping("/photo")
-	public ResponseEntity<byte[]> photo(@RequestHeader(value = TOKEN, required = false) String token) {
-		return image(media.studentPhoto(token));
-	}
-
-	@PostMapping(path = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public TabletStudentResponse uploadPhoto(@RequestHeader(value = TOKEN, required = false) String token, @RequestPart MultipartFile file) {
-		return media.uploadStudentPhoto(token, file);
+	@GetMapping("/exercises/{id}/gif")
+	public ResponseEntity<byte[]> exerciseGif(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
+		return image(media.exercise(token, id, ExerciseMediaKind.GIF));
 	}
 
 	@GetMapping("/exercises/{id}/image")
@@ -86,9 +55,40 @@ public class TabletSessionController {
 		return image(media.exercise(token, id, ExerciseMediaKind.IMAGE));
 	}
 
-	@GetMapping("/exercises/{id}/gif")
-	public ResponseEntity<byte[]> exerciseGif(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(media.exercise(token, id, ExerciseMediaKind.GIF));
+	@GetMapping("/home")
+	public PublicCompanyResponse home(@RequestHeader(value = TOKEN, required = false) String token) {
+		return sessions.home(token);
+	}
+
+	@GetMapping("/logo")
+	public ResponseEntity<byte[]> logo(@RequestHeader(value = TOKEN, required = false) String token) {
+		return image(media.logo(token));
+	}
+
+	@GetMapping("/photo")
+	public ResponseEntity<byte[]> photo(@RequestHeader(value = TOKEN, required = false) String token) {
+		return image(media.studentPhoto(token));
+	}
+
+	@PostMapping("/check-in")
+	public TabletStudentResponse checkIn(@RequestHeader(value = TOKEN, required = false) String token) {
+		return sessions.checkIn(token);
+	}
+
+	@PostMapping("/session")
+	public TabletStudentResponse enter(@RequestHeader(value = TOKEN, required = false) String token, @Valid @RequestBody TabletSessionRequest request) {
+		return sessions.enter(token, request);
+	}
+
+	@PostMapping(path = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public TabletStudentResponse uploadPhoto(@RequestHeader(value = TOKEN, required = false) String token, @RequestPart MultipartFile file) {
+		return media.uploadStudentPhoto(token, file);
+	}
+
+	@DeleteMapping("/session")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void leave(@RequestHeader(value = TOKEN, required = false) String token) {
+		sessions.leave(token);
 	}
 
 	private static ResponseEntity<byte[]> image(PhotoStorage.Photo photo) {

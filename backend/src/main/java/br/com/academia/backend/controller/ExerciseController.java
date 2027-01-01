@@ -70,6 +70,21 @@ public class ExerciseController {
 			this.deleteExerciseService = deleteExerciseService;
 		}
 
+	@GetMapping("/catalog")
+	public ExerciseCatalogResponse catalog() {
+		return importExerciseCatalogService.preview();
+	}
+
+	@GetMapping("/{id}/gif")
+	public ResponseEntity<byte[]> gif(@PathVariable Long id) {
+		return media(id, ExerciseMediaKind.GIF);
+	}
+
+	@GetMapping("/{id}/image")
+	public ResponseEntity<byte[]> image(@PathVariable Long id) {
+		return media(id, ExerciseMediaKind.IMAGE);
+	}
+
 	@GetMapping
 	public List<ExerciseResponse> index() {
 		return indexExerciseService.run();
@@ -78,27 +93,6 @@ public class ExerciseController {
 	@GetMapping("/{id}")
 	public ExerciseResponse show(@PathVariable Long id) {
 		return showExerciseService.run(id);
-	}
-
-	@GetMapping("/catalog")
-	public ExerciseCatalogResponse catalog() {
-		return importExerciseCatalogService.preview();
-	}
-
-	@GetMapping("/{id}/image")
-	public ResponseEntity<byte[]> image(@PathVariable Long id) {
-		return media(id, ExerciseMediaKind.IMAGE);
-	}
-
-	@GetMapping("/{id}/gif")
-	public ResponseEntity<byte[]> gif(@PathVariable Long id) {
-		return media(id, ExerciseMediaKind.GIF);
-	}
-
-	private ResponseEntity<byte[]> media(Long id, ExerciseMediaKind kind) {
-		ExerciseMediaService.Media media = exerciseMediaService.download(id, kind);
-
-		return ResponseEntity.ok().contentType(media.contentType()).body(media.content());
 	}
 
 	@PostMapping("/import")
@@ -131,19 +125,25 @@ public class ExerciseController {
 		return updateExerciseService.run(id, exerciseRequest);
 	}
 
-	@PutMapping(path = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public ExerciseResponse uploadImage(@PathVariable Long id, @RequestPart MultipartFile file) {
-		return exerciseMediaService.upload(id, ExerciseMediaKind.IMAGE, file);
-	}
-
 	@PutMapping(path = "/{id}/gif", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ExerciseResponse uploadGif(@PathVariable Long id, @RequestPart MultipartFile file) {
 		return exerciseMediaService.upload(id, ExerciseMediaKind.GIF, file);
+	}
+
+	@PutMapping(path = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ExerciseResponse uploadImage(@PathVariable Long id, @RequestPart MultipartFile file) {
+		return exerciseMediaService.upload(id, ExerciseMediaKind.IMAGE, file);
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {
 		deleteExerciseService.run(id);
+	}
+
+	private ResponseEntity<byte[]> media(Long id, ExerciseMediaKind kind) {
+		ExerciseMediaService.Media media = exerciseMediaService.download(id, kind);
+
+		return ResponseEntity.ok().contentType(media.contentType()).body(media.content());
 	}
 }

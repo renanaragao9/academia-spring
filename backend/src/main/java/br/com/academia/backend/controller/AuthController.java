@@ -77,9 +77,39 @@ public class AuthController {
 			this.authThrottle = authThrottle;
 		}
 
+	@GetMapping("/company/photo")
+	public ResponseEntity<byte[]> companyPhoto() {
+		PhotoStorage.Photo photo = companyPhotoService.download();
+
+		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+	}
+
+	@GetMapping("/me")
+	public SessionResponse me(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+		return meService.run(authorization);
+	}
+
+	@GetMapping("/profile/photo")
+	public ResponseEntity<byte[]> photo(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+		PhotoStorage.Photo photo = profilePhotoService.download(authorization);
+
+		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+	}
+
+	@GetMapping("/profile")
+	public ProfileResponse profile(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+		return profileService.show(authorization);
+	}
+
 	@PostMapping("/login")
 	public AuthResponse login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request) {
 		return authThrottle.login(request, loginRequest.email(), () -> loginService.run(loginRequest));
+	}
+
+	@PostMapping("/logout")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void logout(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+		logoutService.run(authorization);
 	}
 
 	@PostMapping("/register")
@@ -89,20 +119,14 @@ public class AuthController {
 		return registerService.run(registerRequest);
 	}
 
-	@GetMapping("/me")
-	public SessionResponse me(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-		return meService.run(authorization);
-	}
-
-	@GetMapping("/profile")
-	public ProfileResponse profile(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-		return profileService.show(authorization);
-	}
-
-	@PostMapping("/logout")
+	@PutMapping("/password")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void logout(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-		logoutService.run(authorization);
+	public void changePassword(
+			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+			@Valid @RequestBody PasswordRequest passwordRequest
+	) {
+		Long userId = CurrentUser.get().map(AuthenticatedUser::id).orElse(null);
+		authThrottle.changePassword(userId, () -> profileService.changePassword(authorization, passwordRequest));
 	}
 
 	@PutMapping("/profile")
@@ -111,13 +135,6 @@ public class AuthController {
 			@Valid @RequestBody ProfileRequest profileRequest
 	) {
 		return profileService.update(authorization, profileRequest);
-	}
-
-	@GetMapping("/profile/photo")
-	public ResponseEntity<byte[]> photo(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-		PhotoStorage.Photo photo = profilePhotoService.download(authorization);
-
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
 	}
 
 	@PutMapping(path = "/profile/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -131,22 +148,5 @@ public class AuthController {
 	@DeleteMapping("/profile/photo")
 	public ProfileResponse deletePhoto(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
 		return profilePhotoService.delete(authorization);
-	}
-
-	@GetMapping("/company/photo")
-	public ResponseEntity<byte[]> companyPhoto() {
-		PhotoStorage.Photo photo = companyPhotoService.download();
-
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
-	}
-
-	@PutMapping("/password")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void changePassword(
-			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
-			@Valid @RequestBody PasswordRequest passwordRequest
-	) {
-		Long userId = CurrentUser.get().map(AuthenticatedUser::id).orElse(null);
-		authThrottle.changePassword(userId, () -> profileService.changePassword(authorization, passwordRequest));
 	}
 }

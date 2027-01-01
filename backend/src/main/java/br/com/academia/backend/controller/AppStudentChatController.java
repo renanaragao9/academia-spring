@@ -63,21 +63,9 @@ public class AppStudentChatController {
 		this.authThrottle = authThrottle;
 	}
 
-	@GetMapping("/ticket")
-	public ChatTicketResponse ticket(@RequestHeader(value = TOKEN, required = false) String token) {
-		Student student = auth.require(token);
-
-		return new ChatTicketResponse(tickets.issue(ChatChannel.student(student.getCompany().getId(), student.getId())));
-	}
-
-	@GetMapping("/unread")
-	public ChatUnreadResponse unread(@RequestHeader(value = TOKEN, required = false) String token) {
-		return chat.unreadByStudent(auth.require(token));
-	}
-
-	@GetMapping("/presence")
-	public ChatPresenceResponse presence(@RequestHeader(value = TOKEN, required = false) String token) {
-		return chat.staffOnline(auth.require(token));
+	@GetMapping("/attachments/{id}")
+	public ResponseEntity<byte[]> attachment(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
+		return ChatDownload.response(chat.download(member(token), id));
 	}
 
 	@GetMapping("/gifs")
@@ -103,9 +91,26 @@ public class AppStudentChatController {
 		return around == null ? chat.page(member, before) : chat.around(member, around);
 	}
 
+	@GetMapping("/presence")
+	public ChatPresenceResponse presence(@RequestHeader(value = TOKEN, required = false) String token) {
+		return chat.staffOnline(auth.require(token));
+	}
+
 	@GetMapping("/messages/{id}")
 	public ChatMessageResponse show(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
 		return chat.show(member(token), id);
+	}
+
+	@GetMapping("/ticket")
+	public ChatTicketResponse ticket(@RequestHeader(value = TOKEN, required = false) String token) {
+		Student student = auth.require(token);
+
+		return new ChatTicketResponse(tickets.issue(ChatChannel.student(student.getCompany().getId(), student.getId())));
+	}
+
+	@GetMapping("/unread")
+	public ChatUnreadResponse unread(@RequestHeader(value = TOKEN, required = false) String token) {
+		return chat.unreadByStudent(auth.require(token));
 	}
 
 	@PostMapping(path = "/messages", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -131,6 +136,23 @@ public class AppStudentChatController {
 		return chat.sendGif(member, request.url(), request.replyToId());
 	}
 
+	@PutMapping("/pin")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void pin(@RequestHeader(value = TOKEN, required = false) String token, @RequestBody ChatPinRequest request) {
+		chat.pin(member(token), request.messageId());
+	}
+
+	@PutMapping("/messages/{id}/reaction")
+	public ChatMessageResponse react(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id, @Valid @RequestBody ChatReactionRequest request) {
+		return chat.react(member(token), id, request.emoji());
+	}
+
+	@PutMapping("/read")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void read(@RequestHeader(value = TOKEN, required = false) String token) {
+		chat.read(member(token));
+	}
+
 	@PutMapping("/messages/{id}")
 	public ChatMessageResponse update(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id, @Valid @RequestBody ChatEditRequest request) {
 		ChatMember member = member(token);
@@ -142,28 +164,6 @@ public class AppStudentChatController {
 	@DeleteMapping("/messages/{id}")
 	public ChatMessageResponse delete(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
 		return chat.delete(member(token), id);
-	}
-
-	@PutMapping("/messages/{id}/reaction")
-	public ChatMessageResponse react(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id, @Valid @RequestBody ChatReactionRequest request) {
-		return chat.react(member(token), id, request.emoji());
-	}
-
-	@PutMapping("/pin")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void pin(@RequestHeader(value = TOKEN, required = false) String token, @RequestBody ChatPinRequest request) {
-		chat.pin(member(token), request.messageId());
-	}
-
-	@PutMapping("/read")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void read(@RequestHeader(value = TOKEN, required = false) String token) {
-		chat.read(member(token));
-	}
-
-	@GetMapping("/attachments/{id}")
-	public ResponseEntity<byte[]> attachment(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return ChatDownload.response(chat.download(member(token), id));
 	}
 
 	private ChatMember member(String token) {

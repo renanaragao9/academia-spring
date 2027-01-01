@@ -75,6 +75,11 @@ public class StudentController {
 			this.deleteStudentService = deleteStudentService;
 		}
 
+	@GetMapping("/{id}/health")
+	public StudentHealthResponse health(@PathVariable Long id) {
+		return studentHealthService.show(id);
+	}
+
 	@GetMapping
 	public List<StudentResponse> index() {
 		return indexStudentService.run();
@@ -85,16 +90,6 @@ public class StudentController {
 		return new NextStudentCodeResponse(nextStudentCodeService.run());
 	}
 
-	@GetMapping("/{id}")
-	public StudentResponse show(@PathVariable Long id) {
-		return showStudentService.run(id);
-	}
-
-	@GetMapping("/{id}/health")
-	public StudentHealthResponse health(@PathVariable Long id) {
-		return studentHealthService.show(id);
-	}
-
 	@GetMapping("/{id}/photo")
 	public ResponseEntity<byte[]> photo(@PathVariable Long id) {
 		PhotoStorage.Photo photo = studentPhotoService.download(id);
@@ -102,6 +97,10 @@ public class StudentController {
 		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
 	}
 
+	@GetMapping("/{id}")
+	public StudentResponse show(@PathVariable Long id) {
+		return showStudentService.run(id);
+	}
 
 	@PostMapping
 	public ResponseEntity<StudentResponse> store(
@@ -128,25 +127,24 @@ public class StudentController {
 		return updateStudentService.run(id, studentRequest);
 	}
 
-	@PutMapping(path = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public StudentResponse uploadPhoto(@PathVariable Long id, @RequestPart MultipartFile file) {
-		return studentPhotoService.upload(id, file);
-	}
-
-
 	@PutMapping("/{id}/health")
 	public StudentHealthResponse updateHealth(@PathVariable Long id, @Valid @RequestBody StudentHealthRequest request) {
 		return studentHealthService.update(id, request.restrictions());
 	}
 
-	@DeleteMapping("/{id}/photo")
-	public StudentResponse deletePhoto(@PathVariable Long id) {
-		return studentPhotoService.delete(id);
+	@PutMapping(path = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public StudentResponse uploadPhoto(@PathVariable Long id, @RequestPart MultipartFile file) {
+		return studentPhotoService.upload(id, file);
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {
 		deleteStudentService.run(id);
+	}
+
+	@DeleteMapping("/{id}/photo")
+	public StudentResponse deletePhoto(@PathVariable Long id) {
+		return studentPhotoService.delete(id);
 	}
 }

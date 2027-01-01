@@ -70,6 +70,15 @@ public class MonthlyFeeController {
 		return showMonthlyFeeService.run(id);
 	}
 
+	@PostMapping("/{id}/pay")
+	public MonthlyFeeResponse pay(
+		@PathVariable Long id,
+		@Valid @RequestBody(required = false)
+		PayMonthlyFeeRequest payMonthlyFeeRequest
+	) {
+		return payMonthlyFeeService.run(id, payMonthlyFeeRequest);
+	}
+
 	@PostMapping
 	public ResponseEntity<MonthlyFeeResponse> store(
 		@Valid
@@ -93,15 +102,6 @@ public class MonthlyFeeController {
 		MonthlyFeeRequest monthlyFeeRequest
 	) {
 		return updateMonthlyFeeService.run(id, monthlyFeeRequest);
-	}
-
-	@PostMapping("/{id}/pay")
-	public MonthlyFeeResponse pay(
-		@PathVariable Long id,
-		@Valid @RequestBody(required = false)
-		PayMonthlyFeeRequest payMonthlyFeeRequest
-	) {
-		return payMonthlyFeeService.run(id, payMonthlyFeeRequest);
 	}
 
 	@DeleteMapping("/{id}")

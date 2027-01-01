@@ -20,9 +20,9 @@ public class PublicCompanyController {
 		this.publicCompanyService = publicCompanyService;
 	}
 
-	@GetMapping
-	public PublicCompanyResponse show(@PathVariable String slug) {
-		return publicCompanyService.show(slug);
+	@GetMapping("/photos/{name}")
+	public ResponseEntity<byte[]> landingPhoto(@PathVariable String slug, @PathVariable String name) {
+		return image(publicCompanyService.landingPhoto(slug, name));
 	}
 
 	@GetMapping("/photo")
@@ -30,9 +30,9 @@ public class PublicCompanyController {
 		return image(publicCompanyService.photo(slug));
 	}
 
-	@GetMapping("/photos/{name}")
-	public ResponseEntity<byte[]> landingPhoto(@PathVariable String slug, @PathVariable String name) {
-		return image(publicCompanyService.landingPhoto(slug, name));
+	@GetMapping
+	public PublicCompanyResponse show(@PathVariable String slug) {
+		return publicCompanyService.show(slug);
 	}
 
 	private static ResponseEntity<byte[]> image(PhotoStorage.Photo photo) {

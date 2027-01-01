@@ -47,31 +47,14 @@ public class CommunityController {
 		this.showCompanyService = showCompanyService;
 	}
 
+	@GetMapping("/posts/{id}/comments")
+	public List<CommunityCommentResponse> comments(@PathVariable Long id) {
+		return community.comments(member(), id);
+	}
+
 	@GetMapping("/highlights")
 	public CommunityHighlightsResponse highlights() {
 		return community.highlights(member());
-	}
-
-	@GetMapping("/posts")
-	public CommunityFeedResponse index(@RequestParam(required = false) Long before) {
-		return community.feed(member(), before);
-	}
-
-	@PostMapping(path = "/posts", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	@ResponseStatus(HttpStatus.CREATED)
-	public CommunityPostResponse store(@RequestParam(required = false) String content, @RequestPart(required = false) MultipartFile file) {
-		return community.publish(member(), content, file);
-	}
-
-	@DeleteMapping("/posts/{id}")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void delete(@PathVariable Long id) {
-		community.deletePost(member(), id);
-	}
-
-	@PutMapping("/posts/{id}/like")
-	public CommunityLikeResponse like(@PathVariable Long id, @Valid @RequestBody CommunityLikeRequest request) {
-		return community.like(member(), id, request.liked());
 	}
 
 	@GetMapping("/posts/{id}/image")
@@ -79,9 +62,14 @@ public class CommunityController {
 		return image(community.image(member(), id));
 	}
 
-	@GetMapping("/posts/{id}/comments")
-	public List<CommunityCommentResponse> comments(@PathVariable Long id) {
-		return community.comments(member(), id);
+	@GetMapping("/posts")
+	public CommunityFeedResponse index(@RequestParam(required = false) Long before) {
+		return community.feed(member(), before);
+	}
+
+	@GetMapping("/students/{id}/photo")
+	public ResponseEntity<byte[]> studentPhoto(@PathVariable Long id) {
+		return image(community.studentPhoto(member(), id));
 	}
 
 	@PostMapping("/posts/{id}/comments")
@@ -90,15 +78,27 @@ public class CommunityController {
 		return community.comment(member(), id, request.content());
 	}
 
+	@PostMapping(path = "/posts", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@ResponseStatus(HttpStatus.CREATED)
+	public CommunityPostResponse store(@RequestParam(required = false) String content, @RequestPart(required = false) MultipartFile file) {
+		return community.publish(member(), content, file);
+	}
+
+	@PutMapping("/posts/{id}/like")
+	public CommunityLikeResponse like(@PathVariable Long id, @Valid @RequestBody CommunityLikeRequest request) {
+		return community.like(member(), id, request.liked());
+	}
+
+	@DeleteMapping("/posts/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void delete(@PathVariable Long id) {
+		community.deletePost(member(), id);
+	}
+
 	@DeleteMapping("/comments/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteComment(@PathVariable Long id) {
 		community.deleteComment(member(), id);
-	}
-
-	@GetMapping("/students/{id}/photo")
-	public ResponseEntity<byte[]> studentPhoto(@PathVariable Long id) {
-		return image(community.studentPhoto(member(), id));
 	}
 
 	private CommunityMember member() {
