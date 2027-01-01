@@ -66,6 +66,7 @@ class TabletStudentAssemblerTest {
 	void acceptsOnlyTheNumberOfTheCode() {
 		assertEquals("AL007", TabletSessionService.studentCode("7"));
 		assertEquals("AL1234", TabletSessionService.studentCode("1234"));
+		assertEquals("482913", TabletSessionService.studentCode(" 482913 "));
 		assertEquals("AL007", TabletSessionService.studentCode(" al007 "));
 		assertEquals("VIP-1", TabletSessionService.studentCode("vip-1"));
 	}

@@ -4,10 +4,8 @@ import br.com.academia.backend.dto.requests.TabletSessionRequest;
 import br.com.academia.backend.dto.resources.PublicCompanyResponse;
 import br.com.academia.backend.dto.resources.TabletStudentResponse;
 import br.com.academia.backend.service.exercise.ExerciseMediaKind;
-import br.com.academia.backend.service.exercise.ExerciseMediaService;
 import br.com.academia.backend.service.tablet.TabletMediaService;
 import br.com.academia.backend.service.tablet.TabletSessionService;
-import br.com.academia.backend.storage.PhotoStorage;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -42,17 +40,17 @@ public class TabletSessionController {
 
 	@GetMapping("/cover")
 	public ResponseEntity<byte[]> cover(@RequestHeader(value = TOKEN, required = false) String token) {
-		return image(media.cover(token));
+		return ImageDownload.response(media.cover(token));
 	}
 
 	@GetMapping("/exercises/{id}/gif")
 	public ResponseEntity<byte[]> exerciseGif(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(media.exercise(token, id, ExerciseMediaKind.GIF));
+		return ImageDownload.response(media.exercise(token, id, ExerciseMediaKind.GIF));
 	}
 
 	@GetMapping("/exercises/{id}/image")
 	public ResponseEntity<byte[]> exerciseImage(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(media.exercise(token, id, ExerciseMediaKind.IMAGE));
+		return ImageDownload.response(media.exercise(token, id, ExerciseMediaKind.IMAGE));
 	}
 
 	@GetMapping("/home")
@@ -62,12 +60,12 @@ public class TabletSessionController {
 
 	@GetMapping("/logo")
 	public ResponseEntity<byte[]> logo(@RequestHeader(value = TOKEN, required = false) String token) {
-		return image(media.logo(token));
+		return ImageDownload.response(media.logo(token));
 	}
 
 	@GetMapping("/photo")
 	public ResponseEntity<byte[]> photo(@RequestHeader(value = TOKEN, required = false) String token) {
-		return image(media.studentPhoto(token));
+		return ImageDownload.response(media.studentPhoto(token));
 	}
 
 	@PostMapping("/check-in")
@@ -89,17 +87,5 @@ public class TabletSessionController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void leave(@RequestHeader(value = TOKEN, required = false) String token) {
 		sessions.leave(token);
-	}
-
-	private static ResponseEntity<byte[]> image(PhotoStorage.Photo photo) {
-		return image(photo.content(), photo.contentType());
-	}
-
-	private static ResponseEntity<byte[]> image(ExerciseMediaService.Media file) {
-		return image(file.content(), file.contentType());
-	}
-
-	private static ResponseEntity<byte[]> image(byte[] content, MediaType contentType) {
-		return ResponseEntity.ok().contentType(contentType).body(content);
 	}
 }

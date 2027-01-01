@@ -4,17 +4,16 @@ import java.net.URI;
 import java.util.List;
 
 import br.com.academia.backend.dto.requests.ConfigurationRequest;
+import br.com.academia.backend.dto.requests.LandingSettingsRequest;
 import br.com.academia.backend.dto.resources.ConfigurationResponse;
 import br.com.academia.backend.service.configuration.DeleteConfigurationService;
 import br.com.academia.backend.service.configuration.IndexConfigurationService;
 import br.com.academia.backend.service.configuration.ShowConfigurationService;
 import br.com.academia.backend.service.configuration.StoreConfigurationService;
 import br.com.academia.backend.service.configuration.UpdateConfigurationService;
-import br.com.academia.backend.dto.resources.AuthResponse.AuthCompany;
-import br.com.academia.backend.dto.LandingSettings;
+import br.com.academia.backend.dto.resources.AuthCompanyResponse;
 import br.com.academia.backend.dto.resources.LandingPhotoResponse;
 import br.com.academia.backend.dto.resources.LandingResponse;
-import br.com.academia.backend.storage.PhotoStorage;
 import br.com.academia.backend.service.company.CompanyPhotoService;
 import br.com.academia.backend.service.landing.LandingService;
 import jakarta.validation.Valid;
@@ -83,9 +82,7 @@ public class ConfigurationController {
 
 	@GetMapping("/landing/photos/{name}")
 	public ResponseEntity<byte[]> landingPhoto(@PathVariable String name) {
-		PhotoStorage.Photo photo = landingService.photo(name);
-
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+		return ImageDownload.response(landingService.photo(name));
 	}
 
 	@GetMapping("/{id}")
@@ -119,8 +116,8 @@ public class ConfigurationController {
 	}
 
 	@PutMapping("/landing")
-	public LandingResponse updateLanding(@Valid @RequestBody LandingSettings settings) {
-		return landingService.update(settings);
+	public LandingResponse updateLanding(@Valid @RequestBody LandingSettingsRequest landingSettingsRequest) {
+		return landingService.update(landingSettingsRequest);
 	}
 
 	@PutMapping(path = "/landing/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -129,7 +126,7 @@ public class ConfigurationController {
 	}
 
 	@PutMapping(path = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public AuthCompany uploadPhoto(@RequestPart MultipartFile file) {
+	public AuthCompanyResponse uploadPhoto(@RequestPart MultipartFile file) {
 		return companyPhotoService.upload(file);
 	}
 
@@ -140,7 +137,7 @@ public class ConfigurationController {
 	}
 
 	@DeleteMapping("/photo")
-	public AuthCompany deletePhoto() {
+	public AuthCompanyResponse deletePhoto() {
 		return companyPhotoService.delete();
 	}
 }

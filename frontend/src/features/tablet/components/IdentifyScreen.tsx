@@ -121,12 +121,7 @@ export function IdentifyScreen({ company, onBack, onIdentified }: IdentifyScreen
 
             {isCode ? (
               <div className={cn("flex h-[clamp(4rem,13dvh,6rem)] items-center gap-3 rounded-xl border-2 bg-card px-6 text-5xl font-extrabold", error ? "border-destructive" : "border-input focus-within:border-brand")}>
-                {!hasLetters && (
-                  <span className="text-foreground/60" aria-hidden="true">
-                    AL
-                  </span>
-                )}
-                <input {...inputProps} key={String(hasLetters)} inputMode={hasLetters ? "text" : "none"} placeholder={hasLetters ? "" : "000"} className="h-full min-w-0 flex-1 bg-transparent tracking-wider uppercase outline-none placeholder:text-foreground/25" />
+                <input {...inputProps} key={String(hasLetters)} inputMode={hasLetters ? "text" : "none"} placeholder={hasLetters ? "" : "000000"} className="h-full min-w-0 flex-1 bg-transparent tracking-wider uppercase outline-none placeholder:text-foreground/25" />
               </div>
             ) : (
               <div className="relative">

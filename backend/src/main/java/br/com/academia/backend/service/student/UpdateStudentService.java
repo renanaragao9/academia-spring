@@ -65,11 +65,14 @@ public class UpdateStudentService {
 		return StudentResponse.from(studentRepository.saveAndFlush(student));
 	}
 
-	static void ensureUniqueCode(StudentRepository studentRepository, String code, Long companyId, Long ignoreId) {
-		boolean taken = studentRepository.findByCodeIgnoreCase(code).stream()
+	static boolean isCodeTaken(StudentRepository studentRepository, String code, Long companyId, Long ignoreId) {
+		return studentRepository.findByCodeIgnoreCase(code).stream()
 				.anyMatch(other -> !other.getId().equals(ignoreId)
 						&& Objects.equals(other.getCompany() == null ? null : other.getCompany().getId(), companyId));
-		if (taken) {
+	}
+
+	static void ensureUniqueCode(StudentRepository studentRepository, String code, Long companyId, Long ignoreId) {
+		if (isCodeTaken(studentRepository, code, companyId, ignoreId)) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um aluno com esse código.");
 		}
 	}

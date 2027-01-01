@@ -3,6 +3,7 @@ package br.com.academia.backend.service.tablet;
 import java.util.List;
 
 import br.com.academia.backend.dto.requests.TabletRequest;
+import br.com.academia.backend.dto.resources.ActivatedTabletResponse;
 import br.com.academia.backend.dto.resources.TabletResponse;
 import br.com.academia.backend.entity.Configuration;
 import br.com.academia.backend.entity.Tablet;
@@ -36,7 +37,7 @@ public class TabletService {
 	}
 
 	@Transactional
-	public TabletResponse.Activated activate(TabletRequest request) {
+	public ActivatedTabletResponse activate(TabletRequest request) {
 		Configuration configuration = configurationRepository.findFirstByCompanyIdOrderById(companyId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Salve as configurações da academia antes de ativar um totem."));
 		String token = AuthTokenService.generate();
@@ -45,7 +46,7 @@ public class TabletService {
 		tablet.setTokenHash(AuthTokenService.hash(token));
 		tablet.setCompany(configuration.getCompany());
 
-		return new TabletResponse.Activated(TabletResponse.from(tabletRepository.save(tablet)), token);
+		return new ActivatedTabletResponse(TabletResponse.from(tabletRepository.save(tablet)), token);
 	}
 
 	@Transactional

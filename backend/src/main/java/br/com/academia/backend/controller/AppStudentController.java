@@ -8,8 +8,6 @@ import br.com.academia.backend.security.AuthThrottle;
 import br.com.academia.backend.service.appstudent.AppStudentAuthService;
 import br.com.academia.backend.service.appstudent.AppStudentService;
 import br.com.academia.backend.service.exercise.ExerciseMediaKind;
-import br.com.academia.backend.service.exercise.ExerciseMediaService;
-import br.com.academia.backend.storage.PhotoStorage;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
@@ -49,22 +47,22 @@ public class AppStudentController {
 
 	@GetMapping("/exercises/{id}/gif")
 	public ResponseEntity<byte[]> exerciseGif(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(app.exercise(token, id, ExerciseMediaKind.GIF));
+		return ImageDownload.response(app.exercise(token, id, ExerciseMediaKind.GIF));
 	}
 
 	@GetMapping("/exercises/{id}/image")
 	public ResponseEntity<byte[]> exerciseImage(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(app.exercise(token, id, ExerciseMediaKind.IMAGE));
+		return ImageDownload.response(app.exercise(token, id, ExerciseMediaKind.IMAGE));
 	}
 
 	@GetMapping("/logo")
 	public ResponseEntity<byte[]> logo(@RequestHeader(value = TOKEN, required = false) String token) {
-		return image(app.logo(token));
+		return ImageDownload.response(app.logo(token));
 	}
 
 	@GetMapping("/photo")
 	public ResponseEntity<byte[]> photo(@RequestHeader(value = TOKEN, required = false) String token) {
-		return image(app.photo(token));
+		return ImageDownload.response(app.photo(token));
 	}
 
 	@GetMapping("/me")
@@ -99,13 +97,5 @@ public class AppStudentController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deletePhoto(@RequestHeader(value = TOKEN, required = false) String token) {
 		app.deletePhoto(token);
-	}
-
-	private static ResponseEntity<byte[]> image(PhotoStorage.Photo photo) {
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
-	}
-
-	private static ResponseEntity<byte[]> image(ExerciseMediaService.Media file) {
-		return ResponseEntity.ok().contentType(file.contentType()).body(file.content());
 	}
 }

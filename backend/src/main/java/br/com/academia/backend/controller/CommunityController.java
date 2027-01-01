@@ -14,7 +14,6 @@ import br.com.academia.backend.security.CurrentUser;
 import br.com.academia.backend.service.community.CommunityMember;
 import br.com.academia.backend.service.community.CommunityService;
 import br.com.academia.backend.service.company.ShowCompanyService;
-import br.com.academia.backend.storage.PhotoStorage;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -59,7 +58,7 @@ public class CommunityController {
 
 	@GetMapping("/posts/{id}/image")
 	public ResponseEntity<byte[]> image(@PathVariable Long id) {
-		return image(community.image(member(), id));
+		return ImageDownload.response(community.image(member(), id));
 	}
 
 	@GetMapping("/posts")
@@ -69,7 +68,7 @@ public class CommunityController {
 
 	@GetMapping("/students/{id}/photo")
 	public ResponseEntity<byte[]> studentPhoto(@PathVariable Long id) {
-		return image(community.studentPhoto(member(), id));
+		return ImageDownload.response(community.studentPhoto(member(), id));
 	}
 
 	@PostMapping("/posts/{id}/comments")
@@ -107,9 +106,5 @@ public class CommunityController {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Seu usuário não está ligado a uma academia."));
 
 		return CommunityMember.staff(showCompanyService.find(user.companyId()), user.id());
-	}
-
-	private static ResponseEntity<byte[]> image(PhotoStorage.Photo photo) {
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
 	}
 }

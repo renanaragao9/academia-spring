@@ -77,12 +77,12 @@ public class ExerciseController {
 
 	@GetMapping("/{id}/gif")
 	public ResponseEntity<byte[]> gif(@PathVariable Long id) {
-		return media(id, ExerciseMediaKind.GIF);
+		return ImageDownload.response(exerciseMediaService.download(id, ExerciseMediaKind.GIF));
 	}
 
 	@GetMapping("/{id}/image")
 	public ResponseEntity<byte[]> image(@PathVariable Long id) {
-		return media(id, ExerciseMediaKind.IMAGE);
+		return ImageDownload.response(exerciseMediaService.download(id, ExerciseMediaKind.IMAGE));
 	}
 
 	@GetMapping
@@ -139,11 +139,5 @@ public class ExerciseController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {
 		deleteExerciseService.run(id);
-	}
-
-	private ResponseEntity<byte[]> media(Long id, ExerciseMediaKind kind) {
-		ExerciseMediaService.Media media = exerciseMediaService.download(id, kind);
-
-		return ResponseEntity.ok().contentType(media.contentType()).body(media.content());
 	}
 }

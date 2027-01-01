@@ -38,7 +38,7 @@ export function birthDateParts(value: string): { label: string; size: number; di
 export function displayCode(code: string): string {
   const value = code.trim().toUpperCase();
 
-  return /^\d+$/.test(value) ? `AL${String(Number(value)).padStart(3, "0")}` : value;
+  return /^(\d{1,5}|\d{7,})$/.test(value) ? `AL${String(Number(value)).padStart(3, "0")}` : value;
 }
 
 export function birthDateToIso(value: string): string | null {

@@ -16,7 +16,6 @@ import br.com.academia.backend.service.student.NextStudentCodeService;
 import br.com.academia.backend.dto.requests.StudentHealthRequest;
 import br.com.academia.backend.dto.resources.StudentHealthResponse;
 import br.com.academia.backend.service.student.StudentHealthService;
-import br.com.academia.backend.storage.PhotoStorage;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -92,9 +91,7 @@ public class StudentController {
 
 	@GetMapping("/{id}/photo")
 	public ResponseEntity<byte[]> photo(@PathVariable Long id) {
-		PhotoStorage.Photo photo = studentPhotoService.download(id);
-
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+		return ImageDownload.response(studentPhotoService.download(id));
 	}
 
 	@GetMapping("/{id}")

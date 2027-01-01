@@ -1,6 +1,6 @@
 package br.com.academia.backend.service.company;
 
-import br.com.academia.backend.dto.resources.AuthResponse.AuthCompany;
+import br.com.academia.backend.dto.resources.AuthCompanyResponse;
 import br.com.academia.backend.entity.Company;
 import br.com.academia.backend.repository.CompanyRepository;
 import br.com.academia.backend.security.AuthenticatedUser;
@@ -29,13 +29,13 @@ public class CompanyPhotoService {
 		this.photoStorage = photoStorage;
 	}
 
-	public AuthCompany upload(MultipartFile file) {
+	public AuthCompanyResponse upload(MultipartFile file) {
 		Company company = current();
 
 		return replace(company, photoStorage.upload(FOLDER, company.getId(), file));
 	}
 
-	public AuthCompany delete() {
+	public AuthCompanyResponse delete() {
 		return replace(current(), null);
 	}
 
@@ -45,10 +45,10 @@ public class CompanyPhotoService {
 		return photoStorage.download(FOLDER, company.getId(), company.getLogoPath());
 	}
 
-	private AuthCompany replace(Company company, String path) {
+	private AuthCompanyResponse replace(Company company, String path) {
 		String previous = company.getLogoPath();
 		company.setLogoPath(path);
-		AuthCompany response = AuthCompany.from(companyRepository.saveAndFlush(company));
+		AuthCompanyResponse response = AuthCompanyResponse.from(companyRepository.saveAndFlush(company));
 		photoStorage.remove(FOLDER, company.getId(), previous);
 
 		return response;

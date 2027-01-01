@@ -13,7 +13,6 @@ import br.com.academia.backend.security.AuthThrottle;
 import br.com.academia.backend.service.appstudent.AppStudentAuthService;
 import br.com.academia.backend.service.community.CommunityMember;
 import br.com.academia.backend.service.community.CommunityService;
-import br.com.academia.backend.storage.PhotoStorage;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -63,7 +62,7 @@ public class AppStudentCommunityController {
 
 	@GetMapping("/posts/{id}/image")
 	public ResponseEntity<byte[]> image(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(community.image(member(token), id));
+		return ImageDownload.response(community.image(member(token), id));
 	}
 
 	@GetMapping("/posts")
@@ -73,7 +72,7 @@ public class AppStudentCommunityController {
 
 	@GetMapping("/students/{id}/photo")
 	public ResponseEntity<byte[]> studentPhoto(@RequestHeader(value = TOKEN, required = false) String token, @PathVariable Long id) {
-		return image(community.studentPhoto(member(token), id));
+		return ImageDownload.response(community.studentPhoto(member(token), id));
 	}
 
 	@PostMapping("/posts/{id}/comments")
@@ -113,9 +112,5 @@ public class AppStudentCommunityController {
 
 	private CommunityMember member(String token) {
 		return CommunityMember.student(auth.require(token));
-	}
-
-	private static ResponseEntity<byte[]> image(PhotoStorage.Photo photo) {
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
 	}
 }

@@ -18,7 +18,6 @@ import br.com.academia.backend.service.auth.ProfilePhotoService;
 import br.com.academia.backend.service.auth.ProfileService;
 import br.com.academia.backend.service.auth.RegisterService;
 import br.com.academia.backend.service.company.CompanyPhotoService;
-import br.com.academia.backend.storage.PhotoStorage;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpHeaders;
@@ -79,9 +78,7 @@ public class AuthController {
 
 	@GetMapping("/company/photo")
 	public ResponseEntity<byte[]> companyPhoto() {
-		PhotoStorage.Photo photo = companyPhotoService.download();
-
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+		return ImageDownload.response(companyPhotoService.download());
 	}
 
 	@GetMapping("/me")
@@ -91,9 +88,7 @@ public class AuthController {
 
 	@GetMapping("/profile/photo")
 	public ResponseEntity<byte[]> photo(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-		PhotoStorage.Photo photo = profilePhotoService.download(authorization);
-
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
+		return ImageDownload.response(profilePhotoService.download(authorization));
 	}
 
 	@GetMapping("/profile")

@@ -251,6 +251,7 @@ public class DevSeeder implements ApplicationRunner {
 			MonthlyFee fee = new MonthlyFee();
 			fee.setStartDate(today.minusDays(i * 8L));
 			fee.setEndDate(fee.getStartDate().plusDays(planType.getPeriodDays()));
+			fee.setDueDate(fee.getStartDate());
 			fee.setFullPayment(planType.getAmountBase());
 			if (i < 4) {
 				fee.setStatus("paid");

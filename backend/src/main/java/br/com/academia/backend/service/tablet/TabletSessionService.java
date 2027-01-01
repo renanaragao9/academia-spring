@@ -141,7 +141,7 @@ public class TabletSessionService {
 	static String studentCode(String value) {
 		String code = value.trim().toUpperCase();
 
-		return code.matches("\\d{1,9}") ? "AL%03d".formatted(Integer.parseInt(code)) : code;
+		return code.matches("\\d{1,5}|\\d{7,9}") ? "AL%03d".formatted(Integer.parseInt(code)) : code;
 	}
 
 	private Student identify(Tablet tablet, String code, LocalDate birthDate) {

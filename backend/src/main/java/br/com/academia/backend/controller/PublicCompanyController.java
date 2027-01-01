@@ -2,7 +2,6 @@ package br.com.academia.backend.controller;
 
 import br.com.academia.backend.dto.resources.PublicCompanyResponse;
 import br.com.academia.backend.service.landing.PublicCompanyService;
-import br.com.academia.backend.storage.PhotoStorage;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,20 +21,16 @@ public class PublicCompanyController {
 
 	@GetMapping("/photos/{name}")
 	public ResponseEntity<byte[]> landingPhoto(@PathVariable String slug, @PathVariable String name) {
-		return image(publicCompanyService.landingPhoto(slug, name));
+		return ImageDownload.response(publicCompanyService.landingPhoto(slug, name));
 	}
 
 	@GetMapping("/photo")
 	public ResponseEntity<byte[]> photo(@PathVariable String slug) {
-		return image(publicCompanyService.photo(slug));
+		return ImageDownload.response(publicCompanyService.photo(slug));
 	}
 
 	@GetMapping
 	public PublicCompanyResponse show(@PathVariable String slug) {
 		return publicCompanyService.show(slug);
-	}
-
-	private static ResponseEntity<byte[]> image(PhotoStorage.Photo photo) {
-		return ResponseEntity.ok().contentType(photo.contentType()).body(photo.content());
 	}
 }

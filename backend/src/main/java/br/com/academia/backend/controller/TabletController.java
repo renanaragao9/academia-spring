@@ -3,6 +3,7 @@ package br.com.academia.backend.controller;
 import java.util.List;
 
 import br.com.academia.backend.dto.requests.TabletRequest;
+import br.com.academia.backend.dto.resources.ActivatedTabletResponse;
 import br.com.academia.backend.dto.resources.TabletResponse;
 import br.com.academia.backend.service.tablet.TabletService;
 import jakarta.validation.Valid;
@@ -34,7 +35,7 @@ public class TabletController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public TabletResponse.Activated activate(@Valid @RequestBody TabletRequest request) {
+	public ActivatedTabletResponse activate(@Valid @RequestBody TabletRequest request) {
 		return tabletService.activate(request);
 	}
 

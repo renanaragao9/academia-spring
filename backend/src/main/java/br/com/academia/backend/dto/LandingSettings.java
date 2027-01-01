@@ -7,7 +7,6 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import br.com.academia.backend.storage.PhotoStorage;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -15,19 +14,19 @@ import jakarta.validation.constraints.Size;
 
 public record LandingSettings(
 	Boolean published,
-	@Size(max = 120) String headline,
-	@Size(max = 300) String subtitle,
-	@Size(max = 40) String buttonLabel,
-	@Pattern(regexp = PhotoStorage.NAME) String heroPhoto,
-	@Size(max = 3000) String aboutText,
-	@Pattern(regexp = "#[0-9a-f]{6}") String color,
-	@Pattern(regexp = "system|light|dark") String theme,
-	@Pattern(regexp = "geist|poppins|montserrat|nunito|oswald") String font,
+	String headline,
+	String subtitle,
+	String buttonLabel,
+	String heroPhoto,
+	String aboutText,
+	String color,
+	String theme,
+	String font,
 	Boolean showPrices,
-	@Valid List<Section> sections,
-	@Size(max = 4) @Valid List<Stat> stats,
-	@Size(max = 6) @Valid List<Highlight> highlights,
-	@Size(max = 12) @Valid List<Photo> gallery
+	List<Section> sections,
+	List<Stat> stats,
+	List<Highlight> highlights,
+	List<Photo> gallery
 ) {
 
 	public static final String ABOUT = "about";
@@ -110,7 +109,7 @@ public record LandingSettings(
 				shows(GALLERY) ? gallery : List.of());
 	}
 
-	private static List<Section> complete(List<Section> sections) {
+	public static List<Section> complete(List<Section> sections) {
 		Map<String, Section> ordered = new LinkedHashMap<>();
 		present(sections).forEach(section -> ordered.putIfAbsent(section.id(), section));
 		SECTIONS.forEach(id -> ordered.putIfAbsent(id, new Section(id, true, null, null)));
@@ -118,11 +117,11 @@ public record LandingSettings(
 		return List.copyOf(ordered.values());
 	}
 
-	private static <T> List<T> present(List<T> items) {
+	public static <T> List<T> present(List<T> items) {
 		return items == null ? List.of() : items.stream().filter(Objects::nonNull).toList();
 	}
 
-	private static String clean(String value) {
+	public static String clean(String value) {
 		return value == null || value.isBlank() ? null : value.trim();
 	}
 }

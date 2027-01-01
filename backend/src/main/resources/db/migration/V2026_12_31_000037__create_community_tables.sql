@@ -33,22 +33,3 @@ CREATE TABLE community_likes (
     UNIQUE (post_id, user_id),
     CHECK (num_nonnulls(student_id, user_id) = 1)
 );
-
-INSERT INTO permissions (created_at, updated_at, code, name, "group")
-SELECT now(), now(), code, code, 'community'
-FROM (VALUES ('community.view'), ('community.create'), ('community.update'), ('community.delete')) AS added (code)
-WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE permissions.code = added.code);
-
-INSERT INTO permission_role (permission_id, role_id)
-SELECT DISTINCT added.id, permission_role.role_id
-FROM permissions added
-JOIN (VALUES
-    ('community.view', 'students.view'),
-    ('community.create', 'students.update'),
-    ('community.update', 'students.update'),
-    ('community.delete', 'students.delete'),
-    ('community.delete', 'roles.update')
-) AS rule (code, source) ON rule.code = added.code
-JOIN permissions source ON source.code = rule.source
-JOIN permission_role ON permission_role.permission_id = source.id
-ON CONFLICT DO NOTHING;

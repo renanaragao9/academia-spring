@@ -1,5 +1,7 @@
 CREATE TABLE expenses (
+    amount_paid numeric(10,2),
     date_maturity date NOT NULL,
+    date_payment date,
     total_amount numeric(10,2) NOT NULL,
     company_id bigint,
     created_at timestamp(6) without time zone NOT NULL,

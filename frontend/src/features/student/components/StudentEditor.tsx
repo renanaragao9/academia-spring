@@ -108,7 +108,7 @@ export function StudentEditor({ student }: StudentEditorProps) {
           <Field data-invalid={Boolean(errors.code)}>
             <FieldLabel htmlFor="student-code">Código <RequiredMark /></FieldLabel>
             <InputGroup>
-              <InputGroupInput id="student-code" placeholder="Ex.: AL001" value={values.code} onChange={(event) => set("code", event.target.value)} aria-invalid={Boolean(errors.code)} disabled={isSaving} />
+              <InputGroupInput id="student-code" placeholder="Ex.: 482913" value={values.code} onChange={(event) => set("code", event.target.value)} aria-invalid={Boolean(errors.code)} disabled={isSaving} />
               <InputGroupAddon align="inline-end">
                 <InputGroupButton className="cursor-pointer" onClick={generateCode} disabled={isSaving || isGenerating}>
                   {isGenerating ? <Loader2 className="animate-spin" /> : <WandSparkles />} Gerar

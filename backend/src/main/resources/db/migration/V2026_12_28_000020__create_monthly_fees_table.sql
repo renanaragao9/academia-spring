@@ -2,6 +2,7 @@ CREATE TABLE monthly_fees (
     amount_paid numeric(8,2),
     date_payment date,
     discount_payment numeric(8,2),
+    due_date date NOT NULL,
     end_date date NOT NULL,
     full_payment numeric(8,2) NOT NULL,
     start_date date NOT NULL,

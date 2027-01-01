@@ -3,7 +3,8 @@ package br.com.academia.backend.service.landing;
 import java.util.List;
 
 import br.com.academia.backend.dto.LandingSettings;
-import br.com.academia.backend.dto.resources.AuthResponse.AuthCompany;
+import br.com.academia.backend.dto.requests.LandingSettingsRequest;
+import br.com.academia.backend.dto.resources.AuthCompanyResponse;
 import br.com.academia.backend.dto.resources.LandingPhotoResponse;
 import br.com.academia.backend.dto.resources.LandingResponse;
 import br.com.academia.backend.dto.resources.PublicCompanyResponse;
@@ -50,7 +51,8 @@ public class LandingService {
 		return response(current());
 	}
 
-	public LandingResponse update(LandingSettings settings) {
+	public LandingResponse update(LandingSettingsRequest request) {
+		LandingSettings settings = request.toSettings();
 		Configuration configuration = current();
 		List<String> previous = mapper.read(configuration).photoNames();
 		configuration.setLandingConfig(mapper.write(settings));
@@ -85,6 +87,6 @@ public class LandingService {
 
 		return new LandingResponse(
 				PublicCompanyResponse.from(company, configuration, mapper.read(configuration), plans, false),
-				AuthCompany.from(company).imagePath());
+				AuthCompanyResponse.from(company).imagePath());
 	}
 }

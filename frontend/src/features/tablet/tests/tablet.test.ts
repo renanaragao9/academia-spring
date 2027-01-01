@@ -21,7 +21,7 @@ describe("tablet", () => {
   });
 
   it("mostra o código como aparece no cadastro", () => {
-    expect(["7", "007", "1234", " vip-1 "].map(displayCode)).toEqual(["AL007", "AL007", "AL1234", "VIP-1"]);
+    expect(["7", "007", "1234", "482913", " vip-1 "].map(displayCode)).toEqual(["AL007", "AL007", "AL1234", "482913", "VIP-1"]);
   });
 
   it("cumprimenta conforme a hora", () => {
